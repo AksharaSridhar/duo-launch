@@ -1,0 +1,68 @@
+package com.duolaunch.entry;
+
+import com.duolaunch.account.SignedInOwner;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/entries")
+public class EntryController {
+
+	private final EntryService service;
+
+	EntryController(EntryService service) {
+		this.service = service;
+	}
+
+	public record Message(@NotBlank @Size(max = 1000) String text) {
+	}
+
+	public record Line(@NotNull EntryType type, Long productId, @Size(max = 200) String itemName,
+			@Positive @Digits(integer = 8, fraction = 3) BigDecimal quantity, @Size(max = 20) String unit,
+			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal amount) {
+	}
+
+	public record Confirmation(@Size(max = 1000) String originalText,
+			@NotEmpty @Size(max = 50) List<@Valid @NotNull Line> lines) {
+	}
+
+	/** Shows what the app understood. Saves nothing. */
+	@PostMapping("/understand")
+	List<DraftEntry> understand(@AuthenticationPrincipal SignedInOwner owner, @Valid @RequestBody Message message) {
+		return service.understand(owner.id(), message.text());
+	}
+
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	List<LedgerEntry> confirm(@AuthenticationPrincipal SignedInOwner owner,
+			@Valid @RequestBody Confirmation confirmation) {
+		return service.confirm(owner.id(), confirmation.originalText(), confirmation.lines());
+	}
+
+	@GetMapping
+	List<LedgerEntry> recent(@AuthenticationPrincipal SignedInOwner owner) {
+		return service.recent(owner.id());
+	}
+
+	@GetMapping("/today")
+	EntryService.Today today(@AuthenticationPrincipal SignedInOwner owner) {
+		return service.today(owner.id());
+	}
+
+}

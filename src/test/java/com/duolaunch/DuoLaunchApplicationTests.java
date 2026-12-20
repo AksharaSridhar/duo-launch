@@ -1,0 +1,222 @@
+package com.duolaunch;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.duolaunch.account.AccountRepository;
+import com.duolaunch.entry.LedgerEntryRepository;
+import com.duolaunch.product.Product;
+import com.duolaunch.product.ProductRepository;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class DuoLaunchApplicationTests {
+
+	private static final String PIN = "482915";
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Autowired
+	private AccountRepository accounts;
+
+	@Autowired
+	private ProductRepository products;
+
+	@Autowired
+	private LedgerEntryRepository entries;
+
+	private MockHttpSession lakshmi;
+
+	private Long murukku;
+
+	@BeforeEach
+	void startWithOneOwnerAndProduct() throws Exception {
+		entries.deleteAll();
+		products.deleteAll();
+		accounts.deleteAll();
+		lakshmi = signUp("9876543210");
+		murukku = products.save(new Product(accounts.findByMobile("9876543210").orElseThrow(), "Murukku", "முறுக்கு",
+				new BigDecimal("30"), new BigDecimal("18"), new BigDecimal("25"))).getId();
+	}
+
+	@Test
+	void understandingSavesNothing() throws Exception {
+		send(lakshmi, post("/api/entries/understand"), "{\"text\":\"sold 10 murukku\"}").andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].productId").value(murukku))
+			.andExpect(jsonPath("$[0].amount").value(300));
+		assertThat(entries.count()).isZero();
+		assertStock("25");
+	}
+
+	@Test
+	void confirmingUpdatesStockAndTotals() throws Exception {
+		send(lakshmi, post("/api/entries"), """
+				{"originalText":"test","lines":[
+				{"type":"SALE","productId":%d,"quantity":10,"amount":300},
+				{"type":"MADE","productId":%d,"quantity":4},
+				{"type":"PURCHASE","itemName":"flour","quantity":5,"unit":"kg","amount":120}]}""".formatted(murukku,
+				murukku))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$[0].unitCost").value(18));
+		assertStock("19");
+		mvc.perform(get("/api/entries/today").session(lakshmi))
+			.andExpect(jsonPath("$.sales").value(300))
+			.andExpect(jsonPath("$.spending").value(120));
+		mvc.perform(get("/api/entries").session(lakshmi)).andExpect(jsonPath("$.length()").value(3));
+	}
+
+	@Test
+	void oneBadLineSavesNothing() throws Exception {
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%d,"quantity":10,"amount":300},
+				{"type":"PURCHASE","itemName":"flour"}]}""".formatted(murukku))
+			.andExpect(status().isBadRequest());
+		assertThat(entries.count()).isZero();
+		assertStock("25");
+	}
+
+	@Test
+	void rejectsBadProducts() throws Exception {
+		send(lakshmi, post("/api/products"), product("murukku", 1)).andExpect(status().isConflict());
+		send(lakshmi, post("/api/products"), product("Laddu", -1)).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void ownersCannotReachEachOthersRecords() throws Exception {
+		send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		MockHttpSession meena = signUp("9123456780");
+
+		mvc.perform(get("/api/products").session(meena)).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/entries").session(meena)).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/entries/today").session(meena)).andExpect(jsonPath("$.sales").value(0));
+		send(meena, post("/api/entries/understand"), "{\"text\":\"sold 10 murukku\"}")
+			.andExpect(jsonPath("$[0].productId").isEmpty());
+		send(meena, put("/api/products/" + murukku), product("Stolen", 1)).andExpect(status().isNotFound());
+		send(meena, post("/api/entries"), sale(murukku)).andExpect(status().isBadRequest());
+		assertStock("24");
+		assertThat(products.findById(murukku).orElseThrow().getName()).isEqualTo("Murukku");
+
+		// Both may sell murukku.
+		send(meena, post("/api/products"), product("Murukku", 1)).andExpect(status().isCreated());
+	}
+
+	@Test
+	void everythingPrivateNeedsLogin() throws Exception {
+		for (String url : new String[] { "/api/account", "/api/products", "/api/entries", "/api/entries/today" }) {
+			mvc.perform(get(url)).andExpect(status().isUnauthorized());
+		}
+		send(new MockHttpSession(), post("/api/entries"), sale(murukku)).andExpect(status().isUnauthorized());
+		for (String url : new String[] { "/app.js", "/style.css", "/welcome.svg" }) {
+			mvc.perform(get(url)).andExpect(status().isOk());
+		}
+	}
+
+	@Test
+	void refusesRequestsFromOtherSites() throws Exception {
+		mvc.perform(post("/api/entries").session(lakshmi)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(sale(murukku))).andExpect(status().isForbidden());
+	}
+
+	@Test
+	void logsInAndOut() throws Exception {
+		MockHttpSession session = new MockHttpSession();
+		logIn(session, "+91 98765 43210", PIN).andExpect(status().isOk())
+			.andExpect(jsonPath("$.mobile").value("9876543210"))
+			.andExpect(content().string(not(containsString("$2"))));
+		MockHttpSession signedIn = (MockHttpSession) logIn(new MockHttpSession(), "9876543210", PIN).andReturn()
+			.getRequest()
+			.getSession(false);
+		mvc.perform(get("/api/account").session(signedIn)).andExpect(status().isOk());
+		mvc.perform(post("/api/account/logout").session(signedIn).with(csrf())).andExpect(status().isNoContent());
+		assertThat(signedIn.isInvalid()).isTrue();
+	}
+
+	@Test
+	void locksAfterFiveWrongPins() throws Exception {
+		logIn(new MockHttpSession(), "9000000000", PIN).andExpect(status().isUnauthorized());
+		for (int i = 0; i < 4; i++) {
+			logIn(new MockHttpSession(), "9876543210", "000001").andExpect(status().isUnauthorized());
+		}
+		logIn(new MockHttpSession(), "9876543210", "000001").andExpect(status().isTooManyRequests());
+		logIn(new MockHttpSession(), "9876543210", PIN).andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void rejectsBadSignUps() throws Exception {
+		signUpWith("098765 43210", PIN).andExpect(status().isConflict());
+		signUpWith("12345", PIN).andExpect(status().isBadRequest());
+		for (String pin : new String[] { "123456", "654321", "777777", "12345", "abcdef" }) {
+			signUpWith("9000000001", pin).andExpect(status().isBadRequest());
+		}
+		assertThat(accounts.count()).isEqualTo(1);
+	}
+
+	@Test
+	void changesProfileAndPin() throws Exception {
+		send(lakshmi, put("/api/account"), "{\"name\":\"Lakshmi S\",\"businessName\":\"Lakshmi Snacks\"}")
+			.andExpect(jsonPath("$.businessName").value("Lakshmi Snacks"));
+		send(lakshmi, put("/api/account/pin"), "{\"currentPin\":\"000001\",\"newPin\":\"739164\"}")
+			.andExpect(status().isUnprocessableContent());
+		send(lakshmi, put("/api/account/pin"), "{\"currentPin\":\"" + PIN + "\",\"newPin\":\"739164\"}")
+			.andExpect(status().isNoContent());
+		logIn(new MockHttpSession(), "9876543210", PIN).andExpect(status().isUnauthorized());
+		logIn(new MockHttpSession(), "9876543210", "739164").andExpect(status().isOk());
+	}
+
+	private MockHttpSession signUp(String mobile) throws Exception {
+		return (MockHttpSession) signUpWith(mobile, PIN).andExpect(status().isCreated())
+			.andReturn()
+			.getRequest()
+			.getSession(false);
+	}
+
+	private ResultActions signUpWith(String mobile, String pin) throws Exception {
+		return send(new MockHttpSession(), post("/api/account/signup"), """
+				{"mobile":"%s","pin":"%s","name":"Test owner","businessName":"Test snacks"}""".formatted(mobile, pin));
+	}
+
+	private ResultActions logIn(MockHttpSession session, String mobile, String pin) throws Exception {
+		return send(session, post("/api/account/login"),
+				"{\"mobile\":\"%s\",\"pin\":\"%s\"}".formatted(mobile, pin));
+	}
+
+	private ResultActions send(MockHttpSession session, MockHttpServletRequestBuilder request, String json)
+			throws Exception {
+		return mvc
+			.perform(request.session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json));
+	}
+
+	private static String product(String name, int price) {
+		return "{\"name\":\"%s\",\"price\":%d,\"cost\":1,\"stock\":0}".formatted(name, price);
+	}
+
+	private static String sale(Long productId) {
+		return "{\"lines\":[{\"type\":\"SALE\",\"productId\":%d,\"quantity\":1,\"amount\":30}]}".formatted(productId);
+	}
+
+	private void assertStock(String expected) {
+		assertThat(products.findById(murukku).orElseThrow().getStock()).isEqualByComparingTo(expected);
+	}
+
+}

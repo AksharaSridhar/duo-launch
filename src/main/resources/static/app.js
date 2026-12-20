@@ -1,0 +1,449 @@
+const words = {
+  en: {
+    other: 'தமிழ்', records: 'Records', products: 'Products', salesToday: 'Sales today', spentToday: 'Spent today',
+    whatHappened: 'What did you sell, make or buy today?',
+    example: 'Sold 10 murukku packets, bought 5 kg flour for ₹300',
+    next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
+    SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
+    chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
+    remove: 'Remove this line', addProduct: 'Add a product', editProduct: 'Change this product',
+    name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
+    cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
+    noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of one packet.',
+    productsFirst: 'First, add the things you sell.', perPacket: 'Profit per packet', checkStock: 'Please count your stock',
+    fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
+    failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
+    profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'New here? Create an account',
+    haveAccount: 'Already have an account? Log in', yourName: 'Your name', businessName: 'Business name',
+    mobile: 'Mobile number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
+    private: 'Other owners cannot see your records. Never tell anyone your PIN.', yourDetails: 'Your details',
+    changePin: 'Change PIN', currentPin: 'Current PIN', newPin: 'New 6-digit PIN', logout: 'Log out',
+    badMobile: 'Enter a 10-digit mobile number.', badPin: 'The PIN must be 6 numbers.',
+    weakPin: 'That PIN is easy to guess. Choose another.', wrongLogin: 'The mobile number or PIN is wrong.',
+    wrongPin: 'The current PIN is wrong.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
+    mobileTaken: 'This number already has an account. Please log in.', logInAgain: 'Please log in again.',
+    toDark: 'Switch to dark mode', toLight: 'Switch to light mode'
+  },
+  ta: {
+    other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
+    whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
+    example: '10 முறுக்கு பாக்கெட் விற்றேன், 5 கிலோ மாவு 300 ரூபாய்க்கு வாங்கினேன்',
+    next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
+    SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
+    chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
+    remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
+    name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
+    cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
+    noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒரு பாக்கெட்டின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    productsFirst: 'முதலில், நீங்கள் விற்கும் பொருட்களைச் சேர்க்கவும்.', perPacket: 'ஒரு பாக்கெட் லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
+    fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
+    failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
+    profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'புதியவரா? கணக்கைத் தொடங்குங்கள்',
+    haveAccount: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
+    mobile: 'மொபைல் எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
+    private: 'மற்ற உரிமையாளர்கள் உங்கள் பதிவுகளைப் பார்க்க முடியாது. PIN-ஐ யாரிடமும் சொல்லாதீர்கள்.', yourDetails: 'உங்கள் விவரங்கள்',
+    changePin: 'PIN-ஐ மாற்று', currentPin: 'இப்போதைய PIN', newPin: 'புதிய 6 இலக்க PIN', logout: 'வெளியேறு',
+    badMobile: '10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.', badPin: 'PIN 6 எண்களாக இருக்க வேண்டும்.',
+    weakPin: 'இந்த PIN-ஐ எளிதில் ஊகிக்கலாம். வேறொன்றைத் தேர்ந்தெடுக்கவும்.', wrongLogin: 'மொபைல் எண் அல்லது PIN தவறு.',
+    wrongPin: 'இப்போதைய PIN தவறு.', locked: 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.',
+    mobileTaken: 'இந்த எண்ணுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.', logInAgain: 'மீண்டும் உள்நுழையவும்.',
+    toDark: 'இருள் நிறத்துக்கு மாற்று', toLight: 'வெளிர் நிறத்துக்கு மாற்று'
+  }
+};
+
+const $ = id => document.getElementById(id);
+const t = key => words[language][key];
+const rupees = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+
+let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
+let products = [];
+let entries = [];
+let drafts = [];
+let originalText = '';
+let editing = null;
+let account = null;
+let signingUp = false;
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+async function api(path, body, method = body ? 'POST' : 'GET') {
+  // Logging out clears this cookie, and any GET brings a new one. Without it, changes are refused.
+  if (method !== 'GET' && !document.cookie.includes('XSRF-TOKEN=')) await fetch('/api/account');
+  const response = await fetch('/api/' + path, {
+    method,
+    headers: {
+      ...(body && { 'Content-Type': 'application/json' }),
+      ...(method !== 'GET' && { 'X-XSRF-TOKEN': document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '' })
+    },
+    body: body && JSON.stringify(body)
+  });
+  if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
+  return response.status === 204 ? null : response.json();
+}
+
+function notice(key) {
+  $('notice').hidden = !key;
+  $('notice').textContent = key ? t(key) : '';
+}
+
+/** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
+async function submit(form, action, messages = {}) {
+  const buttons = form.querySelectorAll('button');
+  buttons.forEach(button => button.disabled = true);
+  notice();
+  try {
+    await action();
+  } catch (error) {
+    console.error(error);
+    if (error.status === 401 && account) {
+      signedOut();
+      notice('logInAgain');
+    } else {
+      notice(messages[error.status] ?? 'failed');
+    }
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+function productName(product) {
+  return language === 'ta' && product.tamilName || product.name;
+}
+
+function drawTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('theme').textContent = dark ? '☀' : '☾';
+  $('theme').title = t(dark ? 'toLight' : 'toDark');
+  $('theme').setAttribute('aria-label', $('theme').title);
+}
+
+function show(view) {
+  document.body.dataset.view = view;
+  for (const name of ['welcome', 'records', 'products', 'profile']) $(name).hidden = name !== view;
+  document.querySelectorAll('nav button').forEach(button =>
+    button.toggleAttribute('aria-current', button.dataset.view === view));
+}
+
+function translate() {
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-t]').forEach(node => node.textContent = t(node.dataset.t));
+  $('language').textContent = t('other');
+  drawTheme();
+  drawAccess();
+  $('text').placeholder = t('example');
+  $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
+  drawProducts();
+  drawEntries();
+  drawDrafts();
+}
+
+function drawAccess() {
+  const form = $('access');
+  $('signUpOnly').hidden = !signingUp;
+  for (const name of ['name', 'businessName']) form.elements[name].disabled = !signingUp;
+  form.elements.pin.autocomplete = signingUp ? 'new-password' : 'current-password';
+  $('accessTitle').textContent = $('accessButton').textContent = t(signingUp ? 'signUp' : 'logIn');
+  $('pinLabel').textContent = t(signingUp ? 'pinSignUp' : 'pinLogIn');
+  $('switchAccess').textContent = t(signingUp ? 'haveAccount' : 'newHere');
+}
+
+function fillProfile() {
+  $('details').elements.name.value = account.name;
+  $('details').elements.businessName.value = account.businessName;
+  $('myMobile').textContent = account.mobile;
+}
+
+async function signedIn(details) {
+  account = details;
+  fillProfile();
+  await refresh();
+  document.querySelector('nav').hidden = false;
+  show(products.length ? 'records' : 'products');
+  if (!products.length) notice('productsFirst');
+}
+
+/** Clears everything from the page, so the next person on this phone sees none of it. */
+function signedOut() {
+  account = null;
+  products = [];
+  entries = [];
+  drafts = [];
+  originalText = '';
+  signingUp = false;
+  document.querySelectorAll('form').forEach(form => form.reset());
+  for (const id of ['sales', 'spending', 'myMobile']) $(id).textContent = '';
+  editProduct(null);
+  translate();
+  document.querySelector('nav').hidden = true;
+  show('welcome');
+}
+
+const isPin = value => /^[0-9]{6}$/.test(value);
+
+async function refresh() {
+  const [productList, entryList, today] = await Promise.all([api('products'), api('entries'), api('entries/today')]);
+  products = productList;
+  entries = entryList;
+  $('sales').textContent = rupees(today.sales);
+  $('spending').textContent = rupees(today.spending);
+  drawProducts();
+  drawEntries();
+}
+
+function drawProducts() {
+  $('productList').replaceChildren(...products.map(product => element('li', {},
+    element('div', {},
+      element('strong', { textContent: productName(product) }),
+      element('small', { textContent: `${t('perPacket')}: ${rupees(product.price - product.cost)}` }),
+      element('small', { textContent: `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : ''}` })),
+    element('button', { type: 'button', textContent: t('edit'), onclick: () => editProduct(product) }))));
+  if (!products.length) $('productList').append(element('li', { className: 'empty', textContent: t('noProducts') }));
+}
+
+function drawEntries() {
+  $('entries').replaceChildren(...entries.map(entry => {
+    const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
+    const product = products.find(candidate => candidate.name === entry.itemName);
+    return element('li', {},
+      element('div', {},
+        element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
+        element('small', { textContent: [t(entry.type), amount, entry.entryDate].filter(Boolean).join(' · ') })),
+      element('span', { textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
+  }));
+  if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
+}
+
+function field(label, control) {
+  return element('label', {}, element('span', { textContent: label }), control);
+}
+
+function numberInput(draft, key, min) {
+  return element('input', {
+    type: 'number', inputMode: 'decimal', min, step: 'any', value: draft[key] ?? '',
+    oninput: event => {
+      draft[key] = event.target.value === '' ? null : Number(event.target.value);
+      if (key === 'amount') draft.amountTyped = true;
+      if (key === 'quantity') suggestAmount(draft);
+      event.target.classList.remove('ask');
+    }
+  });
+}
+
+/** Fills in price × quantity after a correction, unless she gave an amount herself. */
+function suggestAmount(draft) {
+  const product = products.find(candidate => candidate.id === draft.productId);
+  if (draft.type !== 'SALE' || draft.amountTyped || !product || !draft.quantity) return;
+  draft.amount = Math.round(product.price * draft.quantity * 100) / 100;
+  if (draft.amountInput) {
+    draft.amountInput.value = draft.amount;
+    draft.amountInput.classList.remove('ask');
+  }
+}
+
+function select(value, prompt, options, onchange) {
+  const control = element('select', { onchange },
+    element('option', { value: '', textContent: prompt }),
+    ...options.map(([optionValue, text]) => element('option', { value: optionValue, textContent: text })));
+  control.value = value ?? '';
+  return control;
+}
+
+function drawDrafts() {
+  $('check').hidden = !drafts.length;
+  $('message').hidden = !!drafts.length;
+  $('lines').replaceChildren(...drafts.map(draft => {
+    const type = select(draft.type, t('chooseType'), ['SALE', 'PURCHASE', 'MADE'].map(key => [key, t(key)]), event => {
+      draft.type = event.target.value || null;
+      suggestAmount(draft);
+      drawDrafts();
+    });
+    const line = element('div', { className: 'line' }, type);
+    type.setAttribute('aria-label', t('chooseType'));
+    if (!draft.type) type.classList.add('ask');
+
+    if (draft.type === 'PURCHASE') {
+      const item = element('input', { value: draft.itemName ?? '', maxLength: 200, oninput: event => {
+        draft.itemName = event.target.value;
+        event.target.classList.remove('ask');
+      } });
+      item.classList.toggle('ask', !draft.itemName?.trim());
+      line.append(field(t('item'), item));
+    } else {
+      const product = select(draft.productId, t('chooseProduct'), products.map(p => [p.id, productName(p)]), event => {
+        draft.productId = Number(event.target.value) || null;
+        suggestAmount(draft);
+        drawDrafts();
+      });
+      product.classList.toggle('ask', !draft.productId);
+      const heard = !draft.productId && draft.itemName ? `${t('product')}: “${draft.itemName}”` : t('product');
+      line.append(field(heard, product));
+    }
+
+    const quantity = numberInput(draft, 'quantity', 0);
+    quantity.classList.toggle('ask', draft.type !== 'PURCHASE' && !draft.quantity);
+    const row = element('div', { className: 'row' }, field(t('quantity') + (draft.unit ? ` (${t(draft.unit) || draft.unit})` : ''), quantity));
+    draft.amountInput = null;
+    if (draft.type !== 'MADE') {
+      draft.amountInput = numberInput(draft, 'amount', 0);
+      draft.amountInput.classList.toggle('ask', draft.amount == null);
+      row.append(field(t('amount'), draft.amountInput));
+    }
+    line.append(row, element('button', {
+      type: 'button', className: 'remove', textContent: t('remove'),
+      onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
+    }));
+    return line;
+  }));
+}
+
+function isComplete(draft) {
+  if (!draft.type || draft.quantity != null && !(draft.quantity > 0)) return false;
+  if (draft.type !== 'MADE' && !(draft.amount != null && draft.amount >= 0)) return false;
+  return draft.type === 'PURCHASE' ? !!draft.itemName?.trim() : !!draft.productId && draft.quantity > 0;
+}
+
+function editProduct(product) {
+  editing = product;
+  const form = $('product');
+  form.reset();
+  if (product) for (const key of ['name', 'tamilName', 'price', 'cost', 'stock']) form.elements[key].value = product[key] ?? '';
+  $('productTitle').textContent = t(product ? 'editProduct' : 'addProduct');
+  $('cancelProduct').hidden = !product;
+  if (product) form.elements.name.focus();
+}
+
+document.querySelectorAll('nav button').forEach(button => button.onclick = () => { notice(); show(button.dataset.view); });
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  drawTheme();
+}
+
+$('theme').onclick = () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  setTheme(theme);
+};
+
+// Follows the device until she chooses for herself.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  if (!localStorage.getItem('theme')) setTheme(event.matches ? 'dark' : 'light');
+});
+
+$('language').onclick = () => {
+  language = language === 'ta' ? 'en' : 'ta';
+  localStorage.setItem('language', language);
+  notice();
+  translate();
+};
+
+$('message').onsubmit = event => {
+  event.preventDefault();
+  submit(event.target, async () => {
+    originalText = $('text').value.trim();
+    if (!originalText) return;
+    drafts = await api('entries/understand', { text: originalText });
+    // An amount that differs from price × quantity came from her, so corrections must not replace it.
+    for (const draft of drafts) {
+      const product = products.find(candidate => candidate.id === draft.productId);
+      draft.amountTyped = draft.amount != null && !(product && draft.amount === product.price * draft.quantity);
+    }
+    drawDrafts();
+  });
+};
+
+$('check').onsubmit = event => {
+  event.preventDefault();
+  if (!drafts.every(isComplete)) {
+    drawDrafts();
+    notice('fillIn');
+    return;
+  }
+  submit(event.target, async () => {
+    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount }) => ({
+      type, itemName, quantity, unit,
+      productId: type === 'PURCHASE' ? null : productId,
+      amount: type === 'MADE' ? null : amount
+    }));
+    await api('entries', { originalText, lines });
+    drafts = [];
+    $('text').value = '';
+    drawDrafts();
+    await refresh();
+    notice('saved');
+  });
+};
+
+$('switchAccess').onclick = () => {
+  signingUp = !signingUp;
+  $('access').elements.pin.value = '';
+  notice();
+  drawAccess();
+};
+
+$('access').onsubmit = event => {
+  event.preventDefault();
+  const form = event.target;
+  const details = Object.fromEntries(new FormData(form));
+  if (!/^(\+?91|0)?[6-9][0-9]{9}$/.test(details.mobile.replace(/[\s()-]/g, ''))) return notice('badMobile');
+  if (!isPin(details.pin)) return notice('badPin');
+  submit(form, async () => {
+    const owner = await api(signingUp ? 'account/signup' : 'account/login', details);
+    form.reset();
+    await signedIn(owner);
+  }, { 400: 'weakPin', 401: 'wrongLogin', 409: 'mobileTaken', 429: 'locked' });
+};
+
+$('details').onsubmit = event => {
+  event.preventDefault();
+  submit(event.target, async () => {
+    account = await api('account', Object.fromEntries(new FormData(event.target)), 'PUT');
+    fillProfile();
+    notice('saved');
+  });
+};
+
+$('pin').onsubmit = event => {
+  event.preventDefault();
+  const form = event.target;
+  const pins = Object.fromEntries(new FormData(form));
+  if (!isPin(pins.currentPin) || !isPin(pins.newPin)) return notice('badPin');
+  submit(form, async () => {
+    await api('account/pin', pins, 'PUT');
+    form.reset();
+    notice('saved');
+  }, { 400: 'weakPin', 422: 'wrongPin', 429: 'locked' });
+};
+
+$('logout').onclick = () => submit($('profile'), async () => {
+  await api('account/logout', null, 'POST');
+  signedOut();
+});
+
+$('cancel').onclick = () => { drafts = []; notice(); drawDrafts(); };
+$('cancelProduct').onclick = () => editProduct(null);
+
+$('product').onsubmit = event => {
+  event.preventDefault();
+  submit(event.target, async () => {
+    const product = Object.fromEntries(new FormData(event.target));
+    for (const key of ['price', 'cost', 'stock']) product[key] = Number(product[key]);
+    await (editing ? api('products/' + editing.id, product, 'PUT') : api('products', product));
+    editProduct(null);
+    await refresh();
+    notice('saved');
+  }, { 409: 'duplicate' });
+};
+
+translate();
+api('account').then(signedIn).catch(error => {
+  signedOut();
+  if (error.status !== 401) {
+    console.error(error);
+    notice('failed');
+  }
+});

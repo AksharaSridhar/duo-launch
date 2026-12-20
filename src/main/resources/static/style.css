@@ -1,0 +1,122 @@
+:root {
+  color-scheme: light;
+  --ink: #24163a;
+  --muted: #5f5274;
+  --page: #f7f3fc;
+  --card: #fff;
+  --line: #dccff0;
+  --edge: #8f7bb0;
+  --field: #fff;
+  --main: #6a2c9f;
+  --accent: #6a2c9f;
+  --notice: #e9dbfa;
+  --ask: #fdeaf6;
+  --ask-edge: #b0237f;
+  --sky: linear-gradient(#e6d4fa, #fbe3f0 60%, #ffe9cf);
+  --veil: rgb(247 243 252 / .25);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f0e9fa;
+  --muted: #bcaed2;
+  --page: #17101f;
+  --card: #241a31;
+  --line: #43345a;
+  --edge: #8672a8;
+  --field: #1b1326;
+  --main: #8647c4;
+  --accent: #cda8f5;
+  --notice: #3b2757;
+  --ask: #45203b;
+  --ask-edge: #f07ac4;
+  --sky: linear-gradient(#140b24, #2c1747 60%, #4d2555);
+  --veil: rgb(18 10 30 / .45);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  max-width: 30rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  color: var(--ink);
+  background: var(--page);
+  font: 1.0625rem/1.5 system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif;
+}
+
+header, .totals, .actions, .row, li { display: flex; gap: .75rem; }
+header { align-items: center; padding: .75rem 0; }
+h1 { margin: 0 auto 0 0; color: var(--accent); font-size: 1.4rem; }
+h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 3rem;
+  padding: .4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--card);
+  cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: wait; }
+button.primary { border-color: var(--main); background: var(--main); color: #fff; font-weight: 600; }
+:focus-visible { outline: 3px solid #b07be0; outline-offset: 2px; }
+
+nav { display: grid; grid-template-columns: repeat(3, auto); gap: .5rem; margin-bottom: 1rem; }
+nav button[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+input, select, textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--edge);
+  border-radius: .6rem;
+  background: var(--field);
+}
+label { display: block; margin-bottom: .75rem; }
+.row { align-items: flex-end; }
+.row label { flex: 1; min-width: 0; }
+
+.card, li, .totals div {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.card { margin-bottom: 1.25rem; padding: 1rem; }
+.card > .primary, .actions button, .wide { width: 100%; }
+.hint { margin: .75rem 0 0; color: var(--muted); font-size: .9rem; }
+nav button { padding: .4rem .5rem; }
+.totals { margin-bottom: 1rem; }
+.totals div { flex: 1; padding: .75rem 1rem; }
+.totals span, small { display: block; color: var(--muted); font-size: .9rem; }
+.totals strong { font-size: 1.4rem; }
+
+.line { margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.line .remove { width: 100%; margin-bottom: .5rem; }
+.ask { border: 2px solid var(--ask-edge); background: var(--ask); }
+
+/* Login wallpaper: the illustration stands on the bottom edge, under a thin veil of the theme's colour. */
+body[data-view="welcome"]::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--veil), var(--veil)), url(welcome.svg) center bottom / max(100vw, 130vh) auto no-repeat, var(--sky);
+  content: "";
+}
+#welcome .card { box-shadow: 0 .75rem 2.5rem rgb(36 22 58 / .25); }
+#theme { min-width: 3rem; padding: .4rem; font-size: 1.3rem; line-height: 1; }
+
+/* On a phone, bring the two women at the stall to the middle. */
+@media (max-width: 45rem) {
+  body[data-view="welcome"]::before { background-size: auto, 250vw auto, auto; background-position: 0 0, 0 100%, 0 0; }
+}
+
+#notice { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: .75rem; background: var(--notice); }
+
+ul { margin: 0; padding: 0; list-style: none; }
+li { align-items: center; justify-content: space-between; margin-bottom: .5rem; padding: .75rem 1rem; }
+li > div { min-width: 0; overflow-wrap: anywhere; }
+li.empty { color: var(--muted); }

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duo Launch</title>
+  <link rel="icon" href="data:,">
+  <script>
+    // Runs before anything is drawn, so a dark screen never flashes white.
+    document.documentElement.dataset.theme = localStorage.getItem('theme')
+      || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Duo Launch</h1>
+    <button id="theme" type="button"></button>
+    <button id="language" type="button"></button>
+  </header>
+
+  <nav hidden>
+    <button type="button" data-view="records" data-t="records"></button>
+    <button type="button" data-view="products" data-t="products"></button>
+    <button type="button" data-view="profile" data-t="profile"></button>
+  </nav>
+
+  <p id="notice" role="status" hidden></p>
+
+  <main id="welcome" hidden>
+    <form id="access" class="card">
+      <h2 id="accessTitle"></h2>
+      <div id="signUpOnly">
+        <label><span data-t="yourName"></span><input name="name" maxlength="100" autocomplete="name" required></label>
+        <label><span data-t="businessName"></span><input name="businessName" maxlength="100" autocomplete="organization" required></label>
+      </div>
+      <label><span data-t="mobile"></span><input name="mobile" type="tel" maxlength="20" autocomplete="username"></label>
+      <label><span id="pinLabel"></span><input name="pin" type="password" inputmode="numeric" maxlength="6"></label>
+      <button class="primary" id="accessButton"></button>
+      <p class="hint" data-t="private"></p>
+    </form>
+    <button type="button" id="switchAccess" class="wide"></button>
+  </main>
+
+  <main id="records" hidden>
+    <section class="totals">
+      <div><span data-t="salesToday"></span><strong id="sales"></strong></div>
+      <div><span data-t="spentToday"></span><strong id="spending"></strong></div>
+    </section>
+
+    <form id="message" class="card">
+      <label for="text" data-t="whatHappened"></label>
+      <textarea id="text" rows="3" maxlength="1000" required></textarea>
+      <button class="primary" data-t="next"></button>
+    </form>
+
+    <form id="check" class="card" hidden novalidate>
+      <h2 data-t="isThisRight"></h2>
+      <div id="lines"></div>
+      <div class="actions">
+        <button type="button" id="cancel" data-t="cancel"></button>
+        <button class="primary" data-t="save"></button>
+      </div>
+    </form>
+
+    <h2 data-t="recent"></h2>
+    <ul id="entries"></ul>
+  </main>
+
+  <main id="products" hidden>
+    <form id="product" class="card">
+      <h2 id="productTitle"></h2>
+      <label><span data-t="name"></span><input name="name" maxlength="100" required></label>
+      <label><span data-t="tamilName"></span><input name="tamilName" maxlength="100" lang="ta"></label>
+      <div class="row">
+        <label><span data-t="price"></span><input name="price" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" required></label>
+        <label><span data-t="cost"></span><input name="cost" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" required></label>
+        <label><span data-t="stock"></span><input name="stock" type="number" step="any" required></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="cancelProduct" data-t="cancel" hidden></button>
+        <button class="primary" data-t="save"></button>
+      </div>
+    </form>
+    <ul id="productList"></ul>
+  </main>
+
+  <main id="profile" hidden>
+    <form id="details" class="card">
+      <h2 data-t="yourDetails"></h2>
+      <label><span data-t="yourName"></span><input name="name" maxlength="100" autocomplete="name" required></label>
+      <label><span data-t="businessName"></span><input name="businessName" maxlength="100" autocomplete="organization" required></label>
+      <p><span data-t="mobile"></span>: <strong id="myMobile"></strong></p>
+      <button class="primary" data-t="save"></button>
+    </form>
+    <form id="pin" class="card">
+      <h2 data-t="changePin"></h2>
+      <label><span data-t="currentPin"></span><input name="currentPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+      <label><span data-t="newPin"></span><input name="newPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+      <button class="primary" data-t="changePin"></button>
+    </form>
+    <button type="button" id="logout" class="wide" data-t="logout"></button>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+package com.duolaunch.entry;
+
+import com.duolaunch.account.Account;
+import com.duolaunch.product.Product;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+/** One confirmed line in the business's records. */
+@Entity
+public class LedgerEntry {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	/** No getter, so it can never end up in a response. */
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	private Account owner;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private EntryType type;
+
+	/** Empty for purchases. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JsonIgnore
+	private Product product;
+
+	@Column(nullable = false)
+	private String itemName;
+
+	@Column(precision = 12, scale = 3)
+	private BigDecimal quantity;
+
+	private String unit;
+
+	/** Rupees in for a sale, rupees out for a purchase, empty for a batch made. */
+	@Column(precision = 12, scale = 2)
+	private BigDecimal amount;
+
+	/** The product's cost when it was sold, so later cost changes don't rewrite old profits. */
+	@Column(precision = 12, scale = 2)
+	private BigDecimal unitCost;
+
+	@Column(nullable = false)
+	private LocalDate entryDate;
+
+	/** Exactly what she said or typed. */
+	@Column(length = 1000)
+	private String originalText;
+
+	protected LedgerEntry() {
+	}
+
+	LedgerEntry(Account owner, EntryType type, Product product, String itemName, BigDecimal quantity, String unit,
+			BigDecimal amount, LocalDate entryDate, String originalText) {
+		this.owner = owner;
+		this.type = type;
+		this.product = product;
+		this.itemName = itemName;
+		this.quantity = quantity;
+		this.unit = unit;
+		this.amount = amount;
+		this.unitCost = type == EntryType.SALE ? product.getCost() : null;
+		this.entryDate = entryDate;
+		this.originalText = originalText;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public EntryType getType() {
+		return type;
+	}
+
+	public Product getProduct() {
+		return product;
+	}
+
+	public String getItemName() {
+		return itemName;
+	}
+
+	public BigDecimal getQuantity() {
+		return quantity;
+	}
+
+	public String getUnit() {
+		return unit;
+	}
+
+	public BigDecimal getAmount() {
+		return amount;
+	}
+
+	public BigDecimal getUnitCost() {
+		return unitCost;
+	}
+
+	public LocalDate getEntryDate() {
+		return entryDate;
+	}
+
+	public String getOriginalText() {
+		return originalText;
+	}
+
+}
