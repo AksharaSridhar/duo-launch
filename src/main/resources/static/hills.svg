@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" preserveAspectRatio="none">
+  <!-- The ground behind welcome.svg. It stretches sideways to fill the screen. -->
+  <path d="M0 560Q210 440 430 540T860 500T1270 530T1600 470V800H0Z" fill="#a67fd0" fill-opacity=".38"/>
+  <path d="M0 700Q400 660 800 690T1600 690V800H0Z" fill="#6f439f"/>
+  <path d="M0 742Q400 716 800 738T1600 736V800H0Z" fill="#57317f"/>
+</svg>

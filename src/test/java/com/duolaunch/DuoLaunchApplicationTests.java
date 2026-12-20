@@ -126,7 +126,8 @@ class DuoLaunchApplicationTests {
 			mvc.perform(get(url)).andExpect(status().isUnauthorized());
 		}
 		send(new MockHttpSession(), post("/api/entries"), sale(murukku)).andExpect(status().isUnauthorized());
-		for (String url : new String[] { "/app.js", "/style.css", "/welcome.svg" }) {
+		for (String url : new String[] { "/app.js", "/style.css", "/logo.svg", "/welcome.svg", "/hills.svg", "/craft.svg", "/kolam.svg", "/records.svg",
+				"/products.svg", "/profile.svg", "/comfortaa.woff2", "/comfortaa-licence.txt" }) {
 			mvc.perform(get(url)).andExpect(status().isOk());
 		}
 	}

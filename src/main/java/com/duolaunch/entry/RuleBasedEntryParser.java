@@ -37,7 +37,8 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Map<EntryType, List<String>> VERB_STARTS = Map.of(
 			EntryType.SALE, List.of("sold", "sell", "sale", "vith", "vitt", "விற்ற", "வித்த", "விற்பனை"),
 			EntryType.PURCHASE, List.of("bought", "buy", "purchase", "spent", "paid", "vaang", "vang", "வாங்கி", "செலவ"),
-			EntryType.MADE, List.of("made", "make", "prepared", "cooked", "senj", "செய்த", "செஞ்ச", "தயாரி"));
+			EntryType.MADE, List.of("made", "make", "prepared", "cooked", "stitched", "sewed", "crocheted", "senj",
+					"செய்த", "செஞ்ச", "தயாரி", "தைத்தே", "பின்னினே"));
 
 	private static final Map<String, String> UNITS = Map.ofEntries(Map.entry("kg", "kg"), Map.entry("kgs", "kg"),
 			Map.entry("kilo", "kg"), Map.entry("kilos", "kg"), Map.entry("கிலோ", "kg"), Map.entry("g", "g"),
@@ -45,7 +46,10 @@ public class RuleBasedEntryParser implements EntryParser {
 			Map.entry("litres", "litre"), Map.entry("liter", "litre"), Map.entry("liters", "litre"),
 			Map.entry("லிட்டர்", "litre"), Map.entry("packet", "packet"), Map.entry("packets", "packet"),
 			Map.entry("பாக்கெட்", "packet"), Map.entry("பாக்கெட்டுகள்", "packet"), Map.entry("piece", "piece"),
-			Map.entry("pieces", "piece"));
+			Map.entry("pieces", "piece"), Map.entry("metre", "metre"), Map.entry("metres", "metre"),
+			Map.entry("meter", "metre"), Map.entry("meters", "metre"), Map.entry("மீட்டர்", "metre"),
+			Map.entry("ball", "ball"), Map.entry("balls", "ball"), Map.entry("பந்து", "ball"),
+			Map.entry("pair", "pair"), Map.entry("pairs", "pair"), Map.entry("ஜோடி", "pair"));
 
 	private static final Set<String> FILLER = Set.of("i", "we", "today", "for", "of", "at", "on", "the", "a", "an",
 			"some", "worth", "to", "and", "நான்", "இன்று", "இன்னிக்கு");

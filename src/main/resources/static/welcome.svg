@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800">
-  <!-- Original artwork for Duo Launch: women running their own food businesses. The sky is left clear for the page's theme. -->
+  <!-- Original artwork for Duo Launch: women running their own businesses. The sky is left clear for the page's theme. -->
   <defs>
     <g id="woman">
       <circle cy="-408" r="49" fill="#2a1830"/>
@@ -34,13 +34,10 @@
     </g>
   </defs>
 
-  <!-- Hills and town -->
-  <path d="M0 560Q210 440 430 540T860 500T1270 530T1600 470V800H0Z" fill="#a67fd0" fill-opacity=".38"/>
+  <!-- Town. The hills are in hills.svg, so they can stretch across any screen. -->
   <g fill="#8d62bd" fill-opacity=".42">
     <path d="M640 470h90v250h-90zM745 530h70v190h-70zM830 430l55-45 55 45v290H830zM955 510h80v210h-80z"/>
   </g>
-  <path d="M0 700Q400 660 800 690T1600 690V800H0Z" fill="#6f439f"/>
-  <path d="M0 742Q400 716 800 738T1600 736V800H0Z" fill="#57317f"/>
 
   <!-- Growing business -->
   <g fill="#f2b632">
@@ -49,7 +46,7 @@
   </g>
   <path d="M1015 430L1090 370 1150 310 1228 225M1190 226h40v40" fill="none" stroke="#c2185b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Snack stall, kept left so the login box does not cover it on a wide screen -->
+  <!-- Snack and craft stall -->
   <g transform="translate(-30 110) scale(.85)">
   <path d="M112 190h14v540h-14zM594 190h14v540h-14z" fill="#4a2a6b"/>
   <g style="--skin:#b9764a;--shade:#a2633a;--sari:#d81b72;--blouse:#5e2a91" transform="translate(290 716)">
@@ -69,7 +66,7 @@
     <path d="M190 602l40 40-40 40-40-40zM530 602l40 40-40 40-40-40z"/>
   </g>
   <g fill="#e9d5ff"><circle cx="360" cy="642" r="8"/><circle cx="190" cy="642" r="7"/><circle cx="530" cy="642" r="7"/><circle cx="275" cy="642" r="5"/><circle cx="445" cy="642" r="5"/></g>
-  <use href="#jar" x="160" y="528" style="--food:#d98a35"/><use href="#jar" x="574" y="528" style="--food:#e3a94b"/>
+  <use href="#jar" x="160" y="528" style="--food:#d98a35"/><g transform="translate(584 494) scale(0.9444444444444444)"><circle r="36" fill="#149a8d"/><path d="M-30-14Q0-40 31-12M-35 4Q0-28 35 6M-30 20Q-2-10 29 22M-14-32Q-22 4-4 35M6-35Q-4 2 16 31" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(528 502) scale(0.7222222222222222)"><circle r="36" fill="#d81b72"/><path d="M-30-14Q0-40 31-12M-35 4Q0-28 35 6M-30 20Q-2-10 29 22M-14-32Q-22 4-4 35M6-35Q-4 2 16 31" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></g>
   <ellipse cx="392" cy="526" rx="62" ry="10" fill="#d9c6ee"/>
   <use href="#murukku" x="356" y="498"/><use href="#murukku" x="404" y="498"/><use href="#murukku" x="380" y="470"/>
   <g transform="translate(0 -110)">

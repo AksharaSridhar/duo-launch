@@ -1,122 +1,347 @@
+/* For the names: Duo Launch and her business. It has no Tamil letters, so those use the next font. Its licence is in comfortaa-licence.txt. */
+@font-face { font-family: Comfortaa; src: url(comfortaa.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
 :root {
   color-scheme: light;
   --ink: #24163a;
-  --muted: #5f5274;
-  --page: #f7f3fc;
+  --muted: #655879;
+  --page: #faf8fd;
   --card: #fff;
-  --line: #dccff0;
-  --edge: #8f7bb0;
+  --line: #e7def2;
+  --edge: #9484b0;
   --field: #fff;
-  --main: #6a2c9f;
-  --accent: #6a2c9f;
-  --notice: #e9dbfa;
+  --main: #5f2a91;
+  --accent: #5f2a91;
+  --gold: #c08a1e;
+  --notice: #efe6fa;
   --ask: #fdeaf6;
   --ask-edge: #b0237f;
-  --sky: linear-gradient(#e6d4fa, #fbe3f0 60%, #ffe9cf);
-  --veil: rgb(247 243 252 / .25);
+  --shadow: 0 1.25rem 3rem -1.25rem rgb(47 20 80 / .28);
+  --sky: linear-gradient(#e9dbfa, #fae6f1 55%, #ffecd6);
+  --veil: rgb(250 248 253 / .18);
+  --soft: rgb(250 248 253 / .3);
+  --records-sky: linear-gradient(#ece2fb, #fdefe4);
+  --products-sky: linear-gradient(#dff2ec, #fdf2da);
+  --profile-sky: linear-gradient(#fce4ee, #ffe9cc);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Tamil MN", "Noto Serif Tamil", "Noto Serif", serif;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
   --ink: #f0e9fa;
-  --muted: #bcaed2;
-  --page: #17101f;
-  --card: #241a31;
-  --line: #43345a;
+  --muted: #b8abcc;
+  --page: #15101c;
+  --card: #1f182a;
+  --line: #352a46;
   --edge: #8672a8;
-  --field: #1b1326;
-  --main: #8647c4;
+  --field: #18121f;
+  --main: #8246bd;
   --accent: #cda8f5;
-  --notice: #3b2757;
+  --gold: #e0b04c;
+  --notice: #33244a;
   --ask: #45203b;
   --ask-edge: #f07ac4;
+  --shadow: 0 1.25rem 3rem -1rem rgb(0 0 0 / .6);
   --sky: linear-gradient(#140b24, #2c1747 60%, #4d2555);
-  --veil: rgb(18 10 30 / .45);
+  --veil: rgb(18 10 30 / .42);
+  --soft: rgb(18 10 30 / .5);
+  --records-sky: linear-gradient(#170f26, #321b50);
+  --products-sky: linear-gradient(#0f1a1f, #1c3f3e);
+  --profile-sky: linear-gradient(#1f1024, #55263f);
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
-  max-width: 30rem;
   min-height: 100vh;
-  margin: 0 auto;
-  padding: 0 1rem 2rem;
+  margin: 0;
   color: var(--ink);
   background: var(--page);
-  font: 1.0625rem/1.5 system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif;
+  font: 1rem/1.55 system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
-header, .totals, .actions, .row, li { display: flex; gap: .75rem; }
-header { align-items: center; padding: .75rem 0; }
-h1 { margin: 0 auto 0 0; color: var(--accent); font-size: 1.4rem; }
-h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; line-height: 1.4; }
+small { color: var(--muted); font-size: .85rem; }
 
+/* Buttons are only as wide as their words, and still tall enough for a thumb. */
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
-  min-height: 3rem;
-  padding: .4rem 1rem;
+  min-height: 2.6rem;
+  padding: .3rem 1rem;
   border: 1px solid var(--line);
-  border-radius: .75rem;
+  border-radius: 99rem;
   background: var(--card);
+  font-size: .94rem;
   cursor: pointer;
+  transition: border-color .15s, background-color .15s;
 }
+button:hover { border-color: var(--edge); }
 button:disabled { opacity: .5; cursor: wait; }
-button.primary { border-color: var(--main); background: var(--main); color: #fff; font-weight: 600; }
-:focus-visible { outline: 3px solid #b07be0; outline-offset: 2px; }
+button.primary { padding-inline: 1.35rem; border-color: var(--main); background: var(--main); color: #fff; font-weight: 600; }
+button.plain { padding-inline: .25rem; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--edge); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-nav { display: grid; grid-template-columns: repeat(3, auto); gap: .5rem; margin-bottom: 1rem; }
-nav button[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-
+label { display: block; }
+label > span { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .88rem; }
+/* 1rem text stops iPhones zooming in when a box is tapped. */
 input, select, textarea {
   width: 100%;
-  min-height: 3rem;
-  padding: .5rem .75rem;
+  min-height: 2.75rem;
+  padding: .45rem .8rem;
   border: 1px solid var(--edge);
   border-radius: .6rem;
   background: var(--field);
+  font-size: 1rem;
 }
-label { display: block; margin-bottom: .75rem; }
-.row { align-items: flex-end; }
-.row label { flex: 1; min-width: 0; }
-
-.card, li, .totals div {
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--card);
-}
-.card { margin-bottom: 1.25rem; padding: 1rem; }
-.card > .primary, .actions button, .wide { width: 100%; }
-.hint { margin: .75rem 0 0; color: var(--muted); font-size: .9rem; }
-nav button { padding: .4rem .5rem; }
-.totals { margin-bottom: 1rem; }
-.totals div { flex: 1; padding: .75rem 1rem; }
-.totals span, small { display: block; color: var(--muted); font-size: .9rem; }
-.totals strong { font-size: 1.4rem; }
-
-.line { margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
-.line .remove { width: 100%; margin-bottom: .5rem; }
+textarea { resize: vertical; }
 .ask { border: 2px solid var(--ask-edge); background: var(--ask); }
 
-/* Login wallpaper: the illustration stands on the bottom edge, under a thin veil of the theme's colour. */
-body[data-view="welcome"]::before {
+.card { border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+form.card { display: grid; gap: .9rem; padding: 1.15rem; }
+.row, .actions, .bar { display: flex; gap: .75rem; }
+.row { align-items: flex-end; }
+.row > * { flex: 1; min-width: 0; }
+.actions { align-items: center; justify-content: flex-end; }
+.bar { align-items: center; justify-content: space-between; min-height: 2.6rem; }
+
+/* A short message that floats above the page, so it is seen wherever she has scrolled to. */
+#notice {
+  position: fixed;
+  z-index: 4;
+  top: 4.4rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .6rem 1.1rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--edge);
+  border-radius: .8rem;
+  background: var(--notice);
+  box-shadow: var(--shadow);
+  font-size: .95rem;
+  cursor: pointer;
+}
+
+/* Kolam: the mask draws the lines, the background gives them the theme's colour. */
+.kolam { height: 1.25rem; background: var(--gold); -webkit-mask: url(kolam.svg) center / 1.25rem repeat-x; mask: url(kolam.svg) center / 1.25rem repeat-x; }
+
+/* ---- Name, light/dark and language ---- */
+header, .brand, .tools { display: flex; align-items: center; }
+/* The space on the right is for the light/dark and language buttons. */
+header { min-height: 4rem; padding: .7rem 7.4rem .7rem 1.15rem; }
+.brand { gap: .6rem; }
+.brand img { width: 2.4rem; height: 2.4rem; }
+h1 { color: var(--accent); font-family: Comfortaa, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
+.tools { position: absolute; z-index: 3; top: .7rem; right: 1.15rem; gap: .4rem; }
+#collapse { display: none; }
+.tools button { display: grid; place-items: center; width: 2.6rem; padding: 0; font-size: .9rem; }
+#theme { font-size: 1.1rem; line-height: 1; }
+
+/* ---- Menu: along the bottom on a phone, at the side on a wide screen ---- */
+nav {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: .2rem .5rem calc(.2rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+nav button { display: grid; flex: 0 1 7.5rem; place-items: center; align-content: center; gap: .05rem; min-height: 3.1rem; padding: .15rem; border: 0; background: none; color: var(--muted); font-size: .78rem; line-height: 1.3; }
+nav button[aria-current] { color: var(--accent); font-weight: 600; }
+nav svg { flex: none; width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current] svg { fill: var(--notice); }
+
+/* ---- Pages after login ---- */
+/* Each page has its own wallpaper. It stays still at the bottom while the page scrolls over it. */
+[data-view="records"] { --scene: url(records.svg); --sky: var(--records-sky); }
+[data-view="products"] { --scene: url(products.svg); --sky: var(--products-sky); }
+[data-view="profile"] { --scene: url(profile.svg); --sky: var(--profile-sky); }
+body:not([data-view="welcome"])::before {
   position: fixed;
   z-index: -1;
-  inset: 0;
-  background: linear-gradient(var(--veil), var(--veil)), url(welcome.svg) center bottom / max(100vw, 130vh) auto no-repeat, var(--sky);
+  inset: 0 0 calc(3.5rem + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--soft), var(--soft)), var(--scene, none) center bottom / max(100%, 46rem) auto no-repeat, var(--sky);
   content: "";
 }
-#welcome .card { box-shadow: 0 .75rem 2.5rem rgb(36 22 58 / .25); }
-#theme { min-width: 3rem; padding: .4rem; font-size: 1.3rem; line-height: 1; }
+/* The logo, theme and language stay in reach while she scrolls. */
+body:not([data-view="welcome"]) .side { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid var(--line); background: var(--card); }
+body:not([data-view="welcome"]) .tools { position: fixed; }
+body:not([data-view="welcome"]) :is(.card, input, select, textarea) { scroll-margin-top: 5rem; }
+#business { display: flex; align-items: center; gap: .65rem; min-height: 2.6rem; margin-bottom: .9rem; }
+#badge { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--gold); border-radius: 50%; background: var(--card); color: var(--accent); font: 700 1rem Comfortaa, var(--serif); }
+#businessTitle { min-width: 0; font: 700 1.25rem/1.3 Comfortaa, var(--serif); overflow-wrap: anywhere; }
+body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem 18rem; }
+#records, #products, #profile { display: grid; gap: 1.15rem; }
 
-/* On a phone, bring the two women at the stall to the middle. */
-@media (max-width: 45rem) {
-  body[data-view="welcome"]::before { background-size: auto, 250vw auto, auto; background-position: 0 0, 0 100%, 0 0; }
+.totals { display: flex; }
+.totals > div { flex: 1; min-width: 0; padding: .9rem 1.15rem; }
+.totals > div + div { border-left: 1px solid var(--line); }
+.totals span { display: block; color: var(--muted); font-size: .85rem; }
+.totals strong { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; line-height: 1.3; }
+
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.15rem; }
+.list li + li { border-top: 1px solid var(--line); }
+.list li > div { min-width: 0; overflow-wrap: anywhere; }
+.list strong { display: block; font-weight: 600; line-height: 1.4; }
+.list small { display: block; }
+.list .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list .empty { color: var(--muted); }
+.list button { flex: none; min-height: 2.4rem; padding-inline: .85rem; font-size: .88rem; }
+
+.line { display: grid; gap: .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.line + .line { padding-top: 1rem; }
+.line .remove { justify-self: end; min-height: 2.4rem; font-size: .88rem; color: var(--muted); }
+
+/* ---- Front page ---- */
+body[data-view="welcome"] .side { position: absolute; z-index: 1; inset: 0 0 auto; }
+body[data-view="welcome"] header { max-width: 70rem; margin: 0 auto; }
+body[data-view="welcome"] .tools { right: max(1.15rem, 50vw - 33.85rem); }
+body[data-view="welcome"] .brand img { width: 2.75rem; height: 2.75rem; }
+body[data-view="welcome"] h1 { font-size: 1.4rem; }
+
+.hero {
+  padding: 6rem 1.5rem 84vw;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    url(welcome.svg) 0 100% / 220vw auto no-repeat,
+    url(hills.svg) 0 100% / 220vw 110vw no-repeat,
+    var(--sky);
+  text-align: center;
+}
+.hero h2 { max-width: 15em; margin: 0 auto; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); line-height: 1.2; letter-spacing: -.01em; }
+.hero p { max-width: 30rem; margin: .9rem auto 1.4rem; }
+.hero .actions { justify-content: center; }
+:lang(ta) .hero h2 { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.3rem); line-height: 1.4; letter-spacing: 0; }
+
+.how { max-width: 64rem; margin: 0 auto; padding: 3.5rem 1.5rem; }
+.how > h2 { font-size: 1.55rem; }
+.how-grid { display: grid; gap: 2.25rem; margin-top: 1.75rem; }
+.steps { display: grid; gap: 1.35rem; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .9rem; counter-increment: step; }
+.steps li::before { grid-row: span 2; width: 2.25rem; height: 2.25rem; border: 1px solid var(--gold); border-radius: 50%; color: var(--accent); content: counter(step); font: 600 1.05rem/2.15rem var(--serif); text-align: center; }
+.steps p { color: var(--muted); }
+
+/* The app's one idea, shown: a sentence becomes lines in her accounts. */
+.example { align-self: start; overflow: hidden; box-shadow: var(--shadow); }
+.example blockquote { margin: 0; padding: 1.25rem 1.15rem 1rem; font: 1.15rem/1.5 var(--serif); }
+.example .kolam { margin: 0 1.15rem; }
+
+#enter { position: relative; padding: 4rem 1.15rem 5rem; border-top: 1px solid var(--line); background: var(--notice); }
+#enter::before { position: absolute; inset: 0; opacity: .22; background: var(--accent); content: ""; -webkit-mask: url(kolam.svg) center / 5rem; mask: url(kolam.svg) center / 5rem; }
+#access { position: relative; max-width: 23rem; margin: 0 auto; padding: 1.6rem 1.5rem 1.2rem; box-shadow: var(--shadow); }
+#access img { width: 3rem; height: 3rem; }
+#access h2 { font-size: 1.45rem; }
+#signUpOnly { display: grid; gap: .9rem; }
+#access .actions { justify-content: space-between; }
+#access small { padding-top: .9rem; border-top: 1px solid var(--line); }
+
+@media (min-width: 45rem) {
+  .hero { padding: 6rem 2rem 34vw; background-position: 0 0, 0 calc(100% + 3vw), 0 calc(100% + 3vw), 0 0; background-size: auto, 100vw auto, 100vw 50vw, auto; }
+  .hero p { max-width: 32rem; }
+  .how-grid { grid-template-columns: 1fr 1fr; gap: 4rem; }
 }
 
-#notice { margin: 0 0 1rem; padding: .75rem 1rem; border-radius: .75rem; background: var(--notice); }
+@media (min-width: 56rem) {
+  :root { --side: 15.5rem; }
+  [data-menu="collapsed"] { --side: 4.75rem; }
+  body:not([data-view="welcome"]) { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
+  body:not([data-view="welcome"]) .side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    margin: 0;
+    padding: 1.5rem 1rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+    background: var(--card);
+  }
+  body:not([data-view="welcome"]) .content { width: 100%; max-width: 44rem; padding: .7rem 2rem 20rem; }
+  #business { padding-right: 5.5rem; }
+  body:not([data-view="welcome"]) .tools { position: absolute; }
+  body:not([data-view="welcome"])::before { inset: 0 0 0 var(--side); }
+  body:not([data-view="welcome"]) header { min-height: 0; padding: 0; }
 
-ul { margin: 0; padding: 0; list-style: none; }
-li { align-items: center; justify-content: space-between; margin-bottom: .5rem; padding: .75rem 1rem; }
-li > div { min-width: 0; overflow-wrap: anywhere; }
-li.empty { color: var(--muted); }
+  nav { position: static; flex-direction: column; justify-content: flex-start; gap: .2rem; margin: 2rem 0; padding: 0; border: 0; }
+  nav button { position: relative; display: flex; flex: none; align-items: center; justify-content: flex-start; gap: .75rem; min-height: 2.6rem; padding: .3rem .75rem; border-radius: .6rem; font-size: .95rem; }
+  nav button[aria-current] { background: var(--notice); }
+
+  /* The arrow sits on the edge of the side bar that it opens and closes. */
+  body:not([data-view="welcome"]) #collapse { position: absolute; top: 1.7rem; right: -1rem; display: grid; place-items: center; width: 2rem; min-height: 2rem; padding: 0; color: var(--accent); }
+  #collapse svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  [data-menu="collapsed"] #collapse svg { transform: scaleX(-1); }
+
+  .side [data-hint]:not([data-hint=""]):is(:hover, :focus-visible)::after {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + .6rem);
+    padding: .3rem .7rem;
+    transform: translateY(-50%);
+    border-radius: .5rem;
+    background: var(--ink);
+    color: var(--page);
+    content: attr(data-hint);
+    font-size: .85rem;
+    font-weight: 400;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Collapsed: names stay readable to screen readers, but only the icons show. */
+  [data-menu="collapsed"] body:not([data-view="welcome"]) :is(h1, nav span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-menu="collapsed"] body:not([data-view="welcome"]) header, [data-menu="collapsed"] nav button { justify-content: center; }
+}
+
+/* Front page on a wide screen: everything in one view, with the login on the right and one wallpaper behind it all. */
+@media (min-width: 56rem) {
+  #welcome {
+    /* The artwork shrinks in a short window, so it stays below the three steps. */
+    --art: clamp(16rem, (100vh - 30rem) * 2.7, 62vw);
+    --drop: calc(100% + var(--art) * .03);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(25rem, 38%);
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+    background:
+      linear-gradient(var(--veil), var(--veil)),
+      url(welcome.svg) 0 var(--drop) / var(--art) auto no-repeat,
+      url(craft.svg) calc(100% - 3vw) calc(100% - var(--art) * .025) / calc(var(--art) * .36) auto no-repeat,
+      url(hills.svg) 0 var(--drop) / 100% calc(var(--art) * .5) no-repeat,
+      var(--sky);
+  }
+  body[data-view="welcome"] header { max-width: none; padding-left: 3rem; }
+  body[data-view="welcome"] .tools { right: 1.5rem; }
+
+  .hero { padding: 5.5rem 1rem 0 3rem; background: none; text-align: left; }
+  .hero h2, .hero p { margin-inline: 0; }
+  .hero p { margin-bottom: 0; }
+  /* The login is already beside it, and the first step gives the example. */
+  .hero .actions, .how > h2, .example { display: none; }
+  .how { width: 100%; margin: 0; padding: 1.5rem 1rem 2rem 3rem; }
+  .how-grid { display: block; margin: 0; }
+  .steps { gap: .9rem; }
+  .steps p { line-height: 1.4; }
+
+  #enter { --top: max(5.5rem, 50vh - 14rem); grid-area: 1 / 2 / span 2; padding: var(--top) 2rem 1rem; border: 0; background: none; }
+  #enter::before { content: none; }
+  /* Messages appear above the form they are about. */
+  body[data-view="welcome"] #notice { left: calc(100vw - max(25rem, 38vw) / 2); max-width: 22rem; }
+}
+/* In a short or narrow window the artwork is smaller, so it never sits behind the words. */
+@media (min-width: 56rem) and (max-height: 47rem), (min-width: 56rem) and (max-width: 75rem) {
+  #welcome { --art: clamp(10rem, (100vh - 31rem) * 2.3, 62vw); }
+  .how { padding-bottom: calc(var(--art) * .46); }
+}
+@media (min-width: 56rem) and (max-width: 75rem) { #welcome { --art: clamp(10rem, (100vh - 35.5rem) * 2.3, 62vw); } }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

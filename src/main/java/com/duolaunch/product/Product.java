@@ -32,7 +32,7 @@ public class Product {
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal price;
 
-	/** What one packet costs her to make. Profit can't be worked out without it. */
+	/** What each one costs her to make. Profit can't be worked out without it. */
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal cost;
 

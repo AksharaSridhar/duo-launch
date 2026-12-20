@@ -2,19 +2,20 @@ const words = {
   en: {
     other: 'தமிழ்', records: 'Records', products: 'Products', salesToday: 'Sales today', spentToday: 'Spent today',
     whatHappened: 'What did you sell, make or buy today?',
-    example: 'Sold 10 murukku packets, bought 5 kg flour for ₹300',
+    example: 'Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300',
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
-    remove: 'Remove this line', addProduct: 'Add a product', editProduct: 'Change this product',
+    remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
-    noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of one packet.',
-    productsFirst: 'First, add the things you sell.', perPacket: 'Profit per packet', checkStock: 'Please count your stock',
+    noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    profitEach: 'Profit on each', checkStock: 'Please count your stock',
     fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
-    profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'New here? Create an account',
-    haveAccount: 'Already have an account? Log in', yourName: 'Your name', businessName: 'Business name',
+    metre: 'metres', ball: 'balls', pair: 'pairs',
+    profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'I am new here',
+    haveAccount: 'I have an account', yourName: 'Your name', businessName: 'Business name',
     mobile: 'Mobile number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
     private: 'Other owners cannot see your records. Never tell anyone your PIN.', yourDetails: 'Your details',
     changePin: 'Change PIN', currentPin: 'Current PIN', newPin: 'New 6-digit PIN', logout: 'Log out',
@@ -22,24 +23,33 @@ const words = {
     weakPin: 'That PIN is easy to guess. Choose another.', wrongLogin: 'The mobile number or PIN is wrong.',
     wrongPin: 'The current PIN is wrong.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
     mobileTaken: 'This number already has an account. Please log in.', logInAgain: 'Please log in again.',
-    toDark: 'Switch to dark mode', toLight: 'Switch to light mode'
+    collapse: 'Collapse menu', expand: 'Open menu',
+    toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
+    headline: 'Tell it what you sold. See what you earned.',
+    lead: 'Write about your day in Tamil or English, and Duo Launch keeps the accounts for your small business. Snacks, crochet, tailoring: whatever you make and sell.',
+    howTitle: 'One sentence becomes your accounts',
+    step1Title: 'Write about your day', step1: 'Just like “Sold 2 crochet bags for ₹900”.',
+    step2Title: 'Check what it understood', step2: 'Nothing is saved until you say it is right.',
+    step3Title: 'See how you are doing', step3: 'Sales, spending, stock, and the profit on each thing you sell.',
+    exampleSold: 'Crochet bag', exampleSoldDetail: 'Sold · 2', exampleBought: 'Yarn', exampleBoughtDetail: 'Bought · 3 balls'
   },
   ta: {
     other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
-    example: '10 முறுக்கு பாக்கெட் விற்றேன், 5 கிலோ மாவு 300 ரூபாய்க்கு வாங்கினேன்',
+    example: '2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்',
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
-    noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒரு பாக்கெட்டின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
-    productsFirst: 'முதலில், நீங்கள் விற்கும் பொருட்களைச் சேர்க்கவும்.', perPacket: 'ஒரு பாக்கெட் லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
+    noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
     fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
-    profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'புதியவரா? கணக்கைத் தொடங்குங்கள்',
-    haveAccount: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
+    metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி',
+    profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'நான் புதியவர்',
+    haveAccount: 'கணக்கு உள்ளது', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
     mobile: 'மொபைல் எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
     private: 'மற்ற உரிமையாளர்கள் உங்கள் பதிவுகளைப் பார்க்க முடியாது. PIN-ஐ யாரிடமும் சொல்லாதீர்கள்.', yourDetails: 'உங்கள் விவரங்கள்',
     changePin: 'PIN-ஐ மாற்று', currentPin: 'இப்போதைய PIN', newPin: 'புதிய 6 இலக்க PIN', logout: 'வெளியேறு',
@@ -47,7 +57,15 @@ const words = {
     weakPin: 'இந்த PIN-ஐ எளிதில் ஊகிக்கலாம். வேறொன்றைத் தேர்ந்தெடுக்கவும்.', wrongLogin: 'மொபைல் எண் அல்லது PIN தவறு.',
     wrongPin: 'இப்போதைய PIN தவறு.', locked: 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.',
     mobileTaken: 'இந்த எண்ணுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.', logInAgain: 'மீண்டும் உள்நுழையவும்.',
-    toDark: 'இருள் நிறத்துக்கு மாற்று', toLight: 'வெளிர் நிறத்துக்கு மாற்று'
+    collapse: 'மெனுவைச் சுருக்கு', expand: 'மெனுவை விரி',
+    toDark: 'இருள் நிறத்துக்கு மாற்று', toLight: 'வெளிர் நிறத்துக்கு மாற்று',
+    headline: 'விற்றதைச் சொல்லுங்கள். லாபத்தைப் பாருங்கள்.',
+    lead: 'உங்கள் நாளைப் பற்றி தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். உங்கள் சிறுதொழிலின் கணக்கை Duo Launch பார்த்துக்கொள்ளும். தின்பண்டம், குரோஷே, தையல் என எதுவாக இருந்தாலும் சரி.',
+    howTitle: 'ஒரு வரி, உங்கள் கணக்காக மாறும்',
+    step1Title: 'உங்கள் நாளைப் பற்றி எழுதுங்கள்', step1: '“2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன்” என்பது போல.',
+    step2Title: 'புரிந்துகொண்டதைச் சரிபாருங்கள்', step2: 'நீங்கள் சரி என்று சொல்லும் வரை எதுவும் சேமிக்கப்படாது.',
+    step3Title: 'தொழில் எப்படி நடக்கிறது என்று பாருங்கள்', step3: 'விற்பனை, செலவு, கையிருப்பு, ஒவ்வொரு பொருளின் லாபம்.',
+    exampleSold: 'குரோஷே பை', exampleSoldDetail: 'விற்றது · 2', exampleBought: 'நூல்', exampleBoughtDetail: 'வாங்கியது · 3 பந்து'
   }
 };
 
@@ -55,12 +73,15 @@ const $ = id => document.getElementById(id);
 const t = key => words[language][key];
 const rupees = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 
+const day = date => new Date(date + 'T00:00').toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+
 let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
 let products = [];
 let entries = [];
 let drafts = [];
 let originalText = '';
 let editing = null;
+let adding = false;
 let account = null;
 let signingUp = false;
 
@@ -85,9 +106,14 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
   return response.status === 204 ? null : response.json();
 }
 
+let noticeTimer;
+
+/** Good news leaves by itself. Anything she must act on stays until she taps it or tries again. */
 function notice(key) {
+  clearTimeout(noticeTimer);
   $('notice').hidden = !key;
   $('notice').textContent = key ? t(key) : '';
+  if (key === 'saved') noticeTimer = setTimeout(notice, 3000);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
@@ -101,6 +127,7 @@ async function submit(form, action, messages = {}) {
     console.error(error);
     if (error.status === 401 && account) {
       signedOut();
+      goToAccess(false);
       notice('logInAgain');
     } else {
       notice(messages[error.status] ?? 'failed');
@@ -122,6 +149,7 @@ function drawTheme() {
 }
 
 function show(view) {
+  if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
   for (const name of ['welcome', 'records', 'products', 'profile']) $(name).hidden = name !== view;
   document.querySelectorAll('nav button').forEach(button =>
@@ -131,14 +159,26 @@ function show(view) {
 function translate() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-t]').forEach(node => node.textContent = t(node.dataset.t));
-  $('language').textContent = t('other');
+  $('language').textContent = language === 'ta' ? 'EN' : 'அ';
+  $('language').title = t('other');
+  $('language').setAttribute('aria-label', t('other'));
   drawTheme();
+  drawMenu();
   drawAccess();
   $('text').placeholder = t('example');
-  $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
   drawProducts();
   drawEntries();
   drawDrafts();
+}
+
+/** The arrow says what it does in a hint. Collapsed, the icons lose their words, so they get hints too. */
+function drawMenu() {
+  const open = document.documentElement.dataset.menu !== 'collapsed';
+  const hint = t(open ? 'collapse' : 'expand');
+  $('collapse').dataset.hint = hint;
+  $('collapse').setAttribute('aria-label', hint);
+  $('collapse').setAttribute('aria-expanded', open);
+  document.querySelectorAll('nav button').forEach(button => button.dataset.hint = open ? '' : t(button.dataset.view));
 }
 
 function drawAccess() {
@@ -151,7 +191,25 @@ function drawAccess() {
   $('switchAccess').textContent = t(signingUp ? 'haveAccount' : 'newHere');
 }
 
+/** Her business name heads every page once she is logged in. */
+function drawBusiness() {
+  const name = account?.businessName;
+  $('business').hidden = !name;
+  $('businessTitle').textContent = name ?? '';
+  // A Tamil letter can be several characters, so take the first whole one.
+  $('badge').textContent = name ? [...new Intl.Segmenter('ta').segment(name)][0].segment.toUpperCase() : '';
+}
+
+/** Brings the login or sign-up form into view, ready to type in. */
+function goToAccess(asNew) {
+  signingUp = asNew;
+  drawAccess();
+  $('enter').scrollIntoView();
+  $('access').elements[asNew ? 'name' : 'mobile'].focus({ preventScroll: true });
+}
+
 function fillProfile() {
+  drawBusiness();
   $('details').elements.name.value = account.name;
   $('details').elements.businessName.value = account.businessName;
   $('myMobile').textContent = account.mobile;
@@ -163,7 +221,6 @@ async function signedIn(details) {
   await refresh();
   document.querySelector('nav').hidden = false;
   show(products.length ? 'records' : 'products');
-  if (!products.length) notice('productsFirst');
 }
 
 /** Clears everything from the page, so the next person on this phone sees none of it. */
@@ -177,6 +234,7 @@ function signedOut() {
   document.querySelectorAll('form').forEach(form => form.reset());
   for (const id of ['sales', 'spending', 'myMobile']) $(id).textContent = '';
   editProduct(null);
+  drawBusiness();
   translate();
   document.querySelector('nav').hidden = true;
   show('welcome');
@@ -194,11 +252,22 @@ async function refresh() {
   drawEntries();
 }
 
+/** The form stays out of the way unless she is adding or changing something, or has no products yet. */
+function drawProductForm() {
+  const open = editing || adding || !products.length;
+  $('product').hidden = !open;
+  $('newProduct').hidden = !!open;
+  $('newProduct').textContent = '+ ' + t('addProduct');
+  $('cancelProduct').hidden = !products.length;
+  $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
+}
+
 function drawProducts() {
+  drawProductForm();
   $('productList').replaceChildren(...products.map(product => element('li', {},
     element('div', {},
       element('strong', { textContent: productName(product) }),
-      element('small', { textContent: `${t('perPacket')}: ${rupees(product.price - product.cost)}` }),
+      element('small', { textContent: `${t('profitEach')}: ${rupees(product.price - product.cost)}` }),
       element('small', { textContent: `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : ''}` })),
     element('button', { type: 'button', textContent: t('edit'), onclick: () => editProduct(product) }))));
   if (!products.length) $('productList').append(element('li', { className: 'empty', textContent: t('noProducts') }));
@@ -211,8 +280,8 @@ function drawEntries() {
     return element('li', {},
       element('div', {},
         element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
-        element('small', { textContent: [t(entry.type), amount, entry.entryDate].filter(Boolean).join(' · ') })),
-      element('span', { textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
+        element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') })),
+      element('span', { className: 'money', textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
 }
@@ -261,7 +330,8 @@ function drawDrafts() {
       suggestAmount(draft);
       drawDrafts();
     });
-    const line = element('div', { className: 'line' }, type);
+    const heading = element('div', { className: 'row' }, type);
+    const line = element('div', { className: 'line' }, heading);
     type.setAttribute('aria-label', t('chooseType'));
     if (!draft.type) type.classList.add('ask');
 
@@ -271,7 +341,7 @@ function drawDrafts() {
         event.target.classList.remove('ask');
       } });
       item.classList.toggle('ask', !draft.itemName?.trim());
-      line.append(field(t('item'), item));
+      heading.append(field(t('item'), item));
     } else {
       const product = select(draft.productId, t('chooseProduct'), products.map(p => [p.id, productName(p)]), event => {
         draft.productId = Number(event.target.value) || null;
@@ -280,7 +350,7 @@ function drawDrafts() {
       });
       product.classList.toggle('ask', !draft.productId);
       const heard = !draft.productId && draft.itemName ? `${t('product')}: “${draft.itemName}”` : t('product');
-      line.append(field(heard, product));
+      heading.append(field(heard, product));
     }
 
     const quantity = numberInput(draft, 'quantity', 0);
@@ -293,7 +363,7 @@ function drawDrafts() {
       row.append(field(t('amount'), draft.amountInput));
     }
     line.append(row, element('button', {
-      type: 'button', className: 'remove', textContent: t('remove'),
+      type: 'button', className: 'remove plain', textContent: t('remove'),
       onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
     }));
     return line;
@@ -308,11 +378,11 @@ function isComplete(draft) {
 
 function editProduct(product) {
   editing = product;
+  adding = false;
   const form = $('product');
   form.reset();
   if (product) for (const key of ['name', 'tamilName', 'price', 'cost', 'stock']) form.elements[key].value = product[key] ?? '';
-  $('productTitle').textContent = t(product ? 'editProduct' : 'addProduct');
-  $('cancelProduct').hidden = !product;
+  drawProductForm();
   if (product) form.elements.name.focus();
 }
 
@@ -323,6 +393,12 @@ function setTheme(theme) {
   drawTheme();
 }
 
+$('collapse').onclick = () => {
+  const menu = document.documentElement.dataset.menu === 'collapsed' ? 'open' : 'collapsed';
+  localStorage.setItem('menu', menu);
+  document.documentElement.dataset.menu = menu;
+  drawMenu();
+};
 $('theme').onclick = () => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('theme', theme);
@@ -378,6 +454,10 @@ $('check').onsubmit = event => {
   });
 };
 
+$('notice').onclick = () => notice();
+$('goSignUp').onclick = () => goToAccess(true);
+$('goLogIn').onclick = () => goToAccess(false);
+
 $('switchAccess').onclick = () => {
   signingUp = !signingUp;
   $('access').elements.pin.value = '';
@@ -425,6 +505,12 @@ $('logout').onclick = () => submit($('profile'), async () => {
 });
 
 $('cancel').onclick = () => { drafts = []; notice(); drawDrafts(); };
+$('newProduct').onclick = () => {
+  notice();
+  adding = true;
+  drawProductForm();
+  $('product').elements.name.focus();
+};
 $('cancelProduct').onclick = () => editProduct(null);
 
 $('product').onsubmit = event => {

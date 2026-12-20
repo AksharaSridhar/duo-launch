@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class RuleBasedEntryParserTests {
 
 	private final List<Product> products = List.of(product("Murukku", "முறுக்கு", "30"),
-			product("Adhirasam", "அதிரசம்", "20"), product("Ragi Murukku", null, "45"));
+			product("Adhirasam", "அதிரசம்", "20"), product("Ragi Murukku", null, "45"),
+			product("Crochet bag", "குரோஷே பை", "450"));
 
 	private final RuleBasedEntryParser parser = new RuleBasedEntryParser();
 
@@ -29,6 +30,24 @@ class RuleBasedEntryParserTests {
 		assertThat(drafts).hasSize(2);
 		check(drafts.get(0), EntryType.SALE, "Murukku", "10", "packet", "300");
 		check(drafts.get(1), EntryType.PURCHASE, "மாவு", "5", "kg", "300");
+	}
+
+	/** The example shown in the app, in both languages. */
+	@Test
+	void readsCraftBusinesses() {
+		List<DraftEntry> drafts = parse("Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300");
+		assertThat(drafts).hasSize(2);
+		check(drafts.get(0), EntryType.SALE, "Crochet bag", "2", null, "900");
+		check(drafts.get(1), EntryType.PURCHASE, "yarn", "3", "ball", "300");
+
+		drafts = parse("2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்");
+		assertThat(drafts).hasSize(2);
+		check(drafts.get(0), EntryType.SALE, "Crochet bag", "2", null, "900");
+		check(drafts.get(1), EntryType.PURCHASE, "நூல்", "3", "ball", "300");
+
+		check(parse("stitched 4 crochet bags").getFirst(), EntryType.MADE, "Crochet bag", "4", null, null);
+		check(parse("bought 5 metres cloth for 600 rupees").getFirst(), EntryType.PURCHASE, "cloth", "5", "metre",
+				"600");
 	}
 
 	@Test

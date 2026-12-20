@@ -12,7 +12,7 @@
 	<artifactId>duo-launch</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>duo-launch</name>
-	<description>Voice-first business assistant for home-based food entrepreneurs</description>
+	<description>Voice-first business assistant for women running small businesses</description>
 	<properties>
 		<java.version>21</java.version>
 	</properties>
