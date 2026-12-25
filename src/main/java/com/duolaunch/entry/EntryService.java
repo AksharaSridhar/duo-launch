@@ -45,6 +45,20 @@ public class EntryService {
 	public record Owed(String customer, BigDecimal amount) {
 	}
 
+	/**
+	 * A week of her business. Profit is what she sold for less what those things cost her to make; spending is
+	 * everything she paid out. Collected is money customers paid back for earlier sales.
+	 */
+	public record Week(LocalDate from, LocalDate to, BigDecimal sales, BigDecimal spending, BigDecimal profit,
+			BigDecimal collected, BigDecimal toCollect, BigDecimal salesBefore, List<Day> days, List<Seller> best) {
+	}
+
+	public record Day(LocalDate date, BigDecimal sales, BigDecimal spending) {
+	}
+
+	public record Seller(String name, BigDecimal quantity, BigDecimal amount) {
+	}
+
 	public List<DraftEntry> understand(Long ownerId, String text) {
 		return parser.parse(text, products.findByOwnerIdOrderByName(ownerId));
 	}
@@ -135,6 +149,55 @@ public class EntryService {
 		balance.add(line.amount().negate());
 		return new LedgerEntry(owner, EntryType.PAYMENT, null, balance.name, null, null, line.amount(), balance.name, null,
 				date, originalText);
+	}
+
+	public Week week(Long ownerId) {
+		LocalDate to = LocalDate.now(INDIA);
+		LocalDate from = to.minusDays(6);
+		List<LedgerEntry> fortnight = entries.findByOwnerIdAndEntryDateBetween(ownerId, from.minusDays(7), to);
+		BigDecimal salesBefore = fortnight.stream()
+			.filter(entry -> entry.getType() == EntryType.SALE && entry.getEntryDate().isBefore(from))
+			.map(LedgerEntry::getAmount)
+			.reduce(BigDecimal.ZERO, BigDecimal::add);
+		List<LedgerEntry> week = fortnight.stream().filter(entry -> !entry.getEntryDate().isBefore(from)).toList();
+
+		BigDecimal profit = BigDecimal.ZERO;
+		BigDecimal collected = BigDecimal.ZERO;
+		Map<LocalDate, BigDecimal[]> byDay = new LinkedHashMap<>();
+		for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+			byDay.put(date, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO });
+		}
+		Map<String, Seller> sellers = new LinkedHashMap<>();
+		for (LedgerEntry entry : week) {
+			BigDecimal[] day = byDay.get(entry.getEntryDate());
+			switch (entry.getType()) {
+				case SALE -> {
+					day[0] = day[0].add(entry.getAmount());
+					BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
+							: entry.getUnitCost().multiply(entry.getQuantity());
+					profit = profit.add(entry.getAmount()).subtract(cost);
+					sellers.merge(entry.getItemName(), new Seller(entry.getItemName(), entry.getQuantity(), entry.getAmount()),
+							(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+				}
+				case PURCHASE -> day[1] = day[1].add(entry.getAmount());
+				case PAYMENT -> collected = collected.add(entry.getAmount());
+				case MADE -> {
+				}
+			}
+		}
+		List<Day> days = byDay.entrySet()
+			.stream()
+			.map(day -> new Day(day.getKey(), day.getValue()[0], day.getValue()[1]))
+			.toList();
+		BigDecimal sales = days.stream().map(Day::sales).reduce(BigDecimal.ZERO, BigDecimal::add);
+		BigDecimal spending = days.stream().map(Day::spending).reduce(BigDecimal.ZERO, BigDecimal::add);
+		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+		List<Seller> best = sellers.values()
+			.stream()
+			.sorted(Comparator.comparing(Seller::amount).reversed())
+			.limit(3)
+			.toList();
+		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best);
 	}
 
 	public Today today(Long ownerId) {

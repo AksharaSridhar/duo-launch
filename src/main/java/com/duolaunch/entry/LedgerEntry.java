@@ -7,6 +7,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,7 +29,10 @@ public class LedgerEntry {
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	private Account owner;
 
+	// Plain text, not a database enum, so a new kind of record needs no change to the database. Databases made
+	// before payments had an enum of three kinds; Hibernate's schema update changes that column to text on start.
 	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(nullable = false, length = 20)
 	private EntryType type;
 

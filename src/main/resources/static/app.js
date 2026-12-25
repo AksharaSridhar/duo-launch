@@ -1,6 +1,13 @@
 const words = {
   en: {
-    other: 'தமிழ்', records: 'Records', products: 'Products', salesToday: 'Sales today', spentToday: 'Spent today',
+    other: 'தமிழ்', records: 'Records', products: 'Products', thisWeek: 'This week', salesEachDay: 'Sales each day',
+    asTable: 'Show as a table', bestSellers: 'Best sellers', weekSales: 'Sales', weekSpent: 'Spent',
+    weekProfit: 'Profit on what you sold', weekCollected: 'Collected', weekToCollect: 'Still to collect',
+    weekEmpty: 'Nothing recorded in the last 7 days yet.', noSales: 'No sales this week yet.', dayCol: 'Day',
+    sameAsBefore: 'Same as the week before', moreThanBefore: 'more than the week before',
+    lessThanBefore: 'less than the week before', profitHelp: 'Sales less what those things cost to make',
+    owedFrom: 'from earlier sales', sold: 'sold', leftOver: 'Left after spending', loss: 'Spent more than sold',
+    leftOverHelp: 'Sales less everything spent', result: 'Left', dailyResult: 'Each day: sales less spending', salesToday: 'Sales today', spentToday: 'Spent today',
     whatHappened: 'What did you sell, make or buy today?',
     example: 'Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300',
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
@@ -44,7 +51,15 @@ const words = {
     exampleSold: 'Crochet bag', exampleSoldDetail: 'Sold · 2', exampleBought: 'Yarn', exampleBoughtDetail: 'Bought · 3 balls'
   },
   ta: {
-    other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
+    other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', thisWeek: 'இந்த வாரம்',
+    salesEachDay: 'ஒவ்வொரு நாளும் விற்பனை', asTable: 'அட்டவணையாகக் காட்டு', bestSellers: 'அதிகம் விற்றவை',
+    weekSales: 'விற்பனை', weekSpent: 'செலவு', weekProfit: 'விற்றதில் லாபம்', weekCollected: 'வசூலானது',
+    weekToCollect: 'இன்னும் வர வேண்டியது', weekEmpty: 'கடந்த 7 நாட்களில் எதுவும் பதிவு செய்யவில்லை.',
+    noSales: 'இந்த வாரம் இன்னும் விற்பனை இல்லை.', dayCol: 'நாள்', sameAsBefore: 'முந்தைய வாரம் போலவே',
+    moreThanBefore: 'முந்தைய வாரத்தை விட அதிகம்', lessThanBefore: 'முந்தைய வாரத்தை விட குறைவு',
+    profitHelp: 'விற்ற விலையில் செய்த செலவைக் கழித்தது', owedFrom: 'முந்தைய விற்பனைகளிலிருந்து', sold: 'விற்றது',
+    leftOver: 'செலவு போக மீதி', loss: 'விற்றதை விட செலவு அதிகம்', leftOverHelp: 'விற்பனையில் எல்லா செலவையும் கழித்தது',
+    result: 'மீதி', dailyResult: 'ஒவ்வொரு நாளும்: விற்பனை கழித்து செலவு', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
     example: '2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்',
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
@@ -100,6 +115,7 @@ let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
 let products = [];
 let entries = [];
 let owed = [];
+let week = null;
 let drafts = [];
 let originalText = '';
 let editing = null;
@@ -186,7 +202,7 @@ function drawTheme() {
 function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
-  for (const name of ['welcome', 'records', 'products', 'profile']) $(name).hidden = name !== view;
+  for (const name of ['welcome', 'records', 'week', 'products', 'profile']) $(name).hidden = name !== view;
   document.querySelectorAll('nav button').forEach(button =>
     button.toggleAttribute('aria-current', button.dataset.view === view));
 }
@@ -205,6 +221,7 @@ function translate() {
   drawProducts();
   drawEntries();
   drawOwed();
+  drawWeek();
   drawDrafts();
 }
 
@@ -215,7 +232,8 @@ function drawMenu() {
   $('collapse').dataset.hint = hint;
   $('collapse').setAttribute('aria-label', hint);
   $('collapse').setAttribute('aria-expanded', open);
-  document.querySelectorAll('nav button').forEach(button => button.dataset.hint = open ? '' : t(button.dataset.view));
+  document.querySelectorAll('nav button').forEach(button =>
+    button.dataset.hint = open ? '' : t(button.querySelector('[data-t]').dataset.t));
 }
 
 function drawAccess() {
@@ -283,12 +301,14 @@ function signedOut() {
 const isPin = value => /^[0-9]{6}$/.test(value);
 
 async function refresh() {
-  const [productList, entryList, today, owedList] = await Promise.all([api('products'), api('entries'),
-    api('entries/today'), api('entries/owed')]);
+  const [productList, entryList, today, owedList, weekData] = await Promise.all([api('products'), api('entries'),
+    api('entries/today'), api('entries/owed'), api('entries/week')]);
   products = productList;
   entries = entryList;
   owed = owedList;
+  week = weekData;
   drawOwed();
+  drawWeek();
   $('sales').textContent = rupees(today.sales);
   $('spending').textContent = rupees(today.spending);
   drawProducts();
@@ -473,6 +493,100 @@ function drawOwed() {
       drawDrafts();
       $('check').scrollIntoView({ block: 'nearest' });
     } }))));
+}
+
+const weekday = date => new Date(date + 'T00:00').toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short' });
+
+const arrow = value => value > 0 ? '▲' : value < 0 ? '▼' : '';
+
+/** A number tile. A change above or below zero is coloured green or red, and its note gets an arrow too. */
+function tile(label, value, note, change = 0) {
+  const kind = change > 0 ? 'gain' : change < 0 ? 'loss' : '';
+  return element('div', { className: kind }, element('span', { textContent: label }),
+    element('strong', { textContent: value }),
+    note ? element('small', { textContent: kind && !value.startsWith(arrow(change)) ? `${arrow(change)} ${note}` : note }) : '');
+}
+
+/** How this week's sales compare with the week before, in words. */
+function comparedWithBefore() {
+  if (!week.salesBefore) return '';
+  const change = Math.round((week.sales - week.salesBefore) / week.salesBefore * 100);
+  if (change === 0) return t('sameAsBefore');
+  return `${Math.abs(change)}% ${t(change > 0 ? 'moreThanBefore' : 'lessThanBefore')}`;
+}
+
+function drawWeek() {
+  if (!week) return;
+  $('weekDates').textContent = `${day(week.from)} – ${day(week.to)}`;
+  const empty = !week.sales && !week.spending && !week.collected && !week.toCollect;
+  $('weekEmpty').hidden = !empty;
+  $('weekBody').hidden = empty;
+  if (empty) return;
+
+  const leftOver = week.sales - week.spending;
+  $('weekTiles').replaceChildren(
+    tile(t('weekSales'), rupees(week.sales), comparedWithBefore(), week.salesBefore ? week.sales - week.salesBefore : 0),
+    tile(t('weekSpent'), rupees(week.spending)),
+    tile(t(leftOver < 0 ? 'loss' : 'leftOver'), `${arrow(leftOver)} ${rupees(Math.abs(leftOver))}`, t('leftOverHelp'), leftOver),
+    tile(t('weekProfit'), `${arrow(week.profit)} ${rupees(week.profit)}`.trim(), t('profitHelp'), week.profit),
+    tile(t('weekCollected'), rupees(week.collected), t('owedFrom')),
+    tile(t('weekToCollect'), rupees(week.toCollect)));
+
+  // Each day's sales less spending: green above the line with ▲ for a gain, red below with ▼ for a loss.
+  // The arrow and the sign carry the meaning too, so colour is never the only clue.
+  const nets = week.days.map(d => d.sales - d.spending);
+  const up = Math.max(0, ...nets);
+  const down = Math.max(0, ...nets.map(net => -net));
+  // Room above and below the tallest bars for their arrows and numbers.
+  const pad = (up + down) * 0.12 || 1;
+  const range = up + down + 2 * pad;
+  const best = up > 0 ? nets.indexOf(up) : -1;
+  const worst = down > 0 ? nets.indexOf(-down) : -1;
+  const baseline = element('span', { className: 'zero-line' });
+  baseline.style.top = `${(up + pad) / range * 100}%`;
+  $('weekBars').replaceChildren(baseline, ...week.days.map((d, index) => {
+    const net = nets[index];
+    const kind = net > 0 ? 'gain' : net < 0 ? 'loss' : 'even';
+    const tip = element('span', { className: 'tip', hidden: true },
+      element('b', { textContent: `${weekday(d.date)} ${day(d.date)}` }),
+      `${t('weekSales')} ${rupees(d.sales)}`, element('br'), `${t('weekSpent')} ${rupees(d.spending)}`, element('br'),
+      element('strong', { className: kind, textContent: `${arrow(net)} ${t(kind === 'loss' ? 'loss' : 'leftOver')} ${rupees(Math.abs(net))}` }));
+    const fill = element('span', { className: `bar-fill ${kind}` });
+    const size = Math.abs(net) / range * 100;
+    fill.style.height = `${net ? Math.max(size, 1.5) : 0}%`;
+    if (net >= 0) fill.style.bottom = `${(down + pad) / range * 100}%`;
+    else fill.style.top = `${(up + pad) / range * 100}%`;
+    const mark = element('span', { className: `mark ${kind}`,
+      textContent: net ? `${arrow(net)}${index === best || index === worst ? ' ' + rupees(Math.abs(net)) : ''}` : '' });
+    if (net >= 0) mark.style.bottom = `calc(${(down + pad + net) / range * 100}% + .15rem)`;
+    else mark.style.top = `calc(${(up + pad - net) / range * 100}% + .15rem)`;
+    const bar = element('button', { type: 'button',
+      ariaLabel: `${day(d.date)}: ${t(kind === 'loss' ? 'loss' : 'leftOver')} ${rupees(Math.abs(net))}` }, fill, mark, tip);
+    const toggle = shown => { tip.hidden = !shown; };
+    bar.onmouseenter = bar.onfocus = () => toggle(true);
+    bar.onmouseleave = bar.onblur = () => toggle(false);
+    return bar;
+  }));
+  const labels = element('div', { className: 'days' }, ...week.days.map(d => element('small', { textContent: weekday(d.date) })));
+  $('weekBars').nextElementSibling?.classList.contains('days') ? $('weekBars').nextElementSibling.replaceWith(labels)
+    : $('weekBars').after(labels);
+
+  $('weekTable').replaceChildren(
+    element('thead', {}, element('tr', {}, ...[t('dayCol'), t('weekSales'), t('weekSpent'), t('result')]
+      .map(text => element('th', { textContent: text })))),
+    element('tbody', {}, ...week.days.map(d => element('tr', {},
+      element('td', { textContent: `${weekday(d.date)} ${day(d.date)}` }),
+      element('td', { textContent: rupees(d.sales) }), element('td', { textContent: rupees(d.spending) }),
+      element('td', { className: d.sales > d.spending ? 'gain' : d.sales < d.spending ? 'loss' : '',
+        textContent: `${arrow(d.sales - d.spending)} ${rupees(Math.abs(d.sales - d.spending))}`.trim() })))));
+
+  $('weekBest').replaceChildren(...(week.best.length ? week.best.map(seller => {
+    const product = products.find(candidate => candidate.name === seller.name);
+    return element('li', {},
+      element('div', {}, element('strong', { textContent: product ? productName(product) : seller.name }),
+        element('small', { textContent: `${t('sold')} ${seller.quantity}` })),
+      element('span', { className: 'money', textContent: rupees(seller.amount) }));
+  }) : [element('li', { className: 'empty', textContent: t('noSales') })]));
 }
 
 /** A day as yyyy-mm-dd in her own time zone, offset from today. */

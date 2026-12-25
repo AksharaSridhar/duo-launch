@@ -152,6 +152,46 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void summarisesTheWeek() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"MADE","productId":%1$d,"quantity":10},
+				{"type":"SALE","productId":%1$d,"quantity":5,"amount":150,"customer":"Devi","owed":50},
+				{"type":"SALE","productId":%1$d,"quantity":3,"amount":90,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":4,"amount":100,"entryDate":"%3$s"},
+				{"type":"SALE","productId":%1$d,"quantity":1,"amount":30,"entryDate":"%4$s"},
+				{"type":"PURCHASE","itemName":"flour","amount":200}]}"""
+			.formatted(murukku, today.minusDays(2), today.minusDays(10), today.minusDays(20)))
+			.andExpect(status().isCreated());
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":"Devi","amount":20}]}""").andExpect(status().isCreated());
+
+		mvc.perform(get("/api/entries/week").session(lakshmi))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.from").value(today.minusDays(6).toString()))
+			.andExpect(jsonPath("$.to").value(today.toString()))
+			.andExpect(jsonPath("$.sales").value(240))
+			.andExpect(jsonPath("$.spending").value(200))
+			// Eight murukku cost ₹18 each to make.
+			.andExpect(jsonPath("$.profit").value(96))
+			.andExpect(jsonPath("$.collected").value(20))
+			.andExpect(jsonPath("$.toCollect").value(30))
+			.andExpect(jsonPath("$.salesBefore").value(100))
+			.andExpect(jsonPath("$.days.length()").value(7))
+			.andExpect(jsonPath("$.days[4].sales").value(90))
+			.andExpect(jsonPath("$.days[6].sales").value(150))
+			.andExpect(jsonPath("$.days[6].spending").value(200))
+			.andExpect(jsonPath("$.best[0].name").value("Murukku"))
+			.andExpect(jsonPath("$.best[0].quantity").value(8))
+			.andExpect(jsonPath("$.best[0].amount").value(240));
+
+		MockHttpSession meena = signUp("9123456782");
+		mvc.perform(get("/api/entries/week").session(meena))
+			.andExpect(jsonPath("$.sales").value(0))
+			.andExpect(jsonPath("$.best.length()").value(0));
+	}
+
+	@Test
 	void savesTheDayItHappened() throws Exception {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		send(lakshmi, post("/api/entries"), """

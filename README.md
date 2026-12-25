@@ -49,6 +49,20 @@ Without a key the microphone is hidden. Phone browsers only allow the microphone
 - Mobile numbers are not verified yet, and there is no way to reset a forgotten PIN.
 - Before putting the app online, serve it over HTTPS, verify numbers by SMS and limit login attempts per device.
 
+## Demo account
+
+To show the app with three weeks of records already in it, start it with the demo switch on:
+
+```bash
+DUO_DEMO_ENABLED=true ./mvnw spring-boot:run
+```
+
+This makes "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Leave the switch off anywhere other people can reach the app, since the demo PIN is in Git.
+
+## This week
+
+The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
+
 ## Money owed
 
 A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money, with a "Got paid" button. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale.

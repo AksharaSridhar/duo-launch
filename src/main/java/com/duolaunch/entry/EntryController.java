@@ -68,6 +68,12 @@ public class EntryController {
 		return service.owed(owner.id());
 	}
 
+	/** The last seven days, today included, with the seven before them to compare. */
+	@GetMapping("/week")
+	EntryService.Week week(@AuthenticationPrincipal SignedInOwner owner) {
+		return service.week(owner.id());
+	}
+
 	@GetMapping("/today")
 	EntryService.Today today(@AuthenticationPrincipal SignedInOwner owner) {
 		return service.today(owner.id());
