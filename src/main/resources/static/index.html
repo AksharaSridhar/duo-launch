@@ -112,7 +112,13 @@
       <form id="message" class="card">
         <label for="text"><span data-t="whatHappened"></span></label>
         <textarea id="text" rows="3" maxlength="1000" required></textarea>
-        <div class="actions"><button class="primary" data-t="next"></button></div>
+        <div class="actions">
+          <button type="button" id="mic" class="mic" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span id="micLabel"></span>
+          </button>
+          <button class="primary" data-t="next"></button>
+        </div>
       </form>
 
       <form id="check" class="card" hidden novalidate>

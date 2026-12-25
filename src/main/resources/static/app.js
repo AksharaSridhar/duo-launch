@@ -6,6 +6,7 @@ const words = {
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
+    customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes',
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
@@ -24,6 +25,13 @@ const words = {
     wrongPin: 'The current PIN is wrong.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
     mobileTaken: 'This number already has an account. Please log in.', logInAgain: 'Please log in again.',
     collapse: 'Collapse menu', expand: 'Open menu',
+    speak: 'Speak', stop: 'Stop', writing: 'Writing it down…',
+    micBlocked: 'To speak, allow the microphone for this site. You can also type.',
+    micMissing: 'No microphone was found. Please type instead.',
+    voiceNeedsSecure: 'Voice needs a secure (https) link on this phone. Please type for now.',
+    voiceOff: 'Voice is not available right now. Please type.',
+    voiceUnclear: 'That was not clear enough to write down. Please try again.',
+    voiceSilent: 'Nothing was heard. Tap Speak and talk close to the phone.',
     toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
     headline: 'Tell it what you sold. See what you earned.',
     lead: 'Write about your day in Tamil or English, and Duo Launch keeps the accounts for your small business. Snacks, crochet, tailoring: whatever you make and sell.',
@@ -40,6 +48,7 @@ const words = {
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
+    customer: 'யார் வாங்கினார்? (விருப்பம்)', owed: 'இன்னும் தர வேண்டியது (₹)', owes: 'தர வேண்டியது',
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
@@ -58,6 +67,13 @@ const words = {
     wrongPin: 'இப்போதைய PIN தவறு.', locked: 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.',
     mobileTaken: 'இந்த எண்ணுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.', logInAgain: 'மீண்டும் உள்நுழையவும்.',
     collapse: 'மெனுவைச் சுருக்கு', expand: 'மெனுவை விரி',
+    speak: 'பேசுங்கள்', stop: 'நிறுத்து', writing: 'எழுதுகிறேன்…',
+    micBlocked: 'பேச, இந்தத் தளத்துக்கு மைக்கை அனுமதிக்கவும். தட்டச்சும் செய்யலாம்.',
+    micMissing: 'மைக் கிடைக்கவில்லை. தட்டச்சு செய்யவும்.',
+    voiceNeedsSecure: 'இந்த போனில் குரலுக்கு பாதுகாப்பான (https) இணைப்பு தேவை. இப்போதைக்கு தட்டச்சு செய்யவும்.',
+    voiceOff: 'இப்போது குரல் வசதி இல்லை. தட்டச்சு செய்யவும்.',
+    voiceUnclear: 'தெளிவாகக் கேட்கவில்லை. மீண்டும் முயலவும்.',
+    voiceSilent: 'எதுவும் கேட்கவில்லை. பேசுங்கள் அழுத்தி, போனின் அருகில் பேசவும்.',
     toDark: 'இருள் நிறத்துக்கு மாற்று', toLight: 'வெளிர் நிறத்துக்கு மாற்று',
     headline: 'விற்றதைச் சொல்லுங்கள். லாபத்தைப் பாருங்கள்.',
     lead: 'உங்கள் நாளைப் பற்றி தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். உங்கள் சிறுதொழிலின் கணக்கை Duo Launch பார்த்துக்கொள்ளும். தின்பண்டம், குரோஷே, தையல் என எதுவாக இருந்தாலும் சரி.',
@@ -85,6 +101,17 @@ let adding = false;
 let account = null;
 let signingUp = false;
 
+// Voice: 'idle', 'recording' while she speaks, or 'writing' while the words come back.
+let voiceReady = false;
+let voiceState = 'idle';
+let recorder = null;
+let recordingStarted = 0;
+let recordingTimer;
+// Sarvam takes up to 30 seconds, so stop a little before.
+const MAX_SECONDS = 25;
+// Sarvam writes something even for silence ("ஆமாம்"), so a recording this quiet is never sent.
+const SPEECH_LEVEL = 0.02;
+
 function element(tag, properties = {}, ...children) {
   const node = Object.assign(document.createElement(tag), properties);
   node.append(...children);
@@ -94,13 +121,15 @@ function element(tag, properties = {}, ...children) {
 async function api(path, body, method = body ? 'POST' : 'GET') {
   // Logging out clears this cookie, and any GET brings a new one. Without it, changes are refused.
   if (method !== 'GET' && !document.cookie.includes('XSRF-TOKEN=')) await fetch('/api/account');
+  // A recording goes as a form, so the browser sets its own Content-Type.
+  const isForm = body instanceof FormData;
   const response = await fetch('/api/' + path, {
     method,
     headers: {
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(body && !isForm && { 'Content-Type': 'application/json' }),
       ...(method !== 'GET' && { 'X-XSRF-TOKEN': document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '' })
     },
-    body: body && JSON.stringify(body)
+    body: isForm ? body : body && JSON.stringify(body)
   });
   if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
   return response.status === 204 ? null : response.json();
@@ -166,6 +195,7 @@ function translate() {
   drawMenu();
   drawAccess();
   $('text').placeholder = t('example');
+  drawMic();
   drawProducts();
   drawEntries();
   drawDrafts();
@@ -221,10 +251,13 @@ async function signedIn(details) {
   await refresh();
   document.querySelector('nav').hidden = false;
   show(products.length ? 'records' : 'products');
+  api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(drawMic);
 }
 
 /** Clears everything from the page, so the next person on this phone sees none of it. */
 function signedOut() {
+  stopRecording(false);
+  voiceReady = false;
   account = null;
   products = [];
   entries = [];
@@ -280,7 +313,9 @@ function drawEntries() {
     return element('li', {},
       element('div', {},
         element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
-        element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') })),
+        element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
+        entry.customer || entry.owed ? element('small', { textContent: [entry.customer,
+          entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : ''),
       element('span', { className: 'money', textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
@@ -362,7 +397,15 @@ function drawDrafts() {
       draft.amountInput.classList.toggle('ask', draft.amount == null);
       row.append(field(t('amount'), draft.amountInput));
     }
-    line.append(row, element('button', {
+    line.append(row);
+    if (draft.type === 'SALE') {
+      const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
+        oninput: event => { draft.customer = event.target.value; } });
+      const owed = numberInput(draft, 'owed', 0);
+      owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
+      line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
+    }
+    line.append(element('button', {
       type: 'button', className: 'remove plain', textContent: t('remove'),
       onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
     }));
@@ -373,6 +416,7 @@ function drawDrafts() {
 function isComplete(draft) {
   if (!draft.type || draft.quantity != null && !(draft.quantity > 0)) return false;
   if (draft.type !== 'MADE' && !(draft.amount != null && draft.amount >= 0)) return false;
+  if (draft.type === 'SALE' && draft.owed != null && !(draft.owed >= 0 && draft.owed <= draft.amount)) return false;
   return draft.type === 'PURCHASE' ? !!draft.itemName?.trim() : !!draft.productId && draft.quantity > 0;
 }
 
@@ -432,6 +476,97 @@ $('message').onsubmit = event => {
   });
 };
 
+/** The microphone shows how long she has spoken, and becomes Stop while she does. */
+function drawMic() {
+  const mic = $('mic');
+  mic.hidden = !voiceReady;
+  mic.classList.toggle('recording', voiceState === 'recording');
+  mic.setAttribute('aria-pressed', voiceState === 'recording');
+  mic.disabled = voiceState === 'writing';
+  $('message').querySelector('.primary').disabled = voiceState !== 'idle';
+  const seconds = Math.floor((Date.now() - recordingStarted) / 1000);
+  $('micLabel').textContent = voiceState === 'recording'
+    ? `${t('stop')} ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    : t(voiceState === 'writing' ? 'writing' : 'speak');
+}
+
+/** `keep` sends what she said. Logging out throws it away. */
+function stopRecording(keep) {
+  if (!recorder) return;
+  recorder.keep = keep;
+  recorder.stop();
+}
+
+$('mic').onclick = async () => {
+  if (voiceState === 'recording') return stopRecording(true);
+  // Phones only allow the microphone on https pages, or on this computer's own address.
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return notice('voiceNeedsSecure');
+  }
+  notice();
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (error) {
+    console.error(error);
+    return notice(error.name === 'NotAllowedError' ? 'micBlocked' : 'micMissing');
+  }
+  const chunks = [];
+  const loudest = listenForSpeech(stream);
+  const thisRecorder = recorder = new MediaRecorder(stream);
+  thisRecorder.ondataavailable = event => event.data.size && chunks.push(event.data);
+  thisRecorder.onstop = () => {
+    stream.getTracks().forEach(track => track.stop());
+    clearInterval(recordingTimer);
+    recorder = null;
+    voiceState = 'idle';
+    drawMic();
+    const heard = loudest.stop() >= SPEECH_LEVEL;
+    if (!thisRecorder.keep) return;
+    if (!heard || !chunks.length) return notice('voiceSilent');
+    // Chrome records WebM, Safari MP4: the server accepts both.
+    sendVoice(new Blob(chunks, { type: thisRecorder.mimeType || chunks[0].type }));
+  };
+  thisRecorder.start();
+  recordingStarted = Date.now();
+  voiceState = 'recording';
+  recordingTimer = setInterval(() => {
+    if (Date.now() - recordingStarted >= MAX_SECONDS * 1000) stopRecording(true);
+    else drawMic();
+  }, 250);
+  drawMic();
+};
+
+/** Keeps the loudest moment of the recording. `stop()` returns it, from 0 for silence to about 1. */
+function listenForSpeech(stream) {
+  const context = new AudioContext();
+  const analyser = context.createAnalyser();
+  context.createMediaStreamSource(stream).connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  let loudest = 0;
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(samples);
+    loudest = Math.max(loudest, Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length));
+  }, 50);
+  return { stop() { clearInterval(timer); context.close(); return loudest; } };
+}
+
+/** Adds the words to the box, so she can read and correct them before tapping Next. */
+async function sendVoice(audio) {
+  voiceState = 'writing';
+  drawMic();
+  const form = new FormData();
+  form.append('audio', audio, 'voice');
+  await submit($('message'), async () => {
+    const { text } = await api('voice', form);
+    const box = $('text');
+    box.value = [box.value.trim(), text].filter(Boolean).join(' ').slice(0, 1000);
+    box.focus();
+  }, { 413: 'voiceUnclear', 415: 'voiceUnclear', 422: 'voiceUnclear', 503: 'voiceOff' });
+  voiceState = 'idle';
+  drawMic();
+}
+
 $('check').onsubmit = event => {
   event.preventDefault();
   if (!drafts.every(isComplete)) {
@@ -440,10 +575,12 @@ $('check').onsubmit = event => {
     return;
   }
   submit(event.target, async () => {
-    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount }) => ({
+    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount, customer, owed }) => ({
       type, itemName, quantity, unit,
       productId: type === 'PURCHASE' ? null : productId,
-      amount: type === 'MADE' ? null : amount
+      amount: type === 'MADE' ? null : amount,
+      customer: type === 'SALE' ? customer?.trim() || null : null,
+      owed: type === 'SALE' && owed > 0 ? owed : null
     }));
     await api('entries', { originalText, lines });
     drafts = [];

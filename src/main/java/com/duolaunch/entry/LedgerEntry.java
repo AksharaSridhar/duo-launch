@@ -55,6 +55,14 @@ public class LedgerEntry {
 	@Column(nullable = false)
 	private LocalDate entryDate;
 
+	/** Who bought, for a sale where she named them. */
+	@Column(length = 100)
+	private String customer;
+
+	/** Rupees of this sale the customer still has to pay. */
+	@Column(precision = 12, scale = 2)
+	private BigDecimal owed;
+
 	/** Exactly what she said or typed. */
 	@Column(length = 1000)
 	private String originalText;
@@ -63,7 +71,7 @@ public class LedgerEntry {
 	}
 
 	LedgerEntry(Account owner, EntryType type, Product product, String itemName, BigDecimal quantity, String unit,
-			BigDecimal amount, LocalDate entryDate, String originalText) {
+			BigDecimal amount, String customer, BigDecimal owed, LocalDate entryDate, String originalText) {
 		this.owner = owner;
 		this.type = type;
 		this.product = product;
@@ -72,6 +80,8 @@ public class LedgerEntry {
 		this.unit = unit;
 		this.amount = amount;
 		this.unitCost = type == EntryType.SALE ? product.getCost() : null;
+		this.customer = customer;
+		this.owed = owed;
 		this.entryDate = entryDate;
 		this.originalText = originalText;
 	}
@@ -106,6 +116,14 @@ public class LedgerEntry {
 
 	public BigDecimal getUnitCost() {
 		return unitCost;
+	}
+
+	public String getCustomer() {
+		return customer;
+	}
+
+	public BigDecimal getOwed() {
+		return owed;
 	}
 
 	public LocalDate getEntryDate() {

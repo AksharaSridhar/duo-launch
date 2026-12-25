@@ -110,6 +110,14 @@ form.card { display: grid; gap: .9rem; padding: 1.15rem; }
 .actions { align-items: center; justify-content: flex-end; }
 .bar { align-items: center; justify-content: space-between; min-height: 2.6rem; }
 
+/* The microphone sits on the left, apart from Next. While she speaks it turns pink and shows the time. */
+.mic { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; padding-inline: .85rem 1.1rem; border-color: var(--main); color: var(--accent); font-weight: 600; }
+.mic[hidden] { display: none; }
+.mic svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mic.recording { border-color: #c2185b; background: #c2185b; color: #fff; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .mic.recording svg { animation: listening 1.2s ease-in-out infinite; } }
+@keyframes listening { 50% { opacity: .35; } }
+
 /* A short message that floats above the page, so it is seen wherever she has scrolled to. */
 #notice {
   position: fixed;

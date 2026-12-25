@@ -70,7 +70,7 @@ public class EntryService {
 		require(line.itemName() != null && !line.itemName().isBlank(), "Say what was bought");
 		require(line.amount() != null, "Enter the amount paid");
 		return new LedgerEntry(owner, EntryType.PURCHASE, null, line.itemName().strip(), line.quantity(),
-				line.unit(), line.amount(), date, originalText);
+				line.unit(), line.amount(), null, null, date, originalText);
 	}
 
 	private LedgerEntry stockEntry(Account owner, EntryController.Line line, LocalDate date, String originalText) {
@@ -78,11 +78,15 @@ public class EntryService {
 		require(line.productId() != null, "Choose a product");
 		require(line.quantity() != null, "Enter how many");
 		require(!sale || line.amount() != null, "Enter the sale amount");
+		require(!sale || line.owed() == null || line.owed().compareTo(line.amount()) <= 0,
+				"The amount still owed can't be more than the sale");
 		Product product = products.findByIdAndOwnerId(line.productId(), owner.getId())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product not found"));
 		product.changeStock(sale ? line.quantity().negate() : line.quantity());
+		String customer = sale && line.customer() != null && !line.customer().isBlank() ? line.customer().strip() : null;
+		BigDecimal owed = sale && line.owed() != null && line.owed().signum() > 0 ? line.owed() : null;
 		return new LedgerEntry(owner, line.type(), product, product.getName(), line.quantity(), line.unit(),
-				sale ? line.amount() : null, date, originalText);
+				sale ? line.amount() : null, customer, owed, date, originalText);
 	}
 
 	private static void require(boolean condition, String message) {

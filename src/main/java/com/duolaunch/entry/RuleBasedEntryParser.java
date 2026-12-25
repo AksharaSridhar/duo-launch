@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
  * Reads short English and Tamil sentences with fixed rules, so the app works without an API key.
  * It doesn't understand number words, dates such as "yesterday", or misspelt product names.
  */
-@Component
+@Component("ruleBasedEntryParser")
 public class RuleBasedEntryParser implements EntryParser {
 
 	private static final String NUMBER = "(\\d+(?:\\.\\d+)?)";
@@ -113,18 +113,18 @@ public class RuleBasedEntryParser implements EntryParser {
 				amount = product.getPrice().multiply(quantity);
 			}
 		}
-		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
-				findProblems(type, product, itemName, quantity, amount));
+		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount, null,
+				null, findProblems(type, product, itemName, quantity, amount));
 	}
 
-	private static List<Problem> findProblems(EntryType type, Product product, String itemName, BigDecimal quantity,
+	static List<Problem> findProblems(EntryType type, Product product, String itemName, BigDecimal quantity,
 			BigDecimal amount) {
 		List<Problem> problems = new ArrayList<>();
 		if (type == null) {
 			problems.add(Problem.UNKNOWN_TYPE);
 		}
 		if (type == EntryType.PURCHASE) {
-			if (itemName.isBlank()) {
+			if (itemName == null || itemName.isBlank()) {
 				problems.add(Problem.MISSING_ITEM);
 			}
 		}

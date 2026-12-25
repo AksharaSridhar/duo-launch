@@ -96,6 +96,20 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void remembersWhatACustomerStillOwes() throws Exception {
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%d,"quantity":5,"amount":150,"customer":" Devi ","owed":100}]}"""
+			.formatted(murukku))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$[0].customer").value("Devi"))
+			.andExpect(jsonPath("$[0].owed").value(100));
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%d,"quantity":1,"amount":30,"owed":31}]}""".formatted(murukku))
+			.andExpect(status().isBadRequest());
+		assertThat(entries.count()).isOne();
+	}
+
+	@Test
 	void rejectsBadProducts() throws Exception {
 		send(lakshmi, post("/api/products"), product("murukku", 1)).andExpect(status().isConflict());
 		send(lakshmi, post("/api/products"), product("Laddu", -1)).andExpect(status().isBadRequest());
