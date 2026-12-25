@@ -34,7 +34,18 @@ The Sarvam key is read from the `SARVAM_API_KEY` environment variable, or else f
 mkdir -p ~/.config/duo-launch && pbpaste > ~/.config/duo-launch/sarvam-key && chmod 600 ~/.config/duo-launch/sarvam-key
 ```
 
-Without a key the microphone is hidden. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer, but not yet on a phone opening the computer's address.
+Without a key the microphone is hidden. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer but not at the computer's address over plain http.
+
+### On a phone
+
+To use the app, voice included, on a phone on the same Wi-Fi:
+
+```bash
+scripts/make-phone-certificate.sh
+SPRING_PROFILES_ACTIVE=phone ./mvnw spring-boot:run
+```
+
+The script makes a certificate signed by this computer, in `~/.config/duo-launch/https`, outside Git. Run it again if the computer's Wi-Fi address changes, and once a year. The app then runs over https on port 8443 and prints the address to open, such as `https://192.168.0.14:8443`. The phone warns once that the certificate isn't trusted, because no outside authority signed it: on Android choose Advanced, then Proceed; on an iPhone choose Show Details, then visit this website. Then allow the microphone when asked. Only use this on your own Wi-Fi.
 
 ## Test it
 

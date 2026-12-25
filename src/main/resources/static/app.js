@@ -14,7 +14,7 @@ const words = {
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
     customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes', PAYMENT: 'Got paid',
-    whoPaid: 'Who paid you?', chooseCustomer: 'Choose who', toCollect: 'Money to collect', gotPaid: 'Got paid', paidBack: 'Paid back',
+    whoPaid: 'Who paid you?', kind: 'What happened', chooseCustomer: 'Choose who', toCollect: 'Money to collect', gotPaid: 'Got paid', paidBack: 'Paid back',
     checkPayment: 'A payment must come from someone who owes you, and be no more than they owe.',
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
@@ -66,7 +66,7 @@ const words = {
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
     customer: 'யார் வாங்கினார்? (விருப்பம்)', owed: 'இன்னும் தர வேண்டியது (₹)', owes: 'தர வேண்டியது',
-    PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', chooseCustomer: 'யார் என்று தேர்ந்தெடுக்கவும்', toCollect: 'வர வேண்டிய பணம்', gotPaid: 'பணம் வந்தது',
+    PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', kind: 'என்ன நடந்தது', chooseCustomer: 'யார் என்று தேர்ந்தெடுக்கவும்', toCollect: 'வர வேண்டிய பணம்', gotPaid: 'பணம் வந்தது',
     paidBack: 'திருப்பிக் கொடுத்தது',
     checkPayment: 'பணம் தர வேண்டியவரிடமிருந்து மட்டுமே, அவர் தர வேண்டிய தொகைக்குள் இருக்க வேண்டும்.',
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
@@ -395,7 +395,7 @@ function drawDrafts() {
       suggestAmount(draft);
       drawDrafts();
     });
-    const heading = element('div', { className: 'row' }, type);
+    const heading = element('div', { className: 'row' }, field(t('kind'), type));
     const line = element('div', { className: 'line' }, heading);
     type.setAttribute('aria-label', t('chooseType'));
     if (!draft.type) type.classList.add('ask');
@@ -406,7 +406,7 @@ function drawDrafts() {
         === draft.customer.toLowerCase().trim().replace(/\s+/g, ' '));
       if (!known && draft.customer) draft.heard = draft.customer;
       const payer = select(known?.customer ?? (owed.length === 1 && draft.heard ? owed[0].customer : null), t('chooseCustomer'),
-        owed.map(entry => [entry.customer, `${entry.customer} · ${t('owes')} ${rupees(entry.amount)}`]), event => {
+        owed.map(entry => [entry.customer, entry.customer]), event => {
           draft.customer = event.target.value || null;
           drawDrafts();
         });
@@ -415,7 +415,10 @@ function drawDrafts() {
       heading.append(field(draft.heard && !known ? `${t('whoPaid')} “${draft.heard}”` : t('whoPaid'), payer));
       draft.amountInput = numberInput(draft, 'amount', 0);
       draft.amountInput.classList.toggle('ask', !(draft.amount > 0) || draft.amount > owedBy(draft.customer));
-      line.append(element('div', { className: 'row' }, field(t('amount'), draft.amountInput)), dateRow(draft),
+      // What they owe sits by the amount, where she needs it, so the name box stays short enough for a phone.
+      const owes = owedBy(draft.customer);
+      line.append(element('div', { className: 'row' },
+        field(owes ? `${t('amount')} · ${t('owes')} ${rupees(owes)}` : t('amount'), draft.amountInput)), dateRow(draft),
         removeButton(draft));
       return line;
     }
