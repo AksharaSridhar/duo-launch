@@ -62,6 +62,12 @@ public class EntryController {
 		return service.recent(owner.id());
 	}
 
+	/** Customers who still owe her money, most first. */
+	@GetMapping("/owed")
+	List<EntryService.Owed> owed(@AuthenticationPrincipal SignedInOwner owner) {
+		return service.owed(owner.id());
+	}
+
 	@GetMapping("/today")
 	EntryService.Today today(@AuthenticationPrincipal SignedInOwner owner) {
 		return service.today(owner.id());

@@ -187,6 +187,29 @@ class RuleBasedEntryParserTests {
 		check(only(parse("bought 2 boxes of thread for ₹150")), EntryType.PURCHASE, "thread", "2", "box", "150");
 	}
 
+	@Test
+	void readsPaymentsFromCustomers() {
+		for (String said : List.of("Lakshmi paid ₹300", "லக்ஷ்மி 300 ரூபாய் கொடுத்தா", "Lakshmi ₹300 kuduthaa",
+				"received ₹300 from Lakshmi", "lakshmi gave 300 rupees")) {
+			DraftEntry payment = only(parse(said));
+			assertThat(payment.type()).as(said).isEqualTo(EntryType.PAYMENT);
+			assertThat(payment.customer()).as(said).isIn("Lakshmi", "லக்ஷ்மி");
+			assertThat(payment.amount()).as(said).isEqualByComparingTo("300");
+			assertThat(payment.problems()).as(said).isEmpty();
+		}
+	}
+
+	@Test
+	void keepsHerOwnPaymentsAsSpending() {
+		check(only(parse("paid 200 for gas")), EntryType.PURCHASE, "gas", null, null, "200");
+		check(only(parse("I paid ₹800 current bill")), EntryType.PURCHASE, "current bill", null, null, "800");
+		check(only(parse("spent 150 on auto")), EntryType.PURCHASE, "auto", null, null, "150");
+		DraftEntry paidSale = only(parse("Lakshmi paid ₹900 for 2 crochet bags"));
+		check(paidSale, EntryType.SALE, "Crochet bag", "2", null, "900");
+		assertThat(paidSale.customer()).isEqualTo("Lakshmi");
+		assertThat(paidSale.owed()).isNull();
+	}
+
 	private static DraftEntry only(List<DraftEntry> drafts) {
 		assertThat(drafts).hasSize(1);
 		return drafts.getFirst();

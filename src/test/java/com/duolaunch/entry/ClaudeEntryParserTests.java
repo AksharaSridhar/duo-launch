@@ -89,6 +89,20 @@ class ClaudeEntryParserTests {
 	}
 
 	@Test
+	void readsAPayment() {
+		claude.answer = new Reading(List.of(new Line(Kind.PAYMENT, Optional.of(1L), Optional.of("murukku"),
+				Optional.of(2.0), Optional.empty(), Optional.of(300.0), Optional.empty(), Optional.of(" Lakshmi "),
+				Optional.empty(), Optional.empty())));
+		DraftEntry payment = parser.parse("Lakshmi paid 300", products).get(0);
+		assertThat(payment.type()).isEqualTo(EntryType.PAYMENT);
+		assertThat(payment.productId()).isNull();
+		assertThat(payment.quantity()).isNull();
+		assertThat(payment.customer()).isEqualTo("Lakshmi");
+		assertThat(payment.amount()).isEqualByComparingTo("300");
+		assertThat(payment.problems()).isEmpty();
+	}
+
+	@Test
 	void trustsOnlyHerOwnProducts() {
 		claude.answer = new Reading(List.of(line(Kind.MADE, 99L, "blouse", 4.0, "dozen", null, null, "Priya", 5.0)));
 		DraftEntry draft = parser.parse("இன்னைக்கு 4 blouse தைச்சேன்", products).getFirst();

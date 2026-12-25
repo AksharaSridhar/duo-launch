@@ -10,6 +10,9 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
 	List<LedgerEntry> findTop20ByOwnerIdOrderByIdDesc(Long ownerId);
 
+	/** Every sale with a named customer and every payment, oldest first, to work out who owes what. */
+	List<LedgerEntry> findByOwnerIdAndCustomerIsNotNullOrderById(Long ownerId);
+
 	@Query("""
 			select coalesce(sum(e.amount), 0) from LedgerEntry e
 			where e.owner.id = :ownerId and e.type = :type and e.entryDate = :date""")

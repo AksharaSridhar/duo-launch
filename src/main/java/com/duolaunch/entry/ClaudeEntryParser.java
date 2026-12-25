@@ -47,6 +47,9 @@ class ClaudeEntryParser implements EntryParser {
 			- SALE: she sold something, or a customer bought from her ("Lakshmi bought 5 bags", "அவ வாங்கினா").
 			- PURCHASE: she bought or paid for something for the business ("வாங்கினேன்", "செலவாச்சு", "spent").
 			- MADE: she made, cooked, stitched or crocheted something ("செஞ்சேன்", "தைச்சேன்", "பின்னினேன்").
+			- PAYMENT: a customer paid her money they owed for an earlier sale ("Lakshmi paid ₹300", \
+			"லக்ஷ்மி ₹300 கொடுத்தா"). Give the customer and totalAmount; a payment has no product. If they paid \
+			while buying ("Lakshmi paid ₹300 for 2 bags"), that is a SALE.
 			- UNCLEAR: something happened but you can't tell which of these it was.
 			If she corrects herself ("8, no no, only 6"), give only what she settled on. Leave out anything that is \
 			not a sale, purchase or batch made.
@@ -109,6 +112,12 @@ class ClaudeEntryParser implements EntryParser {
 	/** Trusts nothing Claude sent: the product must be hers, and every number is checked or worked out here. */
 	private static DraftEntry check(Line line, Map<Long, Product> products) {
 		EntryType type = line.type() == null || line.type() == Kind.UNCLEAR ? null : EntryType.valueOf(line.type().name());
+		if (type == EntryType.PAYMENT) {
+			String payer = clean(line.customer().orElse(null));
+			BigDecimal paid = rupees(line.totalAmount().orElse(null));
+			return new DraftEntry(type, null, payer, null, null, paid, payer, null, dateOf(line),
+					RuleBasedEntryParser.findProblems(type, null, payer, null, paid, payer));
+		}
 		Product product = type == EntryType.PURCHASE || line.productId().isEmpty() ? null : products.get(line.productId().get());
 		BigDecimal quantity = positive(line.quantity().orElse(null), 3);
 		String unit = line.unit().filter(UNITS::contains).orElse(null);
@@ -139,10 +148,14 @@ class ClaudeEntryParser implements EntryParser {
 			}
 		}
 		String customer = type == EntryType.SALE ? clean(line.customer().orElse(null)) : null;
-		int daysAgo = line.daysAgo().orElse(0);
-		LocalDate date = daysAgo >= 1 && daysAgo <= 7 ? LocalDate.now(INDIA).minusDays(daysAgo) : null;
+		LocalDate date = dateOf(line);
 		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount, customer,
-				owed, date, RuleBasedEntryParser.findProblems(type, product, itemName, quantity, amount));
+				owed, date, RuleBasedEntryParser.findProblems(type, product, itemName, quantity, amount, customer));
+	}
+
+	private static LocalDate dateOf(Line line) {
+		int daysAgo = line.daysAgo().orElse(0);
+		return daysAgo >= 1 && daysAgo <= 7 ? LocalDate.now(INDIA).minusDays(daysAgo) : null;
 	}
 
 	private static String clean(String text) {

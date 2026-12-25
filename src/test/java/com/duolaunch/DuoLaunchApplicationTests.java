@@ -112,6 +112,46 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void paymentsLowerWhatACustomerOwes() throws Exception {
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%d,"quantity":5,"amount":150,"customer":"Devi","owed":100},
+				{"type":"SALE","productId":%d,"quantity":2,"amount":60,"customer":"Priya","owed":60}]}"""
+			.formatted(murukku, murukku))
+			.andExpect(status().isCreated());
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$[0].customer").value("Devi"))
+			.andExpect(jsonPath("$[0].amount").value(100))
+			.andExpect(jsonPath("$[1].customer").value("Priya"));
+
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":" devi ","amount":40}]}""")
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$[0].customer").value("Devi"))
+			.andExpect(jsonPath("$[0].amount").value(40));
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$[0].customer").value("Devi"))
+			.andExpect(jsonPath("$[0].amount").value(60));
+		mvc.perform(get("/api/entries/today").session(lakshmi)).andExpect(jsonPath("$.sales").value(210));
+
+		// More than she owes, someone who owes nothing, or two payments that together are too much.
+		for (String wrong : new String[] { "{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":61}",
+				"{\"type\":\"PAYMENT\",\"customer\":\"Kavya\",\"amount\":10}",
+				"{\"type\":\"PAYMENT\",\"customer\":\"Priya\",\"amount\":40},{\"type\":\"PAYMENT\",\"customer\":\"Priya\",\"amount\":40}" }) {
+			send(lakshmi, post("/api/entries"), "{\"lines\":[" + wrong + "]}").andExpect(status().isBadRequest());
+		}
+
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":"Priya","amount":60}]}""").andExpect(status().isCreated());
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].customer").value("Devi"));
+		MockHttpSession meena = signUp("9123456781");
+		mvc.perform(get("/api/entries/owed").session(meena)).andExpect(jsonPath("$.length()").value(0));
+		send(meena, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":"Devi","amount":10}]}""").andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void savesTheDayItHappened() throws Exception {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		send(lakshmi, post("/api/entries"), """

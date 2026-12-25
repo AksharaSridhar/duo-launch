@@ -6,7 +6,9 @@ const words = {
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
-    customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes',
+    customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes', PAYMENT: 'Got paid',
+    whoPaid: 'Who paid you?', chooseCustomer: 'Choose who', toCollect: 'Money to collect', gotPaid: 'Got paid', paidBack: 'Paid back',
+    checkPayment: 'A payment must come from someone who owes you, and be no more than they owe.',
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
@@ -49,6 +51,9 @@ const words = {
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
     customer: 'யார் வாங்கினார்? (விருப்பம்)', owed: 'இன்னும் தர வேண்டியது (₹)', owes: 'தர வேண்டியது',
+    PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', chooseCustomer: 'யார் என்று தேர்ந்தெடுக்கவும்', toCollect: 'வர வேண்டிய பணம்', gotPaid: 'பணம் வந்தது',
+    paidBack: 'திருப்பிக் கொடுத்தது',
+    checkPayment: 'பணம் தர வேண்டியவரிடமிருந்து மட்டுமே, அவர் தர வேண்டிய தொகைக்குள் இருக்க வேண்டும்.',
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
@@ -94,6 +99,7 @@ const day = date => new Date(date + 'T00:00').toLocaleDateString(language === 't
 let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
 let products = [];
 let entries = [];
+let owed = [];
 let drafts = [];
 let originalText = '';
 let editing = null;
@@ -198,6 +204,7 @@ function translate() {
   drawMic();
   drawProducts();
   drawEntries();
+  drawOwed();
   drawDrafts();
 }
 
@@ -276,9 +283,12 @@ function signedOut() {
 const isPin = value => /^[0-9]{6}$/.test(value);
 
 async function refresh() {
-  const [productList, entryList, today] = await Promise.all([api('products'), api('entries'), api('entries/today')]);
+  const [productList, entryList, today, owedList] = await Promise.all([api('products'), api('entries'),
+    api('entries/today'), api('entries/owed')]);
   products = productList;
   entries = entryList;
+  owed = owedList;
+  drawOwed();
   $('sales').textContent = rupees(today.sales);
   $('spending').textContent = rupees(today.spending);
   drawProducts();
@@ -314,7 +324,7 @@ function drawEntries() {
       element('div', {},
         element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
-        entry.customer || entry.owed ? element('small', { textContent: [entry.customer,
+        entry.type !== 'PAYMENT' && (entry.customer || entry.owed) ? element('small', { textContent: [entry.customer,
           entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : ''),
       element('span', { className: 'money', textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
   }));
@@ -360,7 +370,7 @@ function drawDrafts() {
   $('check').hidden = !drafts.length;
   $('message').hidden = !!drafts.length;
   $('lines').replaceChildren(...drafts.map(draft => {
-    const type = select(draft.type, t('chooseType'), ['SALE', 'PURCHASE', 'MADE'].map(key => [key, t(key)]), event => {
+    const type = select(draft.type, t('chooseType'), ['SALE', 'PURCHASE', 'MADE', 'PAYMENT'].map(key => [key, t(key)]), event => {
       draft.type = event.target.value || null;
       suggestAmount(draft);
       drawDrafts();
@@ -369,6 +379,26 @@ function drawDrafts() {
     const line = element('div', { className: 'line' }, heading);
     type.setAttribute('aria-label', t('chooseType'));
     if (!draft.type) type.classList.add('ask');
+
+    if (draft.type === 'PAYMENT') {
+      // Only someone who owes her can pay, so she picks from them. The name she said may be in another script.
+      const known = owed.find(entry => owedBy(draft.customer) && entry.customer.toLowerCase().trim().replace(/\s+/g, ' ')
+        === draft.customer.toLowerCase().trim().replace(/\s+/g, ' '));
+      if (!known && draft.customer) draft.heard = draft.customer;
+      const payer = select(known?.customer ?? (owed.length === 1 && draft.heard ? owed[0].customer : null), t('chooseCustomer'),
+        owed.map(entry => [entry.customer, `${entry.customer} · ${t('owes')} ${rupees(entry.amount)}`]), event => {
+          draft.customer = event.target.value || null;
+          drawDrafts();
+        });
+      draft.customer = payer.value || null;
+      payer.classList.toggle('ask', !draft.customer);
+      heading.append(field(draft.heard && !known ? `${t('whoPaid')} “${draft.heard}”` : t('whoPaid'), payer));
+      draft.amountInput = numberInput(draft, 'amount', 0);
+      draft.amountInput.classList.toggle('ask', !(draft.amount > 0) || draft.amount > owedBy(draft.customer));
+      line.append(element('div', { className: 'row' }, field(t('amount'), draft.amountInput)), dateRow(draft),
+        removeButton(draft));
+      return line;
+    }
 
     if (draft.type === 'PURCHASE') {
       const item = element('input', { value: draft.itemName ?? '', maxLength: 200, oninput: event => {
@@ -405,15 +435,44 @@ function drawDrafts() {
       owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
       line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
     }
-    const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0), min: isoDay(-31),
-      required: true, onchange: event => { draft.entryDate = event.target.value || null; } });
-    line.append(element('div', { className: 'row' }, field(t('date'), date)));
-    line.append(element('button', {
-      type: 'button', className: 'remove plain', textContent: t('remove'),
-      onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
-    }));
+    line.append(dateRow(draft), removeButton(draft));
     return line;
   }));
+}
+
+function dateRow(draft) {
+  const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0), min: isoDay(-31),
+    required: true, onchange: event => { draft.entryDate = event.target.value || null; } });
+  return element('div', { className: 'row' }, field(t('date'), date));
+}
+
+function removeButton(draft) {
+  return element('button', {
+    type: 'button', className: 'remove plain', textContent: t('remove'),
+    onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
+  });
+}
+
+/** What this customer still owes, matching the name without caring about capitals or spaces. */
+function owedBy(name) {
+  const key = name?.trim().replace(/\s+/g, ' ').toLowerCase();
+  return key ? owed.find(entry => entry.customer.trim().replace(/\s+/g, ' ').toLowerCase() === key)?.amount ?? 0 : 0;
+}
+
+function drawOwed() {
+  const total = owed.reduce((sum, entry) => sum + entry.amount, 0);
+  $('owedCard').hidden = !owed.length;
+  $('owedTitle').textContent = `${t('toCollect')} · ${rupees(total)}`;
+  $('owedList').replaceChildren(...owed.map(entry => element('li', {},
+    element('div', {}, element('strong', { textContent: entry.customer }),
+      element('small', { textContent: `${t('owes')} ${rupees(entry.amount)}` })),
+    element('button', { type: 'button', textContent: t('gotPaid'), onclick: () => {
+      notice();
+      originalText = '';
+      drafts = [{ type: 'PAYMENT', customer: entry.customer, amount: entry.amount, problems: [] }];
+      drawDrafts();
+      $('check').scrollIntoView({ block: 'nearest' });
+    } }))));
 }
 
 /** A day as yyyy-mm-dd in her own time zone, offset from today. */
@@ -424,6 +483,7 @@ function isoDay(offset) {
 }
 
 function isComplete(draft) {
+  if (draft.type === 'PAYMENT') return !!draft.customer?.trim() && draft.amount > 0 && draft.amount <= owedBy(draft.customer);
   if (!draft.type || draft.quantity != null && !(draft.quantity > 0)) return false;
   if (draft.type !== 'MADE' && !(draft.amount != null && draft.amount >= 0)) return false;
   if (draft.type === 'SALE' && draft.owed != null && !(draft.owed >= 0 && draft.owed <= draft.amount)) return false;
@@ -581,15 +641,19 @@ $('check').onsubmit = event => {
   event.preventDefault();
   if (!drafts.every(isComplete)) {
     drawDrafts();
-    notice('fillIn');
+    const badPayment = drafts.some(draft => draft.type === 'PAYMENT' && draft.customer?.trim() && draft.amount > 0
+      && !isComplete(draft));
+    notice(badPayment ? 'checkPayment' : 'fillIn');
     return;
   }
   submit(event.target, async () => {
     const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({
-      type, itemName, quantity, unit,
-      productId: type === 'PURCHASE' ? null : productId,
+      type, unit,
+      itemName: type === 'PAYMENT' ? null : itemName,
+      quantity: type === 'PAYMENT' ? null : quantity,
+      productId: type === 'PURCHASE' || type === 'PAYMENT' ? null : productId,
       amount: type === 'MADE' ? null : amount,
-      customer: type === 'SALE' ? customer?.trim() || null : null,
+      customer: type === 'SALE' || type === 'PAYMENT' ? customer?.trim() || null : null,
       owed: type === 'SALE' && owed > 0 ? owed : null,
       entryDate: entryDate || null
     }));

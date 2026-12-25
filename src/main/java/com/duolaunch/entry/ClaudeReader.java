@@ -14,7 +14,7 @@ interface ClaudeReader {
 
 	enum Kind {
 
-		SALE, PURCHASE, MADE, UNCLEAR
+		SALE, PURCHASE, MADE, PAYMENT, UNCLEAR
 
 	}
 
@@ -22,7 +22,7 @@ interface ClaudeReader {
 	}
 
 	/** Optional fields are nullable in the schema, so Claude can say "she didn't say". */
-	record Line(@JsonPropertyDescription("SALE, PURCHASE, MADE, or UNCLEAR when you can't tell") Kind type,
+	record Line(@JsonPropertyDescription("SALE, PURCHASE, MADE, PAYMENT, or UNCLEAR when you can't tell") Kind type,
 			@JsonPropertyDescription("Id of the matching product from her list, or null") Optional<Long> productId,
 			@JsonPropertyDescription("The thing, in her words") Optional<String> item,
 			@JsonPropertyDescription("How many, as a number, or null if she didn't say") Optional<Double> quantity,

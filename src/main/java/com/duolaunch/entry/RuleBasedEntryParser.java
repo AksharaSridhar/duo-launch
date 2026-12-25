@@ -81,6 +81,16 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Pattern CUSTOMER_BOUGHT = Pattern
 		.compile("^(?:(\\p{L}[\\p{L}\\p{M}]*) )?.*?(?:\\b(?:bought|buys|purchased|took)\\b|வாங்கின(?!ேன்|ோம்)\\S*|வாங்கிட்டா\\S*|vaa?ngin(?!en|om)\\S*|vaa?ngitta\\S*)");
 
+	/** A customer paying what she owed: "Lakshmi paid ₹300", "லக்ஷ்மி ₹300 கொடுத்தா". "I paid" is her spending. */
+	private static final Pattern PAID = Pattern.compile("\\b(?:paid|gave|returned|settled|cleared)\\b|கொடுத்தா\\S*"
+			+ "|குடுத்தா\\S*|தந்தா\\S*|கொடுத்தாங்க|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*|thandhaa\\S*");
+
+	private static final Pattern PAID_OR_SPENT = Pattern
+		.compile("\\b(?:paid|pay|spent|spend|kattin\\S*|selav\\S*)\\b|கட்டின|செலவு|செலவழி");
+
+	private static final Pattern PAID_FROM = Pattern
+		.compile("\\b(?:received|got)\\b.*?\\bfrom (\\p{L}[\\p{L}\\p{M}]*)");
+
 	private static final Set<String> NOT_A_NAME = Set.of("i", "we", "she", "he", "they", "customer", "someone",
 			"today", "நான்", "நாங்க", "அவ", "அவங்க", "அவர்", "இன்னைக்கு", "இன்னிக்கு", "இன்று");
 
@@ -166,6 +176,12 @@ public class RuleBasedEntryParser implements EntryParser {
 			String clause = kept.get(i);
 			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
 			String customer = customerIn(clause);
+			if (types.get(i) == EntryType.PAYMENT) {
+				// "Lakshmi paid ₹300 for 2 bags" is a sale she was paid for in full.
+				EntryType type = findProduct(clause, products) != null ? EntryType.SALE : EntryType.PAYMENT;
+				drafts.add(read(clause, type, products, payerIn(clause), date));
+				continue;
+			}
 			// "2 சுடிதார் தச்சு ₹1200-க்கு வித்துட்டேன்": she made them and sold them.
 			if (typesIn(clause).containsAll(List.of(EntryType.MADE, EntryType.SALE))) {
 				DraftEntry sold = read(clause, EntryType.SALE, products, customer, date);
@@ -182,6 +198,14 @@ public class RuleBasedEntryParser implements EntryParser {
 	}
 
 	private DraftEntry read(String clause, EntryType type, List<Product> products, String customer, LocalDate date) {
+		if (type == EntryType.PAYMENT) {
+			Matcher money = AMOUNT.matcher(clause);
+			Matcher number = FIRST_NUMBER.matcher(clause);
+			BigDecimal paid = money.find() ? new BigDecimal(amountOf(money))
+					: number.find() ? new BigDecimal(number.group(1)) : null;
+			return new DraftEntry(type, null, customer, null, null, paid, customer, null, date,
+					findProblems(type, null, customer, null, paid, customer));
+		}
 		BigDecimal amount = null;
 		Matcher amountMatch = AMOUNT.matcher(clause);
 		String rest = clause;
@@ -233,8 +257,15 @@ public class RuleBasedEntryParser implements EntryParser {
 		if (type == EntryType.MADE) {
 			amount = null;
 		}
+		// "Paid 200 for gas": a lone number she paid or spent is money, not a count.
+		if (type == EntryType.PURCHASE && amount == null && quantity != null && unit == null
+				&& PAID_OR_SPENT.matcher(clause).find()) {
+			amount = quantity;
+			quantity = null;
+		}
 		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
-				type == EntryType.SALE ? customer : null, null, date, findProblems(type, product, itemName, quantity, amount));
+				type == EntryType.SALE ? customer : null, null, date,
+				findProblems(type, product, itemName, quantity, amount, customer));
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes the whole sale. */
@@ -339,8 +370,17 @@ public class RuleBasedEntryParser implements EntryParser {
 	}
 
 	static List<Problem> findProblems(EntryType type, Product product, String itemName, BigDecimal quantity,
-			BigDecimal amount) {
+			BigDecimal amount, String customer) {
 		List<Problem> problems = new ArrayList<>();
+		if (type == EntryType.PAYMENT) {
+			if (customer == null || customer.isBlank()) {
+				problems.add(Problem.MISSING_CUSTOMER);
+			}
+			if (amount == null) {
+				problems.add(Problem.MISSING_AMOUNT);
+			}
+			return problems;
+		}
 		if (type == null) {
 			problems.add(Problem.UNKNOWN_TYPE);
 		}
@@ -375,10 +415,13 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	/** Every kind of entry the clause mentions, in a fixed order. Someone else buying counts as a sale. */
 	private static List<EntryType> typesIn(String clause) {
+		if (payerIn(clause) != null) {
+			return List.of(EntryType.PAYMENT);
+		}
 		boolean customerBought = CUSTOMER_BOUGHT.matcher(clause).find() && !clause.matches("^(?:i|we|நான்|நாங்க)\\b.*")
 				&& !firstPersonBuying(clause);
 		List<EntryType> found = new ArrayList<>();
-		for (EntryType type : EntryType.values()) {
+		for (EntryType type : List.of(EntryType.SALE, EntryType.PURCHASE, EntryType.MADE)) {
 			boolean mentioned = Arrays.stream(clause.split("\\s+"))
 				.anyMatch(word -> VERB_STARTS.get(type).stream().anyMatch(word::startsWith));
 			if (type == EntryType.SALE && customerBought) {
@@ -392,6 +435,36 @@ public class RuleBasedEntryParser implements EntryParser {
 			}
 		}
 		return found;
+	}
+
+	/** Who paid her, for "Lakshmi paid ₹300" or "received ₹300 from Lakshmi"; null when she paid. */
+	private static String payerIn(String clause) {
+		Matcher from = PAID_FROM.matcher(clause);
+		if (from.find() && isName(from.group(1))) {
+			return capitalise(from.group(1));
+		}
+		Matcher paid = PAID.matcher(clause);
+		if (!paid.find()) {
+			return null;
+		}
+		String[] words = clause.substring(0, paid.start()).strip().split("\\s+");
+		String name = Arrays.stream(words).filter(word -> !FILLER.contains(word)).findFirst().orElse(null);
+		boolean english = paid.group().matches("paid|gave|returned|settled|cleared");
+		// English puts the payer right before the verb: "lakshmi paid", not "paid 200 for gas".
+		if (name == null || !isName(name) || english && !words[words.length - 1].equals(name)) {
+			return null;
+		}
+		return capitalise(name);
+	}
+
+	private static boolean isName(String word) {
+		return word.matches("[\\p{L}\\p{M}]+") && !NOT_A_NAME.contains(word) && !FILLER.contains(word)
+				&& !UNITS.containsKey(word) && !CORRECTION.contains(word)
+				&& VERB_STARTS.values().stream().flatMap(List::stream).noneMatch(word::startsWith);
+	}
+
+	private static String capitalise(String name) {
+		return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
 	}
 
 	/** "Bought 5 kg flour" with no one named: she bought it. */
