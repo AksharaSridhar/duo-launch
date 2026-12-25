@@ -51,8 +51,8 @@ Without a key the microphone is hidden. Phone browsers only allow the microphone
 
 ## How an entry is read
 
-`EntryParser` turns a sentence into draft entries, and nothing is saved until the owner confirms them. `RuleBasedEntryParser` uses fixed rules: it does not understand number words, dates or misspelt product names. Amounts, stock and totals are always calculated by Java.
+`EntryParser` turns a sentence into draft entries, and nothing is saved until the owner confirms them. `RuleBasedEntryParser` uses fixed rules. It handles corrections ("8, no no, only 6"), a price for each one, customers buying ("Lakshmi bought 5 bags" is a sale), money a customer still owes, and making and selling in one sentence. It does not understand number words, dates or misspelt product names. Amounts, stock and totals are always calculated by Java.
 
 `ClaudeEntryParser` asks Claude (`claude-opus-5-5`, through Anthropic's Java SDK) what happened, using structured output so the answer always has the same shape. Claude gets her sentence and her product list, nothing else about her. It handles Tamil, English and both mixed, corrections ("8, no no, only 6"), customers buying from her, and money a customer still owes. Claude only says what happened: Java checks that each product is hers and works out every amount. If a safety check declines a request, Anthropic's server-side fallback retries it on another model.
 
-Claude needs Anthropic credentials on this computer: sign in with `ant auth login` (a Claude Console account), or set `ANTHROPIC_API_KEY`. Without them, or if Claude can't be reached within 30 seconds, the app uses `RuleBasedEntryParser`. Set `duo.claude.enabled=false` to always use the rules.
+Claude needs Anthropic credentials on this computer: sign in with `ant auth login` (a Claude Console account), or set `ANTHROPIC_API_KEY`. Without them, or if Claude can't be reached within 30 seconds, the app uses `RuleBasedEntryParser`. Claude is off by default (`duo.claude.enabled=false` in `application.properties`); set it to `true` once the Console organization has API credits.

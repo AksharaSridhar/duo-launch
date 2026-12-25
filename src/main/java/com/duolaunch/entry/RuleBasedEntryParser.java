@@ -17,7 +17,8 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /**
- * Reads short English and Tamil sentences with fixed rules, so the app works without an API key.
+ * Reads short English and Tamil sentences with fixed rules, so the app works without an API key. It handles
+ * corrections ("8, no no, only 6"), a price for each one, customers buying, and money a customer still owes.
  * It doesn't understand number words, dates such as "yesterday", or misspelt product names.
  */
 @Component("ruleBasedEntryParser")
@@ -35,24 +36,45 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Pattern TAMIL = Pattern.compile("\\p{IsTamil}");
 
 	private static final Map<EntryType, List<String>> VERB_STARTS = Map.of(
-			EntryType.SALE, List.of("sold", "sell", "sale", "vith", "vitt", "விற்ற", "வித்த", "விற்பனை"),
+			EntryType.SALE, List.of("sold", "sell", "sale", "vith", "vitt", "விற்ற", "வித்த", "வித்து", "விற்று",
+					"விற்பனை"),
 			EntryType.PURCHASE, List.of("bought", "buy", "purchase", "spent", "paid", "vaang", "vang", "வாங்கி", "செலவ"),
 			EntryType.MADE, List.of("made", "make", "prepared", "cooked", "stitched", "sewed", "crocheted", "senj",
-					"செய்த", "செஞ்ச", "தயாரி", "தைத்தே", "பின்னினே"));
+					"stitch", "செய்த", "செஞ்ச", "தயாரி", "தைத்தே", "தைச்ச", "தைச்சு", "தச்ச", "தச்சு", "பின்னினே",
+					"பின்னின"));
 
 	private static final Map<String, String> UNITS = Map.ofEntries(Map.entry("kg", "kg"), Map.entry("kgs", "kg"),
 			Map.entry("kilo", "kg"), Map.entry("kilos", "kg"), Map.entry("கிலோ", "kg"), Map.entry("g", "g"),
 			Map.entry("grams", "g"), Map.entry("gram", "g"), Map.entry("கிராம்", "g"), Map.entry("litre", "litre"),
 			Map.entry("litres", "litre"), Map.entry("liter", "litre"), Map.entry("liters", "litre"),
-			Map.entry("லிட்டர்", "litre"), Map.entry("packet", "packet"), Map.entry("packets", "packet"),
+			Map.entry("லிட்டர்", "litre"), Map.entry("l", "litre"), Map.entry("ltr", "litre"), Map.entry("packet", "packet"), Map.entry("packets", "packet"),
 			Map.entry("பாக்கெட்", "packet"), Map.entry("பாக்கெட்டுகள்", "packet"), Map.entry("piece", "piece"),
 			Map.entry("pieces", "piece"), Map.entry("metre", "metre"), Map.entry("metres", "metre"),
 			Map.entry("meter", "metre"), Map.entry("meters", "metre"), Map.entry("மீட்டர்", "metre"),
 			Map.entry("ball", "ball"), Map.entry("balls", "ball"), Map.entry("பந்து", "ball"),
 			Map.entry("pair", "pair"), Map.entry("pairs", "pair"), Map.entry("ஜோடி", "pair"));
 
-	private static final Set<String> FILLER = Set.of("i", "we", "today", "for", "of", "at", "on", "the", "a", "an",
-			"some", "worth", "to", "and", "நான்", "இன்று", "இன்னிக்கு");
+	private static final Set<String> FILLER = Set.of("i", "we", "my", "today", "for", "of", "at", "on", "the", "a",
+			"an", "some", "worth", "to", "and", "was", "were", "is", "are", "be", "by", "her", "him", "his", "them",
+			"costing", "cost", "costs", "only", "just", "also", "then", "yet", "நான்", "இன்று", "இன்னிக்கு",
+			"இன்னைக்கு", "அப்புறம்", "ஆனா", "அந்த", "இன்னும்", "அவ", "அவங்க", "அவர்", "தான்");
+
+	/** Words that start a correction: "இல்ல இல்ல 6 தான்", "no no, only 6". */
+	private static final Set<String> CORRECTION = Set.of("no", "not", "sorry", "actually", "wait", "இல்ல", "இல்லை",
+			"illa", "illai");
+
+	/** A customer still has to pay: "₹500 is yet to be given", "இன்னும் ₹400 கொடுக்கல". */
+	private static final Pattern OWED = Pattern.compile("yet to be (?:given|paid)|yet to (?:give|pay)|not (?:given|paid)"
+			+ "|unpaid|pending|balance|\\bowes?\\b|on credit|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்");
+
+	/** Someone else buying is a sale for her: "Lakshmi bought", "அவ வாங்கினா". "வாங்கினேன்" is her buying. */
+	private static final Pattern CUSTOMER_BOUGHT = Pattern
+		.compile("^(?:(\\p{L}[\\p{L}\\p{M}]*) )?.*?(?:\\b(?:bought|buys|purchased|took)\\b|வாங்கின(?!ேன்|ோம்)\\S*|வாங்கிட்டா\\S*)");
+
+	private static final Set<String> NOT_A_NAME = Set.of("i", "we", "she", "he", "they", "customer", "someone",
+			"today", "நான்", "நாங்க", "அவ", "அவங்க", "அவர்", "இன்னைக்கு", "இன்னிக்கு", "இன்று");
+
+	private static final Pattern PRICE_FOR_ONE = Pattern.compile("^(?:1|one|ஒரு|ஒன்னு|ஒன்று)\\s");
 
 	@Override
 	public List<DraftEntry> parse(String text, List<Product> products) {
@@ -63,21 +85,72 @@ public class RuleBasedEntryParser implements EntryParser {
 			.map(String::strip)
 			.filter(clause -> !clause.isEmpty())
 			.toList();
-		List<EntryType> types = fillMissingTypes(clauses.stream().map(this::findType).toList(),
+
+		// Fold notes into the line they belong to: corrections, a price for one, and money still owed.
+		List<String> kept = new ArrayList<>();
+		Map<Integer, String> owedNotes = new java.util.HashMap<>();
+		boolean correcting = false;
+		for (String clause : clauses) {
+			String rest = withoutFiller(clause);
+			if (rest.isEmpty()) {
+				continue;
+			}
+			boolean hasVerb = !typesIn(clause).isEmpty();
+			if (OWED.matcher(clause).find() && !kept.isEmpty() && (!hasVerb || typesIn(clause).equals(List.of(EntryType.SALE)))
+					&& !CUSTOMER_BOUGHT.matcher(clause).find()) {
+				owedNotes.put(kept.size() - 1, clause);
+				continue;
+			}
+			String afterCorrection = withoutCorrection(rest);
+			if (afterCorrection.length() < rest.length()) {
+				correcting = true;
+				rest = afterCorrection;
+				if (rest.isEmpty()) {
+					continue;
+				}
+			}
+			if (correcting && !kept.isEmpty() && FIRST_NUMBER.matcher(rest).find()) {
+				kept.set(kept.size() - 1, correct(kept.getLast(), rest));
+				correcting = false;
+				continue;
+			}
+			correcting = false;
+			Matcher amount = AMOUNT.matcher(clause);
+			if (!hasVerb && !kept.isEmpty() && amount.find()
+					&& (EACH.matcher(clause).find() || PRICE_FOR_ONE.matcher(rest).find())) {
+				kept.set(kept.size() - 1, kept.getLast() + " each ₹" + amountOf(amount));
+				continue;
+			}
+			kept.add(clause);
+		}
+
+		List<EntryType> types = fillMissingTypes(kept.stream().map(this::findType).toList(),
 				TAMIL.matcher(clean).find());
 		List<DraftEntry> drafts = new ArrayList<>();
-		for (int i = 0; i < clauses.size(); i++) {
-			drafts.add(read(clauses.get(i), types.get(i), products));
+		for (int i = 0; i < kept.size(); i++) {
+			String clause = kept.get(i);
+			String customer = customerIn(clause);
+			// "2 சுடிதார் தச்சு ₹1200-க்கு வித்துட்டேன்": she made them and sold them.
+			if (typesIn(clause).containsAll(List.of(EntryType.MADE, EntryType.SALE))) {
+				DraftEntry sold = read(clause, EntryType.SALE, products, customer);
+				drafts.add(read(clause, EntryType.MADE, products, null));
+				drafts.add(withOwed(sold, owedNotes.get(i)));
+			}
+			else {
+				// "Devi bought 2 murukku but hasn't paid" is the sale and the note in one.
+				String note = owedNotes.getOrDefault(i, OWED.matcher(clause).find() ? clause : null);
+				drafts.add(withOwed(read(clause, types.get(i), products, customer), note));
+			}
 		}
 		return drafts;
 	}
 
-	private DraftEntry read(String clause, EntryType type, List<Product> products) {
+	private DraftEntry read(String clause, EntryType type, List<Product> products, String customer) {
 		BigDecimal amount = null;
 		Matcher amountMatch = AMOUNT.matcher(clause);
 		String rest = clause;
 		if (amountMatch.find()) {
-			amount = new BigDecimal(amountMatch.group(1) != null ? amountMatch.group(1) : amountMatch.group(2));
+			amount = new BigDecimal(amountOf(amountMatch));
 			rest = amountMatch.replaceFirst(" ");
 		}
 		boolean each = EACH.matcher(rest).find();
@@ -94,13 +167,21 @@ public class RuleBasedEntryParser implements EntryParser {
 		}
 
 		String unit = null;
+		String customerWord = customer == null ? null : customer.toLowerCase(Locale.ROOT);
 		List<String> itemWords = new ArrayList<>();
 		for (String word : rest.strip().split("\\s+")) {
 			if (UNITS.containsKey(word)) {
 				unit = UNITS.get(word);
+				continue;
 			}
-			else if (!word.isEmpty() && !FILLER.contains(word) && findType(word) == null) {
-				itemWords.add(word);
+			if (word.isEmpty() || FILLER.contains(word) || word.equals(customerWord) || findType(word) != null
+					|| OWED.matcher(word).find()) {
+				continue;
+			}
+			// Tamil adds "க்கு" for "for": "₹300-க்கு", "கொலுசுக்கு".
+			String bare = word.replaceAll("-?க்கு$", "").replaceAll("^-|-$", "");
+			if (!bare.isEmpty() && !FILLER.contains(bare)) {
+				itemWords.add(bare);
 			}
 		}
 		String itemName = String.join(" ", itemWords);
@@ -113,8 +194,90 @@ public class RuleBasedEntryParser implements EntryParser {
 				amount = product.getPrice().multiply(quantity);
 			}
 		}
-		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount, null,
-				null, findProblems(type, product, itemName, quantity, amount));
+		if (type == EntryType.MADE) {
+			amount = null;
+		}
+		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
+				type == EntryType.SALE ? customer : null, null, findProblems(type, product, itemName, quantity, amount));
+	}
+
+	/** Adds what the customer still owes. Without an amount, she owes the whole sale. */
+	private static DraftEntry withOwed(DraftEntry draft, String note) {
+		if (note == null || draft.type() != EntryType.SALE) {
+			return draft;
+		}
+		Matcher amountMatch = AMOUNT.matcher(note);
+		BigDecimal owed = amountMatch.find() ? new BigDecimal(amountOf(amountMatch)) : draft.amount();
+		BigDecimal amount = draft.amount() != null ? draft.amount() : owed;
+		if (owed != null && amount != null && owed.compareTo(amount) > 0) {
+			owed = amount;
+		}
+		List<Problem> problems = new ArrayList<>(draft.problems());
+		if (amount != null) {
+			problems.remove(Problem.MISSING_AMOUNT);
+		}
+		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
+				draft.customer(), owed, problems);
+	}
+
+	/** Puts the corrected number (and amount, if she gave one) into the line she corrected. */
+	private static String correct(String original, String correction) {
+		Matcher newAmount = AMOUNT.matcher(correction);
+		String corrected = original;
+		String newQuantityText = correction;
+		if (newAmount.find()) {
+			Matcher oldAmount = AMOUNT.matcher(original);
+			corrected = oldAmount.find() ? oldAmount.replaceFirst("₹" + amountOf(newAmount))
+					: corrected + " ₹" + amountOf(newAmount);
+			newQuantityText = newAmount.replaceFirst(" ");
+		}
+		Matcher newQuantity = FIRST_NUMBER.matcher(newQuantityText);
+		if (!newQuantity.find()) {
+			return corrected;
+		}
+		// Replace the first number that isn't the amount.
+		Matcher amountInOriginal = AMOUNT.matcher(corrected);
+		int amountStart = amountInOriginal.find() ? amountInOriginal.start() : -1;
+		int amountEnd = amountStart < 0 ? -1 : amountInOriginal.end();
+		Matcher number = FIRST_NUMBER.matcher(corrected);
+		while (number.find()) {
+			if (number.start() >= amountStart && number.start() < amountEnd) {
+				continue;
+			}
+			return corrected.substring(0, number.start()) + newQuantity.group(1) + corrected.substring(number.end());
+		}
+		return corrected;
+	}
+
+	private static String amountOf(Matcher amount) {
+		return amount.group(1) != null ? amount.group(1) : amount.group(2);
+	}
+
+	private static String withoutFiller(String clause) {
+		return Arrays.stream(clause.split("\\s+")).filter(word -> !FILLER.contains(word)).collect(
+				java.util.stream.Collectors.joining(" "));
+	}
+
+	private static String withoutCorrection(String text) {
+		String[] words = text.split("\\s+");
+		int i = 0;
+		while (i < words.length && CORRECTION.contains(words[i])) {
+			i++;
+		}
+		return String.join(" ", Arrays.copyOfRange(words, i, words.length));
+	}
+
+	/** The name before "bought" or "வாங்கினா", when someone else bought from her. */
+	private static String customerIn(String clause) {
+		Matcher match = CUSTOMER_BOUGHT.matcher(clause);
+		if (!match.find() || match.group(1) == null) {
+			return null;
+		}
+		String name = match.group(1);
+		if (NOT_A_NAME.contains(name) || FILLER.contains(name) || UNITS.containsKey(name) || findTypeOf(name) != null) {
+			return null;
+		}
+		return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
 	}
 
 	static List<Problem> findProblems(EntryType type, Product product, String itemName, BigDecimal quantity,
@@ -143,14 +306,50 @@ public class RuleBasedEntryParser implements EntryParser {
 	}
 
 	private EntryType findType(String clause) {
-		for (String word : clause.split("\\s+")) {
-			for (var verb : VERB_STARTS.entrySet()) {
-				if (verb.getValue().stream().anyMatch(word::startsWith)) {
-					return verb.getKey();
-				}
+		List<EntryType> types = typesIn(clause);
+		return types.isEmpty() ? null : types.getFirst();
+	}
+
+	private static EntryType findTypeOf(String word) {
+		List<EntryType> types = typesIn(word);
+		return types.isEmpty() ? null : types.getFirst();
+	}
+
+	/** Every kind of entry the clause mentions, in a fixed order. Someone else buying counts as a sale. */
+	private static List<EntryType> typesIn(String clause) {
+		boolean customerBought = CUSTOMER_BOUGHT.matcher(clause).find() && !clause.matches("^(?:i|we|நான்|நாங்க)\\b.*")
+				&& !firstPersonBuying(clause);
+		List<EntryType> found = new ArrayList<>();
+		for (EntryType type : EntryType.values()) {
+			boolean mentioned = Arrays.stream(clause.split("\\s+"))
+				.anyMatch(word -> VERB_STARTS.get(type).stream().anyMatch(word::startsWith));
+			if (type == EntryType.SALE && customerBought) {
+				mentioned = true;
+			}
+			if (type == EntryType.PURCHASE && customerBought) {
+				mentioned = false;
+			}
+			if (mentioned) {
+				found.add(type);
 			}
 		}
-		return null;
+		return found;
+	}
+
+	/** "Bought 5 kg flour" with no one named: she bought it. */
+	private static boolean firstPersonBuying(String clause) {
+		Matcher match = CUSTOMER_BOUGHT.matcher(clause);
+		if (!match.find()) {
+			return false;
+		}
+		String first = match.group(1);
+		boolean english = clause.matches(".*\\b(?:bought|buys|purchased|took)\\b.*");
+		if (english) {
+			// The subject must come right before the verb: "lakshmi bought", not "bought 5 kg".
+			return first == null || !clause.matches("^\\S+ (?:bought|buys|purchased|took)\\b.*")
+					|| NOT_A_NAME.contains(first) && !Set.of("she", "he", "they", "customer", "someone").contains(first);
+		}
+		return false;
 	}
 
 	/** "Sold 10 murukku, 5 adhirasam" has one verb for both. Tamil puts it last, English first. */
@@ -175,7 +374,28 @@ public class RuleBasedEntryParser implements EntryParser {
 			.filter(name -> Pattern.compile("(?<![\\p{L}\\p{M}])" + Pattern.quote(name.text())).matcher(clause).find())
 			.max(Comparator.comparingInt(name -> name.text().length()))
 			.map(Name::product)
-			.orElse(null);
+			.orElseGet(() -> findByOneWord(clause, products));
+	}
+
+	/** "5 bags" means "Crochet bag" when no other product has the word "bag". "crochet chain" stays unknown. */
+	private static Product findByOneWord(String clause, List<Product> products) {
+		Set<Product> found = new java.util.LinkedHashSet<>();
+		for (String word : clause.split("\\s+")) {
+			String single = word.replaceAll("-?க்கு$", "").replaceAll("(?<=\\p{L}{3})e?s$", "");
+			if (single.length() < 3 || FILLER.contains(single) || UNITS.containsKey(single)) {
+				continue;
+			}
+			for (Product product : products) {
+				boolean has = Stream.of(product.getName(), product.getTamilName())
+					.filter(name -> name != null && !name.isBlank())
+					.flatMap(name -> Arrays.stream(normalise(name).split("\\s+")))
+					.anyMatch(single::equals);
+				if (has) {
+					found.add(product);
+				}
+			}
+		}
+		return found.size() == 1 ? found.iterator().next() : null;
 	}
 
 	private static String normalise(String text) {

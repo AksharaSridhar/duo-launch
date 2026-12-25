@@ -3,6 +3,7 @@ package com.duolaunch.entry;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.errors.AnthropicException;
+import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.beta.AnthropicBeta;
@@ -80,8 +81,13 @@ class AnthropicClaudeReader implements ClaudeReader {
 			log.warn("Claude is off for 10 minutes: sign in with `ant auth login` or set ANTHROPIC_API_KEY");
 			throw new ClaudeException("Claude refused the sign-in", ex);
 		}
+		catch (AnthropicServiceException ex) {
+			// Anthropic's own explanation, such as "Your credit balance is too low". Her words are never logged.
+			log.warn("Claude refused a message ({}): {}", ex.statusCode(), ex.apiMessage().orElse("no reason given"));
+			throw new ClaudeException("Claude refused the message", ex);
+		}
 		catch (AnthropicException ex) {
-			// Never log the message: it is her business.
+			// No connection, a timeout or an unreadable answer. Never log the message: it is her business.
 			log.warn("Claude could not read a message: {}", ex.getClass().getSimpleName());
 			throw new ClaudeException("Claude did not answer", ex);
 		}

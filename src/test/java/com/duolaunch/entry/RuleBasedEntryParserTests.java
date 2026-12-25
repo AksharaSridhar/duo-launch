@@ -80,6 +80,72 @@ class RuleBasedEntryParserTests {
 		assertThat(parse("10 murukku").getFirst().problems()).contains(Problem.UNKNOWN_TYPE);
 	}
 
+	/** The ten voice notes recorded for testing, as Sarvam wrote them down. */
+	@Test
+	void readsTheTestRecordings() {
+		List<Product> shop = List.of(product("Murukku", "முறுக்கு", "30"), product("Adhirasam", "அதிரசம்", "20"),
+				product("Crochet bag", "குரோஷே பை", "100"), product("Blouse", "பிளவுஸ்", "350"),
+				product("Churidar", "சுடிதார்", "600"), product("Key chain", "கீ செயின்", "80"));
+		check(only(parser.parse("இன்னைக்கு 10 முறுக்கு packet வித்தேன். 1 packet ₹30.", shop)), EntryType.SALE,
+				"Murukku", "10", "packet", "300");
+		check(only(parser.parse("இன்னைக்கு 3 yarn ₹300-க்கு வாங்கினேன்.", shop)), EntryType.PURCHASE, "yarn", "3", null,
+				"300");
+		List<DraftEntry> drafts = parser.parse("5 kg அரிசி மாவு ₹250-க்கு வாங்கினேன். அப்புறம் 2 L எண்ணெய் ₹360.", shop);
+		assertThat(drafts).hasSize(2);
+		check(drafts.get(0), EntryType.PURCHASE, "அரிசி மாவு", "5", "kg", "250");
+		check(drafts.get(1), EntryType.PURCHASE, "எண்ணெய்", "2", "litre", "360");
+		check(only(parser.parse("இன்னைக்கு 4 blouse தைச்சேன்.", shop)), EntryType.MADE, "Blouse", "4", null, null);
+		check(only(parser.parse("கொலுசுக்கு ₹1000 செலவாச்சு.", shop)), EntryType.PURCHASE, "கொலுசு", null, null, "1000");
+
+		// Two products share a word, so she is asked which one.
+		DraftEntry chain = only(parser.parse("Today, 6 crochet chain was sold, each costing ₹80.", shop));
+		assertThat(chain.amount()).isEqualByComparingTo("480");
+		assertThat(chain.problems()).containsExactly(Problem.UNKNOWN_PRODUCT);
+
+		drafts = parser.parse("3 meter துணி ₹450-க்கு வாங்கினேன். 2 சுடிதார் தச்சு ₹1200-க்கு வித்துட்டேன்.", shop);
+		assertThat(drafts).hasSize(3);
+		check(drafts.get(0), EntryType.PURCHASE, "துணி", "3", "metre", "450");
+		check(drafts.get(1), EntryType.MADE, "Churidar", "2", null, null);
+		check(drafts.get(2), EntryType.SALE, "Churidar", "2", null, "1200");
+
+		check(only(parser.parse("இன்னைக்கு 8 அதிரசம் வித்தேன். இல்ல இல்ல 6 தான் வித்தேன்.", shop)), EntryType.SALE,
+				"Adhirasam", "6", null, "120");
+
+		DraftEntry lakshmi = only(parser.parse("Lakshmi bought 5 bags, ₹500 is yet to be given by her.", shop));
+		check(lakshmi, EntryType.SALE, "Crochet bag", "5", null, "500");
+		assertThat(lakshmi.customer()).isEqualTo("Lakshmi");
+		assertThat(lakshmi.owed()).isEqualByComparingTo("500");
+
+		DraftEntry aishwarya = only(parser.parse(
+				"Aishwarya 5 key chain வாங்கினா. ஆனா அந்த 5 key chain-க்கு இன்னும் அவ ₹400 கொடுக்கல.", shop));
+		check(aishwarya, EntryType.SALE, "Key chain", "5", null, "400");
+		assertThat(aishwarya.customer()).isEqualTo("Aishwarya");
+		assertThat(aishwarya.owed()).isEqualByComparingTo("400");
+	}
+
+	@Test
+	void keepsOnlyTheCorrectedNumber() {
+		check(only(parse("Sold 8 adhirasam, no no, only 6")), EntryType.SALE, "Adhirasam", "6", null, "120");
+		check(only(parse("sold 8 murukku for ₹240, sorry 6 for ₹180")), EntryType.SALE, "Murukku", "6", null, "180");
+	}
+
+	@Test
+	void tellsHerBuyingFromACustomerBuying() {
+		check(only(parse("I bought 2 kg flour for ₹80")), EntryType.PURCHASE, "flour", "2", "kg", "80");
+		check(only(parse("bought 2 kg flour for ₹80")), EntryType.PURCHASE, "flour", "2", "kg", "80");
+		DraftEntry sale = only(parse("she bought 3 murukku"));
+		check(sale, EntryType.SALE, "Murukku", "3", null, "90");
+		assertThat(sale.customer()).isNull();
+		DraftEntry devi = only(parse("Devi bought 2 murukku but has not paid"));
+		assertThat(devi.customer()).isEqualTo("Devi");
+		assertThat(devi.owed()).isEqualByComparingTo("60");
+	}
+
+	private static DraftEntry only(List<DraftEntry> drafts) {
+		assertThat(drafts).hasSize(1);
+		return drafts.getFirst();
+	}
+
 	private List<DraftEntry> parse(String text) {
 		return parser.parse(text, products);
 	}
