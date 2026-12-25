@@ -10,6 +10,7 @@ import com.anthropic.models.beta.messages.BetaOutputConfig;
 import com.anthropic.models.beta.messages.BetaStopReason;
 import com.anthropic.models.beta.messages.BetaThinkingConfigAdaptive;
 import com.anthropic.models.beta.messages.StructuredMessage;
+import com.anthropic.models.beta.messages.StructuredOutputConfig;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -63,7 +64,10 @@ class AnthropicClaudeReader implements ClaudeReader {
 					.model(model)
 					.maxTokens(16000L)
 					.thinking(BetaThinkingConfigAdaptive.builder().build())
-					.outputConfig(Reading.class, BetaOutputConfig.Effort.LOW)
+					.outputConfig(StructuredOutputConfig.<Reading>builder()
+						.format(Reading.class)
+						.effort(BetaOutputConfig.Effort.LOW)
+						.build())
 					// If a safety check declines the request, Anthropic retries it on a suitable model.
 					.addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01)
 					.fallbacksDefault()
