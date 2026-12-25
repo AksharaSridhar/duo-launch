@@ -152,6 +152,31 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void listsTheSalesACustomerStillOwesFor() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":2,"amount":60,"customer":"Devi","owed":60,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":3,"amount":90,"customer":"Devi","owed":50}]}"""
+			.formatted(murukku, today.minusDays(3)))
+			.andExpect(status().isCreated());
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$[0].amount").value(110))
+			.andExpect(jsonPath("$[0].sales.length()").value(2))
+			.andExpect(jsonPath("$[0].sales[0].item").value("Murukku"))
+			.andExpect(jsonPath("$[0].sales[0].date").value(today.minusDays(3).toString()))
+			.andExpect(jsonPath("$[0].sales[0].owed").value(60));
+
+		// A payment clears the oldest sale first, and part of the next.
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":"Devi","amount":80}]}""").andExpect(status().isCreated());
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$[0].amount").value(30))
+			.andExpect(jsonPath("$[0].sales.length()").value(1))
+			.andExpect(jsonPath("$[0].sales[0].date").value(today.toString()))
+			.andExpect(jsonPath("$[0].sales[0].owed").value(30));
+	}
+
+	@Test
 	void summarisesTheWeek() throws Exception {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		send(lakshmi, post("/api/entries"), """

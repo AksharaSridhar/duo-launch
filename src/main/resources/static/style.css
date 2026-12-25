@@ -90,6 +90,25 @@ button {
   transition: border-color .15s, background-color .15s;
 }
 button:hover { border-color: var(--edge); }
+a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .3rem 1.35rem;
+  border: 1px solid var(--main); border-radius: 99rem; background: var(--main); color: #fff; font-size: .94rem; font-weight: 600;
+  text-decoration: none; }
+dialog#remind { width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; color: var(--ink); }
+dialog#remind::backdrop { background: rgb(20 10 35 / .55); }
+dialog#remind form { display: grid; gap: .85rem; padding: 1.15rem; }
+dialog#remind h2 { margin: 0; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.choice > span { margin-right: .25rem; color: var(--muted); font-size: .88rem; }
+.choice button[aria-pressed="true"] { border-color: var(--main); background: var(--main); color: #fff; }
+dialog#remind form:focus { outline: none; }
+/* WhatsApp, Share and Copy side by side, all the same size. */
+.send { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: .5rem; }
+.send > * { min-width: 0; padding-inline: .5rem; white-space: nowrap; }
+.list .buttons { display: flex; flex: none; gap: .5rem; }
+/* When the buttons don't fit beside the name, as with the longer Tamil words on a phone, they go below it. */
+#owedList li { flex-wrap: wrap; row-gap: .5rem; }
+#owedList li > div:first-child { flex: 1 1 8rem; }
+#owedList .buttons { margin-left: auto; }
 button:disabled { opacity: .5; cursor: wait; }
 button.primary { padding-inline: 1.35rem; border-color: var(--main); background: var(--main); color: #fff; font-weight: 600; }
 button.plain { padding-inline: .25rem; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--edge); }

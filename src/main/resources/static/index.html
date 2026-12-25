@@ -141,6 +141,27 @@
 
       <h2 data-t="recent"></h2>
       <ul id="entries" class="card list"></ul>
+
+      <dialog id="remind" class="card" aria-labelledby="remindTitle">
+        <form method="dialog" tabindex="-1">
+          <div class="bar">
+            <h2 id="remindTitle"></h2>
+            <button value="close" class="plain" data-t="cancel"></button>
+          </div>
+          <div class="choice" role="group" aria-labelledby="remindLanguageLabel">
+            <span id="remindLanguageLabel" data-t="messageIn"></span>
+            <button type="button" data-message="ta" lang="ta">தமிழ்</button>
+            <button type="button" data-message="en" lang="en">English</button>
+          </div>
+          <label><span data-t="message"></span><textarea id="remindText" rows="7" maxlength="1000"></textarea></label>
+          <small data-t="remindNote"></small>
+          <div class="send">
+            <a id="remindWhatsApp" class="button primary" target="_blank" rel="noopener" data-t="sendWhatsApp"></a>
+            <button type="button" id="remindShare" data-t="share" hidden></button>
+            <button type="button" id="remindCopy" data-t="copy"></button>
+          </div>
+        </form>
+      </dialog>
     </main>
 
     <main id="week" hidden>

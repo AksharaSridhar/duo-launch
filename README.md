@@ -76,7 +76,9 @@ The This week page covers the last seven days, today included: sales (compared w
 
 ## Money owed
 
-A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money, with a "Got paid" button. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale.
+A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money, with a "Got paid" button. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale. Payments clear the oldest unpaid sales first.
+
+Each customer also has a "Remind" button. It writes a short, polite message in Tamil or English saying how much is still to be paid and for what, which she can change before sending. "WhatsApp" opens WhatsApp with the message ready, and she picks the contact there; on a phone, "Share" offers any app; "Copy" puts it on the clipboard. The app stores no customer phone numbers and sends nothing itself.
 
 ## How an entry is read
 

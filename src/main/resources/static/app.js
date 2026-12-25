@@ -14,7 +14,10 @@ const words = {
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
     customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes', PAYMENT: 'Got paid',
-    whoPaid: 'Who paid you?', kind: 'What happened', chooseCustomer: 'Choose who', toCollect: 'Money to collect', gotPaid: 'Got paid', paidBack: 'Paid back',
+    whoPaid: 'Who paid you?', kind: 'What happened', remind: 'Remind', remindTitle: 'Remind {name}',
+    messageIn: 'Message in', message: 'Message', copy: 'Copy', share: 'Share', sendWhatsApp: 'WhatsApp',
+    copied: 'Copied. Paste it into WhatsApp or a text message.',
+    remindNote: 'Nothing is sent until you choose who to send it to. You can change the words first.', chooseCustomer: 'Choose who', toCollect: 'Money to collect', gotPaid: 'Got paid', paidBack: 'Paid back',
     checkPayment: 'A payment must come from someone who owes you, and be no more than they owe.',
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
@@ -66,7 +69,10 @@ const words = {
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
     customer: 'யார் வாங்கினார்? (விருப்பம்)', owed: 'இன்னும் தர வேண்டியது (₹)', owes: 'தர வேண்டியது',
-    PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', kind: 'என்ன நடந்தது', chooseCustomer: 'யார் என்று தேர்ந்தெடுக்கவும்', toCollect: 'வர வேண்டிய பணம்', gotPaid: 'பணம் வந்தது',
+    PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', kind: 'என்ன நடந்தது', remind: 'நினைவூட்டு',
+    remindTitle: '{name}-க்கு நினைவூட்டல்', messageIn: 'செய்தியின் மொழி', message: 'செய்தி', copy: 'நகலெடு',
+    share: 'பகிர்', sendWhatsApp: 'WhatsApp', copied: 'நகலெடுத்தாச்சு. WhatsApp-லோ குறுஞ்செய்தியிலோ ஒட்டுங்கள்.',
+    remindNote: 'யாருக்கு அனுப்புவது என்று நீங்கள் தேர்ந்தெடுக்கும் வரை எதுவும் போகாது. சொற்களை முதலில் மாற்றலாம்.', chooseCustomer: 'யார் என்று தேர்ந்தெடுக்கவும்', toCollect: 'வர வேண்டிய பணம்', gotPaid: 'பணம் வந்தது',
     paidBack: 'திருப்பிக் கொடுத்தது',
     checkPayment: 'பணம் தர வேண்டியவரிடமிருந்து மட்டுமே, அவர் தர வேண்டிய தொகைக்குள் இருக்க வேண்டும்.',
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
@@ -164,7 +170,7 @@ function notice(key) {
   clearTimeout(noticeTimer);
   $('notice').hidden = !key;
   $('notice').textContent = key ? t(key) : '';
-  if (key === 'saved') noticeTimer = setTimeout(notice, 3000);
+  if (key === 'saved' || key === 'copied') noticeTimer = setTimeout(notice, 3000);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
@@ -489,14 +495,83 @@ function drawOwed() {
   $('owedList').replaceChildren(...owed.map(entry => element('li', {},
     element('div', {}, element('strong', { textContent: entry.customer }),
       element('small', { textContent: `${t('owes')} ${rupees(entry.amount)}` })),
-    element('button', { type: 'button', textContent: t('gotPaid'), onclick: () => {
-      notice();
-      originalText = '';
-      drafts = [{ type: 'PAYMENT', customer: entry.customer, amount: entry.amount, problems: [] }];
-      drawDrafts();
-      $('check').scrollIntoView({ block: 'nearest' });
-    } }))));
+    element('div', { className: 'buttons' },
+      element('button', { type: 'button', textContent: t('remind'), onclick: () => openReminder(entry) }),
+      element('button', { type: 'button', textContent: t('gotPaid'), onclick: () => {
+        notice();
+        originalText = '';
+        drafts = [{ type: 'PAYMENT', customer: entry.customer, amount: entry.amount, problems: [] }];
+        drawDrafts();
+        $('check').scrollIntoView({ block: 'nearest' });
+      } })))));
 }
+
+let reminding = null;
+
+/** A short, polite message asking a customer to pay. She picks who gets it, in WhatsApp or her share menu. */
+function reminderText(entry, lang) {
+  const on = date => new Date(date + 'T00:00').toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short' });
+  const name = item => {
+    const product = products.find(candidate => candidate.name === item);
+    return lang === 'ta' && product?.tamilName || item;
+  };
+  const amount = rupees(entry.amount);
+  const sales = entry.sales;
+  const from = `${account.name}, ${account.businessName}`;
+  const items = [...new Set(sales.map(sale => name(sale.item)))].join(', ');
+  if (lang === 'ta') {
+    const what = !sales.length ? ''
+      : sales.length === 1 ? `${on(sales[0].date)} அன்று வாங்கிய ${items}-க்கு `
+      : `${on(sales[0].date)} முதல் வாங்கிய ${items}-க்கு `;
+    return `வணக்கம் ${entry.customer},\n${what}இன்னும் ${amount} தர வேண்டியுள்ளது. முடியும்போது கொடுங்கள்.\nநன்றி!\n${from}`;
+  }
+  const what = !sales.length ? ''
+    : sales.length === 1 ? ` for your ${items} purchase on ${on(sales[0].date)}`
+    : ` for your purchases since ${on(sales[0].date)} (${items})`;
+  return `Hello ${entry.customer},\nA gentle reminder that ${amount} is still to be paid${what}. Please pay when you can.\nThank you!\n${from}`;
+}
+
+function openReminder(entry, lang = language) {
+  reminding = { entry, lang };
+  $('remindTitle').textContent = t('remindTitle').replace('{name}', entry.customer);
+  $('remindText').value = reminderText(entry, lang);
+  document.querySelectorAll('[data-message]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.message === lang));
+  $('remindShare').hidden = !navigator.share;
+  drawReminderLink();
+  if (!$('remind').open) {
+    $('remind').showModal();
+    // Phones ring the first button when a window opens, which looks like it is chosen; start on the window instead.
+    $('remind').querySelector('form').focus();
+  }
+}
+
+function drawReminderLink() {
+  $('remindWhatsApp').href = `https://wa.me/?text=${encodeURIComponent($('remindText').value)}`;
+}
+
+$('remindText').oninput = drawReminderLink;
+document.querySelectorAll('[data-message]').forEach(button =>
+  button.onclick = () => openReminder(reminding.entry, button.dataset.message));
+$('remindCopy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('remindText').value);
+  } catch {
+    $('remindText').select();
+    document.execCommand('copy');
+  }
+  $('remind').close();
+  notice('copied');
+};
+$('remindShare').onclick = async () => {
+  try {
+    await navigator.share({ text: $('remindText').value });
+    $('remind').close();
+  } catch (error) {
+    if (error.name !== 'AbortError') console.error(error);
+  }
+};
+$('remindWhatsApp').onclick = () => setTimeout(() => $('remind').close(), 0);
 
 const weekday = date => new Date(date + 'T00:00').toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short' });
 

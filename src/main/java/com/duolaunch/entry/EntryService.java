@@ -42,7 +42,12 @@ public class EntryService {
 	public record Today(BigDecimal sales, BigDecimal spending) {
 	}
 
-	public record Owed(String customer, BigDecimal amount) {
+	/** What a customer owes, and the sales it is for, oldest first. */
+	public record Owed(String customer, BigDecimal amount, List<Unpaid> sales) {
+	}
+
+	/** A sale not yet paid for in full. Payments clear the oldest sales first. */
+	public record Unpaid(String item, LocalDate date, BigDecimal owed) {
 	}
 
 	/**
@@ -80,7 +85,7 @@ public class EntryService {
 			};
 			if (entry.getOwed() != null && entry.getCustomer() != null) {
 				balances.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
-					.add(entry.getOwed());
+					.owe(new Unpaid(entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
 			}
 			saved.add(entries.save(entry));
 		}
@@ -96,7 +101,7 @@ public class EntryService {
 			.stream()
 			.filter(balance -> balance.amount.signum() > 0)
 			.sorted(Comparator.comparing((Balance balance) -> balance.amount).reversed())
-			.map(balance -> new Owed(balance.name, balance.amount))
+			.map(balance -> new Owed(balance.name, balance.amount, List.copyOf(balance.open)))
 			.toList();
 	}
 
@@ -108,7 +113,7 @@ public class EntryService {
 					name -> new Balance(entry.getCustomer()));
 			balance.name = entry.getCustomer();
 			if (entry.getType() == EntryType.SALE && entry.getOwed() != null) {
-				balance.add(entry.getOwed());
+				balance.owe(new Unpaid(entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
 			}
 			else if (entry.getType() == EntryType.PAYMENT) {
 				balance.add(entry.getAmount().negate());
@@ -128,12 +133,32 @@ public class EntryService {
 
 		private BigDecimal amount = BigDecimal.ZERO;
 
+		private final List<Unpaid> open = new ArrayList<>();
+
 		Balance(String name) {
 			this.name = name;
 		}
 
+		void owe(Unpaid sale) {
+			amount = amount.add(sale.owed());
+			open.add(sale);
+		}
+
+		/** A negative change is a payment: it clears the oldest unpaid sales first. */
 		void add(BigDecimal change) {
 			amount = amount.add(change);
+			BigDecimal paid = change.negate();
+			while (paid.signum() > 0 && !open.isEmpty()) {
+				Unpaid oldest = open.getFirst();
+				if (oldest.owed().compareTo(paid) <= 0) {
+					paid = paid.subtract(oldest.owed());
+					open.removeFirst();
+				}
+				else {
+					open.set(0, new Unpaid(oldest.item(), oldest.date(), oldest.owed().subtract(paid)));
+					paid = BigDecimal.ZERO;
+				}
+			}
 		}
 
 	}
