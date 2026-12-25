@@ -49,8 +49,10 @@ public class EntryService {
 		LocalDate today = LocalDate.now(INDIA);
 		List<LedgerEntry> saved = new ArrayList<>();
 		for (EntryController.Line line : lines) {
-			saved.add(entries.save(line.type() == EntryType.PURCHASE ? purchase(owner, line, today, originalText)
-					: stockEntry(owner, line, today, originalText)));
+			LocalDate date = line.entryDate() == null ? today : line.entryDate();
+			require(!date.isAfter(today) && !date.isBefore(today.minusDays(31)), "Choose a day in the last month");
+			saved.add(entries.save(line.type() == EntryType.PURCHASE ? purchase(owner, line, date, originalText)
+					: stockEntry(owner, line, date, originalText)));
 		}
 		return saved;
 	}

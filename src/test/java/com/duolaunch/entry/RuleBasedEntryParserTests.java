@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.duolaunch.entry.DraftEntry.Problem;
 import com.duolaunch.product.Product;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -139,6 +141,50 @@ class RuleBasedEntryParserTests {
 		DraftEntry devi = only(parse("Devi bought 2 murukku but has not paid"));
 		assertThat(devi.customer()).isEqualTo("Devi");
 		assertThat(devi.owed()).isEqualByComparingTo("60");
+	}
+
+	@Test
+	void readsSpokenNumbers() {
+		check(only(parse("sold ten murukku packets")), EntryType.SALE, "Murukku", "10", "packet", "300");
+		check(only(parse("bought five kg flour for three hundred rupees")), EntryType.PURCHASE, "flour", "5", "kg", "300");
+		check(only(parse("அஞ்சு அதிரசம் நூத்தி ஐம்பது ரூபாய்க்கு வித்தேன்")), EntryType.SALE, "Adhirasam", "5", null,
+				"150");
+		check(only(parse("3 கிலோ சர்க்கரை ஐநூறுக்கு வாங்கினேன்")), EntryType.PURCHASE, "சர்க்கரை", "3", "kg", "500");
+		check(only(parse("sold a dozen murukku")), EntryType.SALE, "Murukku", "12", null, "360");
+		check(only(parse("அரை கிலோ நெய் 300 ரூபாய்க்கு வாங்கினேன்")), EntryType.PURCHASE, "நெய்", "0.5", "kg", "300");
+		check(only(parse("bought yarn for 2k")), EntryType.PURCHASE, "yarn", null, null, "2000");
+	}
+
+	@Test
+	void readsEarlierDays() {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		assertThat(only(parse("yesterday sold 5 murukku")).entryDate()).isEqualTo(today.minusDays(1));
+		assertThat(only(parse("நேத்து 5 முறுக்கு வித்தேன்")).entryDate()).isEqualTo(today.minusDays(1));
+		assertThat(only(parse("day before yesterday made 10 murukku")).entryDate()).isEqualTo(today.minusDays(2));
+		DraftEntry bags = only(parse("sold 2 crochet bags 3 days ago"));
+		check(bags, EntryType.SALE, "Crochet bag", "2", null, "900");
+		assertThat(bags.entryDate()).isEqualTo(today.minusDays(3));
+		assertThat(parse("Yesterday, sold 4 adhirasam and today sold 3 murukku")).extracting(DraftEntry::entryDate)
+			.containsExactly(today.minusDays(1), null);
+		assertThat(only(parse("sold 5 murukku")).entryDate()).isNull();
+	}
+
+	@Test
+	void readsTamilInEnglishLetters() {
+		check(only(parse("pathu murukku vithen")), EntryType.SALE, "Murukku", "10", null, "300");
+		check(only(parse("rendu kilo maavu vaanginen ₹200")), EntryType.PURCHASE, "maavu", "2", "kg", "200");
+		check(only(parse("naan 5 murukku senjen")), EntryType.MADE, "Murukku", "5", null, null);
+		DraftEntry priya = only(parse("Priya 3 adhirasam vaanginaa, innum ₹60 kudukala"));
+		check(priya, EntryType.SALE, "Adhirasam", "3", null, "60");
+		assertThat(priya.customer()).isEqualTo("Priya");
+		assertThat(priya.owed()).isEqualByComparingTo("60");
+	}
+
+	@Test
+	void readsBillsAndMoreUnits() {
+		check(only(parse("கரண்ட் பில் 800 ரூபாய் கட்டினேன்")), EntryType.PURCHASE, "கரண்ட் பில்", null, null, "800");
+		check(only(parse("current bill ₹800 kattinen")), EntryType.PURCHASE, "current bill", null, null, "800");
+		check(only(parse("bought 2 boxes of thread for ₹150")), EntryType.PURCHASE, "thread", "2", "box", "150");
 	}
 
 	private static DraftEntry only(List<DraftEntry> drafts) {

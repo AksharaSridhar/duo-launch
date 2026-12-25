@@ -78,6 +78,17 @@ class ClaudeEntryParserTests {
 	}
 
 	@Test
+	void turnsDaysAgoIntoADate() {
+		claude.answer = new Reading(List.of(new Line(Kind.SALE, Optional.of(1L), Optional.of("murukku"), Optional.of(2.0),
+				Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(1)),
+				new Line(Kind.SALE, Optional.of(1L), Optional.of("murukku"), Optional.of(2.0), Optional.empty(),
+						Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(40))));
+		List<DraftEntry> drafts = parser.parse("நேத்து 2 முறுக்கு", products);
+		assertThat(drafts.get(0).entryDate()).isEqualTo(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).minusDays(1));
+		assertThat(drafts.get(1).entryDate()).isNull();
+	}
+
+	@Test
 	void trustsOnlyHerOwnProducts() {
 		claude.answer = new Reading(List.of(line(Kind.MADE, 99L, "blouse", 4.0, "dozen", null, null, "Priya", 5.0)));
 		DraftEntry draft = parser.parse("இன்னைக்கு 4 blouse தைச்சேன்", products).getFirst();
@@ -116,7 +127,7 @@ class ClaudeEntryParserTests {
 			Double each, String customer, Double unpaid) {
 		return new Line(type, Optional.ofNullable(productId), Optional.ofNullable(item), Optional.ofNullable(quantity),
 				Optional.ofNullable(unit), Optional.ofNullable(total), Optional.ofNullable(each),
-				Optional.ofNullable(customer), Optional.ofNullable(unpaid));
+				Optional.ofNullable(customer), Optional.ofNullable(unpaid), Optional.empty());
 	}
 
 	private static Product product(long id, String name, String tamilName, int price) {

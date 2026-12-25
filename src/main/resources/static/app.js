@@ -14,7 +14,7 @@ const words = {
     profitEach: 'Profit on each', checkStock: 'Please count your stock',
     fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
-    metre: 'metres', ball: 'balls', pair: 'pairs',
+    metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
     profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'I am new here',
     haveAccount: 'I have an account', yourName: 'Your name', businessName: 'Business name',
     mobile: 'Mobile number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
@@ -56,7 +56,7 @@ const words = {
     profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
     fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
-    metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி',
+    metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
     profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'நான் புதியவர்',
     haveAccount: 'கணக்கு உள்ளது', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
     mobile: 'மொபைல் எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
@@ -405,12 +405,22 @@ function drawDrafts() {
       owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
       line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
     }
+    const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0), min: isoDay(-31),
+      required: true, onchange: event => { draft.entryDate = event.target.value || null; } });
+    line.append(element('div', { className: 'row' }, field(t('date'), date)));
     line.append(element('button', {
       type: 'button', className: 'remove plain', textContent: t('remove'),
       onclick: () => { drafts = drafts.filter(other => other !== draft); drawDrafts(); }
     }));
     return line;
   }));
+}
+
+/** A day as yyyy-mm-dd in her own time zone, offset from today. */
+function isoDay(offset) {
+  const day = new Date();
+  day.setDate(day.getDate() + offset);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
 }
 
 function isComplete(draft) {
@@ -575,12 +585,13 @@ $('check').onsubmit = event => {
     return;
   }
   submit(event.target, async () => {
-    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount, customer, owed }) => ({
+    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({
       type, itemName, quantity, unit,
       productId: type === 'PURCHASE' ? null : productId,
       amount: type === 'MADE' ? null : amount,
       customer: type === 'SALE' ? customer?.trim() || null : null,
-      owed: type === 'SALE' && owed > 0 ? owed : null
+      owed: type === 'SALE' && owed > 0 ? owed : null,
+      entryDate: entryDate || null
     }));
     await api('entries', { originalText, lines });
     drafts = [];

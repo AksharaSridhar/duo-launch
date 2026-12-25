@@ -16,6 +16,8 @@ import com.duolaunch.entry.LedgerEntryRepository;
 import com.duolaunch.product.Product;
 import com.duolaunch.product.ProductRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,6 +108,24 @@ class DuoLaunchApplicationTests {
 		send(lakshmi, post("/api/entries"), """
 				{"lines":[{"type":"SALE","productId":%d,"quantity":1,"amount":30,"owed":31}]}""".formatted(murukku))
 			.andExpect(status().isBadRequest());
+		assertThat(entries.count()).isOne();
+	}
+
+	@Test
+	void savesTheDayItHappened() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%d,"quantity":1,"amount":30,"entryDate":"%s"}]}"""
+			.formatted(murukku, today.minusDays(1)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$[0].entryDate").value(today.minusDays(1).toString()));
+		mvc.perform(get("/api/entries/today").session(lakshmi)).andExpect(jsonPath("$.sales").value(0));
+		for (LocalDate wrong : new LocalDate[] { today.plusDays(1), today.minusDays(32) }) {
+			send(lakshmi, post("/api/entries"), """
+					{"lines":[{"type":"SALE","productId":%d,"quantity":1,"amount":30,"entryDate":"%s"}]}"""
+				.formatted(murukku, wrong))
+				.andExpect(status().isBadRequest());
+		}
 		assertThat(entries.count()).isOne();
 	}
 

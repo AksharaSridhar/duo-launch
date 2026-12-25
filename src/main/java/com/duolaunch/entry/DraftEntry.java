@@ -1,6 +1,7 @@
 package com.duolaunch.entry;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -8,9 +9,10 @@ import java.util.List;
  *
  * @param customer who bought, when she named them
  * @param owed rupees of this sale the customer still has to pay
+ * @param entryDate the day it happened, when she said one such as "yesterday"; empty means today
  */
 public record DraftEntry(EntryType type, Long productId, String itemName, BigDecimal quantity, String unit,
-		BigDecimal amount, String customer, BigDecimal owed, List<Problem> problems) {
+		BigDecimal amount, String customer, BigDecimal owed, LocalDate entryDate, List<Problem> problems) {
 
 	public enum Problem {
 

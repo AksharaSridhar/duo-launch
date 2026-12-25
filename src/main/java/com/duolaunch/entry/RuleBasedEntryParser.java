@@ -4,6 +4,8 @@ import com.duolaunch.entry.DraftEntry.Problem;
 import com.duolaunch.product.Product;
 import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -26,8 +28,9 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	private static final String NUMBER = "(\\d+(?:\\.\\d+)?)";
 
-	private static final Pattern AMOUNT = Pattern
-		.compile("₹\\s*" + NUMBER + "|" + NUMBER + "\\s*(?:rupees?|rs|ரூபாய்\\S*|ரூபாய\\S*|ரூ)(?![\\p{L}\\p{M}])");
+	/** "₹300", "300 rupees", "300 ரூபாய்க்கு", and "ஐநூறுக்கு" (for 500) once the words are digits. */
+	private static final Pattern AMOUNT = Pattern.compile("₹\\s*" + NUMBER + "|" + NUMBER
+			+ "\\s*(?:rupees?|rs|ரூபாய்\\S*|ரூபாய\\S*|ரூ|-?க்கு|bucks)(?![\\p{L}\\p{M}])");
 
 	private static final Pattern EACH = Pattern.compile("(?<![\\p{L}\\p{M}])(each|apiece|per\\s+\\p{L}+|ஒவ்வொன்றும்)");
 
@@ -36,18 +39,22 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Pattern TAMIL = Pattern.compile("\\p{IsTamil}");
 
 	private static final Map<EntryType, List<String>> VERB_STARTS = Map.of(
-			EntryType.SALE, List.of("sold", "sell", "sale", "vith", "vitt", "விற்ற", "வித்த", "வித்து", "விற்று",
-					"விற்பனை"),
-			EntryType.PURCHASE, List.of("bought", "buy", "purchase", "spent", "paid", "vaang", "vang", "வாங்கி", "செலவ"),
+			EntryType.SALE, List.of("sold", "sell", "sale", "vith", "vitt", "vithu", "vikka", "விற்ற", "வித்த", "வித்து",
+					"விற்று", "விற்பனை", "வித்தேன்", "விக்க"),
+			EntryType.PURCHASE, List.of("bought", "buy", "purchase", "spent", "paid", "spend", "vaang", "vang", "selav",
+					"kattin", "வாங்கி", "செலவ", "கட்டின", "கட்டிட்டே", "குடுத்தே", "கொடுத்தே"),
 			EntryType.MADE, List.of("made", "make", "prepared", "cooked", "stitched", "sewed", "crocheted", "senj",
-					"stitch", "செய்த", "செஞ்ச", "தயாரி", "தைத்தே", "தைச்ச", "தைச்சு", "தச்ச", "தச்சு", "பின்னினே",
+					"stitch", "baked", "knitted", "thaich", "thach", "pinnin", "seidh", "செய்த", "செஞ்ச", "சுட்டே", "தயாரி", "தைத்தே", "தைச்ச", "தைச்சு", "தச்ச", "தச்சு", "பின்னினே",
 					"பின்னின"));
 
 	private static final Map<String, String> UNITS = Map.ofEntries(Map.entry("kg", "kg"), Map.entry("kgs", "kg"),
 			Map.entry("kilo", "kg"), Map.entry("kilos", "kg"), Map.entry("கிலோ", "kg"), Map.entry("g", "g"),
 			Map.entry("grams", "g"), Map.entry("gram", "g"), Map.entry("கிராம்", "g"), Map.entry("litre", "litre"),
 			Map.entry("litres", "litre"), Map.entry("liter", "litre"), Map.entry("liters", "litre"),
-			Map.entry("லிட்டர்", "litre"), Map.entry("l", "litre"), Map.entry("ltr", "litre"), Map.entry("packet", "packet"), Map.entry("packets", "packet"),
+			Map.entry("லிட்டர்", "litre"), Map.entry("l", "litre"), Map.entry("ltr", "litre"), Map.entry("box", "box"),
+			Map.entry("boxes", "box"), Map.entry("பெட்டி", "box"), Map.entry("bottle", "bottle"),
+			Map.entry("bottles", "bottle"), Map.entry("பாட்டில்", "bottle"), Map.entry("set", "set"),
+			Map.entry("sets", "set"), Map.entry("செட்", "set"), Map.entry("kgs.", "kg"), Map.entry("pcs", "piece"), Map.entry("packet", "packet"), Map.entry("packets", "packet"),
 			Map.entry("பாக்கெட்", "packet"), Map.entry("பாக்கெட்டுகள்", "packet"), Map.entry("piece", "piece"),
 			Map.entry("pieces", "piece"), Map.entry("metre", "metre"), Map.entry("metres", "metre"),
 			Map.entry("meter", "metre"), Map.entry("meters", "metre"), Map.entry("மீட்டர்", "metre"),
@@ -57,7 +64,9 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Set<String> FILLER = Set.of("i", "we", "my", "today", "for", "of", "at", "on", "the", "a",
 			"an", "some", "worth", "to", "and", "was", "were", "is", "are", "be", "by", "her", "him", "his", "them",
 			"costing", "cost", "costs", "only", "just", "also", "then", "yet", "நான்", "இன்று", "இன்னிக்கு",
-			"இன்னைக்கு", "அப்புறம்", "ஆனா", "அந்த", "இன்னும்", "அவ", "அவங்க", "அவர்", "தான்");
+			"இன்னைக்கு", "அப்புறம்", "ஆனா", "அந்த", "இன்னும்", "அவ", "அவங்க", "அவர்", "தான்", "innaiku", "innaikku",
+			"inniki", "apram", "appuram", "aana", "antha", "innum", "ava", "avanga", "thaan", "naan", "total",
+			"totally", "around", "about", "சுமார்", "மொத்தம்");
 
 	/** Words that start a correction: "இல்ல இல்ல 6 தான்", "no no, only 6". */
 	private static final Set<String> CORRECTION = Set.of("no", "not", "sorry", "actually", "wait", "இல்ல", "இல்லை",
@@ -65,21 +74,34 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	/** A customer still has to pay: "₹500 is yet to be given", "இன்னும் ₹400 கொடுக்கல". */
 	private static final Pattern OWED = Pattern.compile("yet to be (?:given|paid)|yet to (?:give|pay)|not (?:given|paid)"
-			+ "|unpaid|pending|balance|\\bowes?\\b|on credit|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்");
+			+ "|unpaid|pending|balance|\\bowes?\\b|on credit|kudukala|kodukala|tharala|baaki|\\bbaki\\b|kadan"
+			+ "|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்");
 
 	/** Someone else buying is a sale for her: "Lakshmi bought", "அவ வாங்கினா". "வாங்கினேன்" is her buying. */
 	private static final Pattern CUSTOMER_BOUGHT = Pattern
-		.compile("^(?:(\\p{L}[\\p{L}\\p{M}]*) )?.*?(?:\\b(?:bought|buys|purchased|took)\\b|வாங்கின(?!ேன்|ோம்)\\S*|வாங்கிட்டா\\S*)");
+		.compile("^(?:(\\p{L}[\\p{L}\\p{M}]*) )?.*?(?:\\b(?:bought|buys|purchased|took)\\b|வாங்கின(?!ேன்|ோம்)\\S*|வாங்கிட்டா\\S*|vaa?ngin(?!en|om)\\S*|vaa?ngitta\\S*)");
 
 	private static final Set<String> NOT_A_NAME = Set.of("i", "we", "she", "he", "they", "customer", "someone",
 			"today", "நான்", "நாங்க", "அவ", "அவங்க", "அவர்", "இன்னைக்கு", "இன்னிக்கு", "இன்று");
+
+	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
+
+	/** How many days ago, and the words that say it. Checked in order, so "day before yesterday" wins. */
+	private static final List<Map.Entry<Pattern, Integer>> DAYS_AGO = List.of(
+			Map.entry(Pattern.compile("(?:the )?day before yesterday|முந்தா ?நேத்து|முந்தா ?நேற்று|munth?a ?nethu"
+					+ "|mundha ?nethu"), 2),
+			Map.entry(Pattern.compile("yesterday|நேத்திக்கு|நேத்து|நேற்று|neth?(?:u|iku|ikku)\\b"), 1),
+			Map.entry(Pattern.compile("today|இன்னைக்கு|இன்னிக்கு|இன்று|innai?kk?u|inniki"), 0));
+
+	private static final Pattern N_DAYS_AGO = Pattern
+		.compile("(\\d+) (?:days? ago|நாள் முன்னாடி|நாள் முன்பு|நாளைக்கு முன்னாடி|naal munnadi)");
 
 	private static final Pattern PRICE_FOR_ONE = Pattern.compile("^(?:1|one|ஒரு|ஒன்னு|ஒன்று)\\s");
 
 	@Override
 	public List<DraftEntry> parse(String text, List<Product> products) {
-		String clean = normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
-			.replaceAll("(?<=\\d),(?=\\d)", "");
+		String clean = NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
+			.replaceAll("(?<=\\d),(?=\\d)", ""));
 		List<String> clauses = Arrays.stream(
 				clean.split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
 			.map(String::strip)
@@ -88,9 +110,17 @@ public class RuleBasedEntryParser implements EntryParser {
 
 		// Fold notes into the line they belong to: corrections, a price for one, and money still owed.
 		List<String> kept = new ArrayList<>();
+		List<Integer> keptDaysAgo = new ArrayList<>();
 		Map<Integer, String> owedNotes = new java.util.HashMap<>();
 		boolean correcting = false;
-		for (String clause : clauses) {
+		int daysAgo = 0;
+		for (String said : clauses) {
+			// "Yesterday" holds for what follows, until she names another day.
+			Integer named = daysAgoIn(said);
+			if (named != null) {
+				daysAgo = named;
+			}
+			String clause = withoutDays(said);
 			String rest = withoutFiller(clause);
 			if (rest.isEmpty()) {
 				continue;
@@ -112,6 +142,9 @@ public class RuleBasedEntryParser implements EntryParser {
 			if (correcting && !kept.isEmpty() && FIRST_NUMBER.matcher(rest).find()) {
 				kept.set(kept.size() - 1, correct(kept.getLast(), rest));
 				correcting = false;
+				if (named != null) {
+					keptDaysAgo.set(keptDaysAgo.size() - 1, daysAgo);
+				}
 				continue;
 			}
 			correcting = false;
@@ -122,30 +155,33 @@ public class RuleBasedEntryParser implements EntryParser {
 				continue;
 			}
 			kept.add(clause);
+			keptDaysAgo.add(daysAgo);
 		}
 
 		List<EntryType> types = fillMissingTypes(kept.stream().map(this::findType).toList(),
 				TAMIL.matcher(clean).find());
+		LocalDate today = LocalDate.now(INDIA);
 		List<DraftEntry> drafts = new ArrayList<>();
 		for (int i = 0; i < kept.size(); i++) {
 			String clause = kept.get(i);
+			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
 			String customer = customerIn(clause);
 			// "2 சுடிதார் தச்சு ₹1200-க்கு வித்துட்டேன்": she made them and sold them.
 			if (typesIn(clause).containsAll(List.of(EntryType.MADE, EntryType.SALE))) {
-				DraftEntry sold = read(clause, EntryType.SALE, products, customer);
-				drafts.add(read(clause, EntryType.MADE, products, null));
+				DraftEntry sold = read(clause, EntryType.SALE, products, customer, date);
+				drafts.add(read(clause, EntryType.MADE, products, null, date));
 				drafts.add(withOwed(sold, owedNotes.get(i)));
 			}
 			else {
 				// "Devi bought 2 murukku but hasn't paid" is the sale and the note in one.
 				String note = owedNotes.getOrDefault(i, OWED.matcher(clause).find() ? clause : null);
-				drafts.add(withOwed(read(clause, types.get(i), products, customer), note));
+				drafts.add(withOwed(read(clause, types.get(i), products, customer, date), note));
 			}
 		}
 		return drafts;
 	}
 
-	private DraftEntry read(String clause, EntryType type, List<Product> products, String customer) {
+	private DraftEntry read(String clause, EntryType type, List<Product> products, String customer, LocalDate date) {
 		BigDecimal amount = null;
 		Matcher amountMatch = AMOUNT.matcher(clause);
 		String rest = clause;
@@ -198,7 +234,7 @@ public class RuleBasedEntryParser implements EntryParser {
 			amount = null;
 		}
 		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
-				type == EntryType.SALE ? customer : null, null, findProblems(type, product, itemName, quantity, amount));
+				type == EntryType.SALE ? customer : null, null, date, findProblems(type, product, itemName, quantity, amount));
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes the whole sale. */
@@ -217,7 +253,7 @@ public class RuleBasedEntryParser implements EntryParser {
 			problems.remove(Problem.MISSING_AMOUNT);
 		}
 		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
-				draft.customer(), owed, problems);
+				draft.customer(), owed, draft.entryDate(), problems);
 	}
 
 	/** Puts the corrected number (and amount, if she gave one) into the line she corrected. */
@@ -247,6 +283,28 @@ public class RuleBasedEntryParser implements EntryParser {
 			return corrected.substring(0, number.start()) + newQuantity.group(1) + corrected.substring(number.end());
 		}
 		return corrected;
+	}
+
+	private static Integer daysAgoIn(String clause) {
+		Matcher n = N_DAYS_AGO.matcher(clause);
+		if (n.find()) {
+			int days = Integer.parseInt(n.group(1));
+			return days <= 7 ? days : null;
+		}
+		for (Map.Entry<Pattern, Integer> day : DAYS_AGO) {
+			if (day.getKey().matcher(clause).find()) {
+				return day.getValue();
+			}
+		}
+		return null;
+	}
+
+	private static String withoutDays(String clause) {
+		String rest = N_DAYS_AGO.matcher(clause).replaceAll(" ");
+		for (Map.Entry<Pattern, Integer> day : DAYS_AGO) {
+			rest = day.getKey().matcher(rest).replaceAll(" ");
+		}
+		return rest.replaceAll("\\s+", " ").strip();
 	}
 
 	private static String amountOf(Matcher amount) {

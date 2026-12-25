@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,7 +37,7 @@ public class EntryController {
 	public record Line(@NotNull EntryType type, Long productId, @Size(max = 200) String itemName,
 			@Positive @Digits(integer = 8, fraction = 3) BigDecimal quantity, @Size(max = 20) String unit,
 			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal amount, @Size(max = 100) String customer,
-			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal owed) {
+			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal owed, LocalDate entryDate) {
 	}
 
 	public record Confirmation(@Size(max = 1000) String originalText,

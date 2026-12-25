@@ -26,11 +26,12 @@ interface ClaudeReader {
 			@JsonPropertyDescription("Id of the matching product from her list, or null") Optional<Long> productId,
 			@JsonPropertyDescription("The thing, in her words") Optional<String> item,
 			@JsonPropertyDescription("How many, as a number, or null if she didn't say") Optional<Double> quantity,
-			@JsonPropertyDescription("kg, g, litre, packet, piece, metre, ball or pair; null for anything else") Optional<String> unit,
+			@JsonPropertyDescription("kg, g, litre, packet, piece, metre, ball, pair, box, bottle or set; null for anything else") Optional<String> unit,
 			@JsonPropertyDescription("Rupees for the whole line, only if she said that total") Optional<Double> totalAmount,
 			@JsonPropertyDescription("Rupees for each one, only if she said a price for each") Optional<Double> pricePerItem,
 			@JsonPropertyDescription("The customer's name, if she named one") Optional<String> customer,
-			@JsonPropertyDescription("Rupees the customer has not paid yet, only if she said so") Optional<Double> unpaid) {
+			@JsonPropertyDescription("Rupees the customer has not paid yet, only if she said so") Optional<Double> unpaid,
+			@JsonPropertyDescription("1 for yesterday, 2 for the day before, and so on; null for today") Optional<Integer> daysAgo) {
 	}
 
 	class ClaudeException extends RuntimeException {
