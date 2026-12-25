@@ -177,6 +177,33 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void summarisesTheMonthsForALoan() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		// The last day of last month, which is always within the month she can record.
+		LocalDate lastMonth = today.minusDays(today.getDayOfMonth());
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":10,"amount":300,"entryDate":"%2$s"},
+				{"type":"PURCHASE","itemName":"Oil","amount":100,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":5,"amount":150}]}"""
+			.formatted(murukku, lastMonth))
+			.andExpect(status().isCreated());
+		mvc.perform(get("/api/entries/summary").session(lakshmi))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.months.length()").value(3))
+			.andExpect(jsonPath("$.months[1].month").value(java.time.YearMonth.from(lastMonth).toString()))
+			.andExpect(jsonPath("$.months[1].sales").value(300))
+			.andExpect(jsonPath("$.months[1].spending").value(100))
+			.andExpect(jsonPath("$.months[2].sofar").value(true))
+			.andExpect(jsonPath("$.months[2].sales").value(150))
+			.andExpect(jsonPath("$.total.sales").value(450))
+			// Only last month is a full month with records; this month is still going on.
+			.andExpect(jsonPath("$.monthsAveraged").value(1))
+			.andExpect(jsonPath("$.average.sales").value(300))
+			.andExpect(jsonPath("$.firstRecord").value(lastMonth.toString()));
+		mvc.perform(get("/api/entries/summary?months=13").session(lakshmi)).andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void summarisesTheWeek() throws Exception {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		send(lakshmi, post("/api/entries"), """

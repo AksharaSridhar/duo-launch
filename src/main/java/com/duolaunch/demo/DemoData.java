@@ -25,7 +25,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * A demo account with three weeks of a crochet business, for showing the app. Only runs when
+ * A demo account with four months of a crochet business, for showing the app. The last three weeks are written
+ * out day by day; the months before follow a weekly pattern that grows a little, for the loan summary. Only runs when
  * {@code duo.demo.enabled=true}. Each start deletes that one account and makes it again, so the records always end
  * today. No other account is touched.
  */
@@ -78,7 +79,43 @@ class DemoData implements ApplicationRunner {
 				"chain", product(kavya, "Key chain", "கீ செயின்", 80, 25, 15),
 				"coaster", product(kavya, "Coaster set", "கோஸ்டர் செட்", 250, 90, 3),
 				"cap", product(kavya, "Baby cap", "குழந்தை தொப்பி", 300, 100, 6));
-		Days days = new Days(ids, LocalDate.now(INDIA));
+		LocalDate today = LocalDate.now(INDIA);
+		Days history = new Days(ids, today);
+		for (int ago = 120; ago >= 21; ago--) {
+			boolean earlier = ago > 70;
+			switch (ago % 7) {
+				case 0 -> history.on(ago, "sold a bag for ₹450").sold("bag", 1, 450);
+				case 1 -> history.on(ago, "sold 4 key chains for ₹320").sold("chain", 4, 320).made("chain", 4);
+				case 2 -> {
+					if (ago % 14 == 2) {
+						history.on(ago, "bought yarn for ₹700").spent("Yarn", 700);
+					}
+					else {
+						history.on(ago, "sold a coaster set for ₹250").sold("coaster", 1, 250);
+					}
+				}
+				case 3 -> history.on(ago, "sold a baby cap for ₹300").sold("cap", 1, 300);
+				case 4 -> {
+					if (!earlier) {
+						history.on(ago, "sold 3 key chains for ₹240").sold("chain", 3, 240);
+					}
+				}
+				case 5 -> history.on(ago, "courier ₹150, sold a bag for ₹450").spent("Courier", 150).sold("bag", 1, 450);
+				default -> {
+					if (!earlier || ago % 14 == 6) {
+						history.on(ago, "sold a coaster set for ₹250").sold("coaster", 1, 250);
+					}
+				}
+			}
+			if (ago % 30 == 15) {
+				history.on(ago, "current bill ₹400").spent("Current bill", 400);
+			}
+		}
+		for (Day day : history.all) {
+			service.addHistory(kavya.getId(), day.said, day.lines);
+		}
+
+		Days days = new Days(ids, today);
 
 		// Two weeks before this one.
 		days.on(20, "3 பை பின்னினேன், ஒரு பை 450 ரூபாய்க்கு வித்தேன்").made("bag", 3).sold("bag", 1, 450);
@@ -128,7 +165,7 @@ class DemoData implements ApplicationRunner {
 			service.confirm(kavya.getId(), day.said, day.lines);
 		}
 		log.info("Demo account is ready with {} days of records; its login is set by duo.demo.mobile and duo.demo.pin",
-				days.all.size());
+				history.all.size() + days.all.size());
 	}
 
 	private Long product(Account owner, String name, String tamilName, int price, int cost, int stock) {

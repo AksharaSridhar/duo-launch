@@ -9,6 +9,22 @@ const words = {
     owedFrom: 'from earlier sales', sold: 'sold', leftOver: 'Left after spending', loss: 'Spent more than sold',
     leftOverHelp: 'Sales less everything spent', result: 'Left', dailyResult: 'Each day: sales less spending', salesToday: 'Sales today', spentToday: 'Spent today',
     whatHappened: 'What did you sell, make or buy today?',
+    loanButton: 'Summary for a bank or loan', loanButtonHelp: 'Your sales and spending month by month, to print or share',
+    loanTitle: 'Business summary', loanMonths: 'Months', back: '← Back', owner: 'Owner', business: 'Business',
+    mobileLabel: 'Mobile', period: 'Period', recordsSince: 'Records since',
+    avgSales: 'Sales in an average month', avgLeft: 'Left after spending, average month',
+    stockValue: 'Stock in hand, at what it cost', stockNote: '{n} things ready to sell', byMonth: 'Month by month',
+    monthCol: 'Month', salesCol: 'Sales', spentCol: 'Spent', leftCol: 'Left', profitCol: 'Profit on sold',
+    soFar: 'so far', total: 'Total', average: 'Average month',
+    averageNote: 'The average uses {n} full months with records.', averageOne: 'The average uses 1 full month with records.',
+    averageNow: 'Only this month has records so far, so the average is this month alone.',
+    loanHonest: 'Made in Duo Launch from what the owner recorded. Not checked by an accountant.',
+    loanEmpty: 'Nothing recorded in these months yet.', bring: 'A bank usually also asks for',
+    bringId: 'Aadhaar and PAN card', bringBank: 'Your bank statement for the last 6 months',
+    bringUdyam: 'Udyam registration (free at udyamregistration.gov.in)',
+    bringPhotos: 'Photos of what you make, and a few bills or orders', print: 'Print or save PDF',
+    copiedSummary: 'Copied. Paste it into WhatsApp or an email.',
+    letterheadLine: 'Business records for small businesses run by women · Tamil and English',
     example: 'Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300',
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
@@ -64,6 +80,22 @@ const words = {
     leftOver: 'செலவு போக மீதி', loss: 'விற்றதை விட செலவு அதிகம்', leftOverHelp: 'விற்பனையில் எல்லா செலவையும் கழித்தது',
     result: 'மீதி', dailyResult: 'ஒவ்வொரு நாளும்: விற்பனை கழித்து செலவு', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
+    loanButton: 'வங்கி / கடனுக்கான சுருக்கம்', loanButtonHelp: 'மாதா மாதம் விற்பனையும் செலவும், அச்சிட அல்லது பகிர',
+    loanTitle: 'தொழில் சுருக்கம்', loanMonths: 'மாதங்கள்', back: '← பின்செல்', owner: 'உரிமையாளர்', business: 'தொழில்',
+    mobileLabel: 'மொபைல்', period: 'காலம்', recordsSince: 'பதிவுகள் தொடங்கியது',
+    avgSales: 'மாத சராசரி விற்பனை', avgLeft: 'செலவு போக மாத சராசரி மீதி',
+    stockValue: 'கையிருப்பு (செய்த செலவில்)', stockNote: 'விற்கத் தயாராக {n} பொருட்கள்', byMonth: 'மாதா மாதம்',
+    monthCol: 'மாதம்', salesCol: 'விற்பனை', spentCol: 'செலவு', leftCol: 'மீதி', profitCol: 'விற்றதில் லாபம்',
+    soFar: 'இதுவரை', total: 'மொத்தம்', average: 'மாத சராசரி',
+    averageNote: 'சராசரி, பதிவுள்ள {n} முழு மாதங்களிலிருந்து.', averageOne: 'சராசரி, பதிவுள்ள 1 முழு மாதத்திலிருந்து.',
+    averageNow: 'இந்த மாதம் மட்டுமே பதிவுகள் உள்ளன, அதனால் சராசரி இந்த மாதம் மட்டும்.',
+    loanHonest: 'உரிமையாளர் பதிவு செய்தவற்றிலிருந்து Duo Launch தயாரித்தது. கணக்காளர் சரிபார்க்கவில்லை.',
+    loanEmpty: 'இந்த மாதங்களில் இன்னும் எதுவும் பதிவு இல்லை.', bring: 'வங்கி பொதுவாக இவற்றையும் கேட்கும்',
+    bringId: 'ஆதார், PAN அட்டை', bringBank: 'கடந்த 6 மாத வங்கி அறிக்கை',
+    bringUdyam: 'Udyam பதிவு (udyamregistration.gov.in-ல் இலவசம்)',
+    bringPhotos: 'நீங்கள் செய்யும் பொருட்களின் படங்கள், சில ரசீதுகள் அல்லது ஆர்டர்கள்', print: 'அச்சிடு / PDF',
+    copiedSummary: 'நகலெடுத்தாச்சு. WhatsApp-லோ email-லோ ஒட்டுங்கள்.',
+    letterheadLine: 'பெண்கள் நடத்தும் சிறுதொழில்களுக்கான கணக்கு · தமிழ், ஆங்கிலம்',
     example: '2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்',
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
@@ -170,7 +202,7 @@ function notice(key) {
   clearTimeout(noticeTimer);
   $('notice').hidden = !key;
   $('notice').textContent = key ? t(key) : '';
-  if (key === 'saved' || key === 'copied') noticeTimer = setTimeout(notice, 3000);
+  if (key === 'saved' || key === 'copied' || key === 'copiedSummary') noticeTimer = setTimeout(notice, 3000);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
@@ -208,9 +240,10 @@ function drawTheme() {
 function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
-  for (const name of ['welcome', 'records', 'week', 'products', 'profile']) $(name).hidden = name !== view;
+  for (const name of ['welcome', 'records', 'week', 'loan', 'products', 'profile']) $(name).hidden = name !== view;
+  // The loan summary opens from This week, so that stays marked in the menu.
   document.querySelectorAll('nav button').forEach(button =>
-    button.toggleAttribute('aria-current', button.dataset.view === view));
+    button.toggleAttribute('aria-current', button.dataset.view === (view === 'loan' ? 'week' : view)));
 }
 
 function translate() {
@@ -228,6 +261,7 @@ function translate() {
   drawEntries();
   drawOwed();
   drawWeek();
+  drawLoan();
   drawDrafts();
 }
 
@@ -666,6 +700,119 @@ function drawWeek() {
       element('span', { className: 'money', textContent: rupees(seller.amount) }));
   }) : [element('li', { className: 'empty', textContent: t('noSales') })]));
 }
+
+let summary = null;
+
+async function openLoan() {
+  show('loan');
+  await loadLoan();
+}
+
+async function loadLoan() {
+  summary = await api(`entries/summary?months=${$('loanMonths').value}`);
+  drawLoan();
+}
+
+const monthName = (month, lang = language, length = 'long') =>
+  new Date(month + '-01T00:00').toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { month: length, year: 'numeric' });
+
+const fullDay = date =>
+  new Date(date + 'T00:00').toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function averageNote() {
+  const started = summary.firstRecord?.slice(0, 7) ?? '';
+  const full = summary.months.filter(month => !month.sofar && month.month >= started).length;
+  if (!full) return t('averageNow');
+  return full === 1 ? t('averageOne') : t('averageNote').replace('{n}', full);
+}
+
+/** Her business month by month, as a plain document for a bank, a self-help group or a loan scheme. */
+function drawLoan() {
+  if (!summary || !account) return;
+  const fact = (label, value) => [element('dt', { textContent: label }), element('dd', { textContent: value })];
+  $('loanWho').replaceChildren(
+    ...fact(t('business'), account.businessName),
+    ...fact(t('owner'), account.name),
+    ...fact(t('mobileLabel'), account.mobile),
+    ...fact(t('period'), `${fullDay(summary.from)} – ${fullDay(summary.to)}`),
+    ...(summary.firstRecord && summary.firstRecord > summary.from ? fact(t('recordsSince'), fullDay(summary.firstRecord)) : []));
+
+  const empty = !summary.total.sales && !summary.total.spending;
+  $('loanEmpty').hidden = !empty;
+  $('loanBody').hidden = empty;
+  if (empty) return;
+
+  const left = summary.average.sales - summary.average.spending;
+  $('loanTiles').replaceChildren(
+    tile(t('avgSales'), rupees(summary.average.sales)),
+    tile(t(left < 0 ? 'loss' : 'avgLeft'), `${arrow(left)} ${rupees(Math.abs(left))}`, '', left),
+    tile(t('stockValue'), rupees(summary.stockValue), t('stockNote').replace('{n}', summary.stockCount)),
+    tile(t('weekToCollect'), rupees(summary.toCollect)));
+
+  const row = (cell, month, label) => element('tr', {},
+    element(cell, { textContent: label }),
+    element(cell, { textContent: rupees(month.sales) }),
+    element(cell, { textContent: rupees(month.spending) }),
+    element(cell, { className: month.sales - month.spending < 0 ? 'loss' : '',
+      textContent: `${month.sales - month.spending < 0 ? '−' : ''}${rupees(Math.abs(month.sales - month.spending))}` }),
+    element(cell, { textContent: rupees(month.profit) }));
+  $('loanTable').replaceChildren(
+    element('thead', {}, element('tr', {}, ...['monthCol', 'salesCol', 'spentCol', 'leftCol', 'profitCol']
+      .map(key => element('th', { scope: 'col', textContent: t(key) })))),
+    element('tbody', {}, ...summary.months.map(month => {
+      const line = row('td', month, monthName(month.month, language, 'short'));
+      if (month.sofar) line.firstChild.append(element('small', { textContent: t('soFar') }));
+      return line;
+    })),
+    element('tfoot', {}, row('td', summary.total, t('total')), row('td', summary.average, t('average'))));
+  $('loanAverageNote').textContent = averageNote();
+
+  $('loanBest').replaceChildren(...(summary.best.length ? summary.best.map(seller => {
+    const product = products.find(candidate => candidate.name === seller.name);
+    return element('li', {},
+      element('div', {}, element('strong', { textContent: product ? productName(product) : seller.name }),
+        element('small', { textContent: `${t('sold')} ${seller.quantity}` })),
+      element('span', { className: 'money', textContent: rupees(seller.amount) }));
+  }) : [element('li', { className: 'empty', textContent: t('noSales') })]));
+  $('loanShare').hidden = !navigator.share;
+}
+
+/** The same summary as plain text, for WhatsApp or an email. */
+function loanText() {
+  const lines = [`${account.businessName} · ${t('loanTitle')}`, `${t('owner')}: ${account.name} · ${account.mobile}`,
+    `${t('period')}: ${fullDay(summary.from)} – ${fullDay(summary.to)}`, ''];
+  for (const month of summary.months) {
+    lines.push(`${monthName(month.month)}${month.sofar ? ` (${t('soFar')})` : ''}: ${t('salesCol')} ${rupees(month.sales)}, `
+      + `${t('spentCol')} ${rupees(month.spending)}, ${t('leftCol')} ${rupees(month.sales - month.spending)}`);
+  }
+  lines.push('', `${t('average')}: ${t('salesCol')} ${rupees(summary.average.sales)}, `
+    + `${t('leftCol')} ${rupees(summary.average.sales - summary.average.spending)}`,
+  `${t('stockValue')}: ${rupees(summary.stockValue)}`, `${t('weekToCollect')}: ${rupees(summary.toCollect)}`);
+  if (summary.best.length) {
+    lines.push('', `${t('bestSellers')}:`, ...summary.best.map(seller => {
+      const product = products.find(candidate => candidate.name === seller.name);
+      return `• ${product ? productName(product) : seller.name}: ${t('sold')} ${seller.quantity}, ${rupees(seller.amount)}`;
+    }));
+  }
+  lines.push('', t('loanHonest'));
+  return lines.join('\n');
+}
+
+$('openLoan').onclick = openLoan;
+$('loanBack').onclick = () => show('week');
+$('loanMonths').onchange = loadLoan;
+$('loanPrint').onclick = () => print();
+$('loanCopy').onclick = async () => {
+  await navigator.clipboard.writeText(loanText());
+  notice('copiedSummary');
+};
+$('loanShare').onclick = async () => {
+  try {
+    await navigator.share({ title: t('loanTitle'), text: loanText() });
+  } catch (error) {
+    if (error.name !== 'AbortError') console.error(error);
+  }
+};
 
 /** A day as yyyy-mm-dd in her own time zone, offset from today. */
 function isoDay(offset) {

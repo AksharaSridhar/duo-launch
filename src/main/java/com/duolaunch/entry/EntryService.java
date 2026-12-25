@@ -7,6 +7,8 @@ import com.duolaunch.product.ProductRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.math.RoundingMode;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -61,6 +63,24 @@ public class EntryService {
 	public record Day(LocalDate date, BigDecimal sales, BigDecimal spending) {
 	}
 
+	/**
+	 * Her business month by month, for a bank or loan scheme. The average leaves out the month still going on,
+	 * unless it is the only one. Stock is valued at what each thing costs her to make.
+	 */
+	public record Summary(LocalDate from, LocalDate to, LocalDate firstRecord, List<Month> months, Month total,
+			Month average, int monthsAveraged, BigDecimal stockValue, BigDecimal stockCount, BigDecimal toCollect,
+			List<Seller> best) {
+	}
+
+	public record Month(String month, boolean sofar, BigDecimal sales, BigDecimal spending, BigDecimal profit) {
+
+		/** Sales less everything spent. */
+		public BigDecimal left() {
+			return sales.subtract(spending);
+		}
+
+	}
+
 	public record Seller(String name, BigDecimal quantity, BigDecimal amount) {
 	}
 
@@ -71,17 +91,31 @@ public class EntryService {
 	/** Saves every line or none of them. */
 	@Transactional
 	public List<LedgerEntry> confirm(Long ownerId, String originalText, List<EntryController.Line> lines) {
+		return save(ownerId, originalText, lines, false);
+	}
+
+	/**
+	 * Saves records from months ago without changing today's stock. Only for filling the demo account with history;
+	 * owners can only record the last month.
+	 */
+	public List<LedgerEntry> addHistory(Long ownerId, String originalText, List<EntryController.Line> lines) {
+		return save(ownerId, originalText, lines, true);
+	}
+
+	private List<LedgerEntry> save(Long ownerId, String originalText, List<EntryController.Line> lines,
+			boolean history) {
 		Account owner = accounts.getReferenceById(ownerId);
 		LocalDate today = LocalDate.now(INDIA);
 		Map<String, Balance> balances = balances(ownerId);
 		List<LedgerEntry> saved = new ArrayList<>();
 		for (EntryController.Line line : lines) {
 			LocalDate date = line.entryDate() == null ? today : line.entryDate();
-			require(!date.isAfter(today) && !date.isBefore(today.minusDays(31)), "Choose a day in the last month");
+			require(!date.isAfter(today) && (history || !date.isBefore(today.minusDays(31))),
+					"Choose a day in the last month");
 			LedgerEntry entry = switch (line.type()) {
 				case PURCHASE -> purchase(owner, line, date, originalText);
 				case PAYMENT -> payment(owner, line, date, originalText, balances);
-				case SALE, MADE -> stockEntry(owner, line, date, originalText);
+				case SALE, MADE -> stockEntry(owner, line, date, originalText, !history);
 			};
 			if (entry.getOwed() != null && entry.getCustomer() != null) {
 				balances.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
@@ -225,6 +259,73 @@ public class EntryService {
 		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best);
 	}
 
+	public Summary summary(Long ownerId, int count) {
+		LocalDate to = LocalDate.now(INDIA);
+		YearMonth current = YearMonth.from(to);
+		YearMonth first = current.minusMonths(count - 1);
+		Map<YearMonth, BigDecimal[]> byMonth = new LinkedHashMap<>();
+		for (YearMonth month = first; !month.isAfter(current); month = month.plusMonths(1)) {
+			byMonth.put(month, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
+		}
+		Map<String, Seller> sellers = new LinkedHashMap<>();
+		for (LedgerEntry entry : entries.findByOwnerIdAndEntryDateBetween(ownerId, first.atDay(1), to)) {
+			BigDecimal[] month = byMonth.get(YearMonth.from(entry.getEntryDate()));
+			if (entry.getType() == EntryType.SALE) {
+				BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
+						: entry.getUnitCost().multiply(entry.getQuantity());
+				month[0] = month[0].add(entry.getAmount());
+				month[2] = month[2].add(entry.getAmount()).subtract(cost);
+				sellers.merge(entry.getItemName(), new Seller(entry.getItemName(), entry.getQuantity(), entry.getAmount()),
+						(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+			}
+			else if (entry.getType() == EntryType.PURCHASE) {
+				month[1] = month[1].add(entry.getAmount());
+			}
+		}
+		List<Month> months = byMonth.entrySet()
+			.stream()
+			.map(month -> new Month(month.getKey().toString(), month.getKey().equals(current), month.getValue()[0],
+					month.getValue()[1], month.getValue()[2]))
+			.toList();
+		Month total = add(months, "total");
+		// Leave out months before her first record, and the month still going on unless it is the only one.
+		LocalDate firstRecord = entries.findFirstByOwnerIdOrderByEntryDateAsc(ownerId)
+			.map(LedgerEntry::getEntryDate)
+			.orElse(null);
+		List<Month> full = months.stream()
+			.filter(month -> !month.sofar())
+			.filter(month -> firstRecord != null && !YearMonth.parse(month.month()).isBefore(YearMonth.from(firstRecord)))
+			.toList();
+		List<Month> averaged = full.isEmpty() ? List.of(months.getLast()) : full;
+		Month sum = add(averaged, "average");
+		BigDecimal n = BigDecimal.valueOf(averaged.size());
+		Month average = new Month("average", false, sum.sales().divide(n, 0, RoundingMode.HALF_UP),
+				sum.spending().divide(n, 0, RoundingMode.HALF_UP), sum.profit().divide(n, 0, RoundingMode.HALF_UP));
+
+		BigDecimal stockValue = BigDecimal.ZERO;
+		BigDecimal stockCount = BigDecimal.ZERO;
+		for (Product product : products.findByOwnerIdOrderByName(ownerId)) {
+			if (product.getStock().signum() > 0) {
+				stockValue = stockValue.add(product.getStock().multiply(product.getCost()));
+				stockCount = stockCount.add(product.getStock());
+			}
+		}
+		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+		List<Seller> best = sellers.values()
+			.stream()
+			.sorted(Comparator.comparing(Seller::amount).reversed())
+			.limit(3)
+			.toList();
+		return new Summary(first.atDay(1), to, firstRecord, months, total, average, averaged.size(), stockValue,
+				stockCount, toCollect, best);
+	}
+
+	private static Month add(List<Month> months, String name) {
+		return new Month(name, false, months.stream().map(Month::sales).reduce(BigDecimal.ZERO, BigDecimal::add),
+				months.stream().map(Month::spending).reduce(BigDecimal.ZERO, BigDecimal::add),
+				months.stream().map(Month::profit).reduce(BigDecimal.ZERO, BigDecimal::add));
+	}
+
 	public Today today(Long ownerId) {
 		LocalDate today = LocalDate.now(INDIA);
 		return new Today(entries.totalAmount(ownerId, EntryType.SALE, today),
@@ -239,7 +340,8 @@ public class EntryService {
 				line.unit(), line.amount(), null, null, date, originalText);
 	}
 
-	private LedgerEntry stockEntry(Account owner, EntryController.Line line, LocalDate date, String originalText) {
+	private LedgerEntry stockEntry(Account owner, EntryController.Line line, LocalDate date, String originalText,
+			boolean changeStock) {
 		boolean sale = line.type() == EntryType.SALE;
 		require(line.productId() != null, "Choose a product");
 		require(line.quantity() != null, "Enter how many");
@@ -248,7 +350,9 @@ public class EntryService {
 				"The amount still owed can't be more than the sale");
 		Product product = products.findByIdAndOwnerId(line.productId(), owner.getId())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product not found"));
-		product.changeStock(sale ? line.quantity().negate() : line.quantity());
+		if (changeStock) {
+			product.changeStock(sale ? line.quantity().negate() : line.quantity());
+		}
 		String customer = sale && line.customer() != null && !line.customer().isBlank() ? line.customer().strip() : null;
 		BigDecimal owed = sale && line.owed() != null && line.owed().signum() > 0 ? line.owed() : null;
 		return new LedgerEntry(owner, line.type(), product, product.getName(), line.quantity(), line.unit(),

@@ -62,6 +62,13 @@ class DemoDataTests {
 			.andExpect(jsonPath("$.days[4].spending").value(650))
 			.andExpect(jsonPath("$.best[0].name").value("Crochet bag"));
 		mvc.perform(get("/api/products").session(session)).andExpect(jsonPath("$.length()").value(4));
+		// Months of earlier records for the loan summary. They leave today's stock as the last three weeks made it.
+		mvc.perform(get("/api/entries/summary?months=3").session(session))
+			.andExpect(jsonPath("$.monthsAveraged").value(2))
+			.andExpect(jsonPath("$.months[0].sales").value(org.hamcrest.Matchers.greaterThan(5000.0)))
+			.andExpect(jsonPath("$.toCollect").value(1250));
+		mvc.perform(get("/api/products").session(session))
+			.andExpect(jsonPath("$[?(@.name == 'Coaster set')].stock").value(org.hamcrest.Matchers.contains(2.0)));
 	}
 
 }

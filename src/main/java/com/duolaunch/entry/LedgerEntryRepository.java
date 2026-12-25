@@ -3,6 +3,7 @@ package com.duolaunch.entry;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -14,6 +15,8 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 	List<LedgerEntry> findByOwnerIdAndCustomerIsNotNullOrderById(Long ownerId);
 
 	List<LedgerEntry> findByOwnerIdAndEntryDateBetween(Long ownerId, LocalDate from, LocalDate to);
+
+	Optional<LedgerEntry> findFirstByOwnerIdOrderByEntryDateAsc(Long ownerId);
 
 	@Query("""
 			select coalesce(sum(e.amount), 0) from LedgerEntry e

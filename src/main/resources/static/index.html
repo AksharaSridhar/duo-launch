@@ -171,6 +171,13 @@
       </div>
       <p id="weekEmpty" class="card empty" data-t="weekEmpty" hidden></p>
       <div id="weekBody">
+      <button type="button" id="openLoan" class="loan-link">
+        <span class="loan-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg>
+        </span>
+        <span class="loan-text"><strong data-t="loanButton"></strong><small data-t="loanButtonHelp"></small></span>
+        <span aria-hidden="true">→</span>
+      </button>
         <section class="tiles" id="weekTiles"></section>
         <section class="card chart">
           <h3 data-t="dailyResult"></h3>
@@ -184,6 +191,53 @@
           <h3 class="inset" data-t="bestSellers"></h3>
           <ol id="weekBest" class="list"></ol>
         </section>
+      </div>
+    </main>
+
+    <main id="loan" hidden>
+      <div class="bar no-print">
+        <button type="button" id="loanBack" class="plain" data-t="back"></button>
+        <label class="months"><span data-t="loanMonths"></span>
+          <select id="loanMonths"><option value="3">3</option><option value="6">6</option><option value="12">12</option></select>
+        </label>
+      </div>
+      <article class="card report">
+        <!-- Only on paper: a Duo Launch letterhead, and the logo faintly behind the figures. -->
+        <img class="watermark print-only" src="logo.svg" alt="">
+        <div class="letterhead print-only">
+          <img src="logo.svg" alt="" width="48" height="48">
+          <div><strong>Duo Launch</strong><small data-t="letterheadLine"></small></div>
+        </div>
+        <div class="who">
+          <h2 data-t="loanTitle"></h2>
+          <dl id="loanWho"></dl>
+        </div>
+        <p id="loanEmpty" class="empty" data-t="loanEmpty" hidden></p>
+        <div id="loanBody">
+          <section class="tiles" id="loanTiles"></section>
+          <h3 data-t="byMonth"></h3>
+          <div class="scroll"><table id="loanTable"></table></div>
+          <small id="loanAverageNote"></small>
+          <section class="keep">
+            <h3 data-t="bestSellers"></h3>
+            <ol id="loanBest" class="list"></ol>
+          </section>
+        </div>
+        <p class="honest" data-t="loanHonest"></p>
+      </article>
+      <section class="card bring no-print">
+        <h3 data-t="bring"></h3>
+        <ul>
+          <li data-t="bringId"></li>
+          <li data-t="bringBank"></li>
+          <li data-t="bringUdyam"></li>
+          <li data-t="bringPhotos"></li>
+        </ul>
+      </section>
+      <div class="send loan-send no-print">
+        <button type="button" id="loanPrint" class="primary" data-t="print"></button>
+        <button type="button" id="loanShare" data-t="share" hidden></button>
+        <button type="button" id="loanCopy" data-t="copy"></button>
       </div>
     </main>
 

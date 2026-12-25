@@ -62,17 +62,21 @@ The script makes a certificate signed by this computer, in `~/.config/duo-launch
 
 ## Demo account
 
-To show the app with three weeks of records already in it, start it with the demo switch on:
+To show the app with four months of records already in it, start it with the demo switch on:
 
 ```bash
 DUO_DEMO_ENABLED=true ./mvnw spring-boot:run
 ```
 
-This makes "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Leave the switch off anywhere other people can reach the app, since the demo PIN is in Git.
+This makes "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. The last three weeks are written out day by day; the months before follow a weekly pattern, for the loan summary, and don't change today's stock. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Leave the switch off anywhere other people can reach the app, since the demo PIN is in Git.
 
 ## This week
 
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
+
+## Loan summary
+
+At the top of This week, "Summary for a bank or loan" opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.
 
 ## Money owed
 
