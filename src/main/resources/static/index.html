@@ -140,7 +140,10 @@
       </section>
 
       <h2 data-t="recent"></h2>
-      <ul id="entries" class="card list"></ul>
+      <div class="card">
+        <ul id="entries" class="list"></ul>
+        <button type="button" id="moreEntries" aria-controls="entries" hidden></button>
+      </div>
 
       <dialog id="remind" class="card" aria-labelledby="remindTitle">
         <form method="dialog" tabindex="-1">

@@ -389,7 +389,12 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .list strong { display: block; font-weight: 600; line-height: 1.4; }
 .list small { display: block; }
 .list .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The + and − say the same thing, for anyone who can't tell the colours apart. */
+.list .money.in { color: var(--gain-text); }
+.list .money.out { color: var(--loss-text); }
 .list .empty { color: var(--muted); }
+/* The last row of the card, so it is never lost against the wallpaper. */
+#moreEntries:not([hidden]) { display: block; width: 100%; min-height: 3rem; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; background: none; color: var(--accent); font-weight: 600; }
 .list button { flex: none; min-height: 2.4rem; padding-inline: .85rem; font-size: .88rem; }
 
 .line { display: grid; gap: .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }

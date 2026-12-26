@@ -70,7 +70,7 @@ const words = {
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
-    noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    showMore: count => `Show ${count} more`, showLess: 'Show less', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
     profitEach: 'Profit on each', checkStock: 'Please count your stock',
     fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
@@ -174,7 +174,7 @@ const words = {
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
-    noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    showMore: count => `மேலும் ${count} காட்டு`, showLess: 'குறைவாகக் காட்டு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
     profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
     fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
@@ -216,6 +216,9 @@ const day = date => new Date(date + 'T00:00').toLocaleDateString(language === 't
 let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
 let products = [];
 let entries = [];
+/** How many recent records show before she asks for the rest. */
+const entriesShown = 5;
+let allEntries = false;
 let owed = [];
 let week = null;
 let drafts = [];
@@ -391,6 +394,7 @@ function signedOut() {
   account = null;
   products = [];
   entries = [];
+  allEntries = false;
   drafts = [];
   summary = null;
   schemeAnswers = {};
@@ -446,7 +450,7 @@ function drawProducts() {
 }
 
 function drawEntries() {
-  $('entries').replaceChildren(...entries.map(entry => {
+  $('entries').replaceChildren(...(allEntries ? entries : entries.slice(0, entriesShown)).map(entry => {
     const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
     const product = products.find(candidate => candidate.name === entry.itemName);
     return element('li', {},
@@ -455,10 +459,21 @@ function drawEntries() {
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
         entry.type !== 'PAYMENT' && (entry.customer || entry.owed) ? element('small', { textContent: [entry.customer,
           entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : ''),
-      element('span', { className: 'money', textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
+      element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
+  const more = entries.length - entriesShown;
+  $('moreEntries').hidden = more <= 0;
+  $('moreEntries').textContent = allEntries ? t('showLess') : t('showMore')(more);
+  $('moreEntries').setAttribute('aria-expanded', allEntries);
 }
+
+$('moreEntries').onclick = () => {
+  allEntries = !allEntries;
+  drawEntries();
+  // The list just got shorter above the button, so bring her back to it.
+  if (!allEntries) $('moreEntries').scrollIntoView({ block: 'center' });
+};
 
 function field(label, control) {
   return element('label', {}, element('span', { textContent: label }), control);
