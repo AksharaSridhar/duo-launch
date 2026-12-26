@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Duo Launch",
+  "short_name": "Duo Launch",
+  "description": "Speak or write your sales and spending, in Tamil or English.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf8fd",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

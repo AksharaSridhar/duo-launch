@@ -2,9 +2,14 @@
 <html lang="ta">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>Duo Launch</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <!-- For her phone's home screen. -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Duo Launch">
   <script>
     // Runs before anything is drawn, so a dark screen never flashes white and the menu never jumps.
     document.documentElement.dataset.menu = localStorage.getItem('menu') || 'open';
@@ -94,6 +99,16 @@
     </div>
     <p id="notice" role="status" hidden></p>
     <div id="alerts" role="status"></div>
+
+    <section id="tip" class="card" aria-labelledby="tipTitle" tabindex="-1" hidden>
+      <small id="tipCount"></small>
+      <h2 id="tipTitle"></h2>
+      <p id="tipText"></p>
+      <div class="actions">
+        <button type="button" id="tipSkip" class="plain" data-t="tipSkip"></button>
+        <button type="button" id="tipNext" class="primary"></button>
+      </div>
+    </section>
 
     <main id="welcome" hidden>
       <section class="hero">
@@ -390,6 +405,12 @@
         <p><small data-t="mobile"></small> <strong id="myMobile"></strong></p>
         <div class="actions"><button class="primary" data-t="save"></button></div>
       </form>
+      <section id="install" class="card" hidden>
+        <h3 data-t="installTitle"></h3>
+        <p data-t="installWhy"></p>
+        <ol id="installSteps"></ol>
+        <div class="actions"><button type="button" id="installNow" class="primary" data-t="installNow"></button></div>
+      </section>
       <form id="pin" class="card">
         <h3 data-t="changePin"></h3>
         <div class="row">
@@ -404,6 +425,7 @@
         <label><span data-t="currentPin"></span><input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
         <div class="actions"><button class="primary" id="recoveryButton"></button></div>
       </form>
+      <button type="button" id="tipsAgain" class="plain" data-t="tipsAgain"></button>
     </main>
   </div>
 

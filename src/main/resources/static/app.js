@@ -88,6 +88,16 @@ const words = {
     recoveryNone: 'You have no code yet. Without one, a forgotten PIN cannot be changed.', getCode: 'Get a code', getNewCode: 'Get a new code',
     newCodeNote: 'Write this down on paper and keep it safe. If you forget your PIN, this code lets you choose a new one.',
     newCodePrivate: 'It is shown only this once. Never tell it to anyone.', wroteItDown: 'I wrote it down', copiedCode: 'Copied', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    installTitle: 'Put Duo Launch on your home screen', installWhy: 'It gets its own icon and opens on the whole screen, like your other apps.', installNow: 'Add to home screen',
+    installIphone: ['Tap the Share button in Safari. If you don’t see it, tap ••• first.', 'Choose “Add to Home Screen”.', 'Tap “Add”.'],
+    installAndroid: ['Open the browser menu, ⋮.', 'Choose “Add to Home screen” or “Install app”.', 'Tap “Add” or “Install”.'],
+    tipCount: 'Tip {n} of 3', tipSkip: 'Skip tips', tipNext: 'Next', tipDone: 'Done', tipsAgain: 'Show the first tips again',
+    tipTitles: ['Add a product', 'Speak a sale', 'Ask a question'], tipWrite: 'Write a sale',
+    tipProduct: 'Give its name, the price and what it costs you to make. Then the app can work out your profit.',
+    tipSpeak: example => `Tap the big microphone and say “${example}”. You check it before anything is saved.`,
+    tipType: example => `Write “${example}” in the box, then tap Next. You check it before anything is saved.`,
+    tipSale: (name, price) => `Sold 1 ${name} for ${price} rupees`, tipSaleAny: 'Sold 2 bags for 900 rupees',
+    tipAsk: 'Tap the woman with the headset and ask “How much profit did I make this week?”',
     addPhoto: 'Add a photo', changePhoto: 'Change photo', removePhoto: 'Remove photo',
     photoUnreadable: 'That picture can’t be opened. Please choose another.', photoFailed: 'The product is saved, but not its photo. Tap Save to try again.',
     priceAdvice: 'Price advice',
@@ -240,6 +250,16 @@ const words = {
     recoveryNone: 'உங்களிடம் இன்னும் குறியீடு இல்லை. அது இல்லாமல் மறந்த PIN-ஐ மாற்ற முடியாது.', getCode: 'குறியீட்டைப் பெறு', getNewCode: 'புதிய குறியீட்டைப் பெறு',
     newCodeNote: 'இதைக் காகிதத்தில் எழுதிப் பத்திரமாக வைக்கவும். PIN மறந்துவிட்டால், இதை வைத்துப் புதிய PIN-ஐத் தேர்ந்தெடுக்கலாம்.',
     newCodePrivate: 'இது இப்போது ஒருமுறை மட்டுமே காட்டப்படும். யாரிடமும் சொல்லாதீர்கள்.', wroteItDown: 'எழுதிக்கொண்டேன்', copiedCode: 'நகலெடுத்தாச்சு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    installTitle: 'Duo Launch-ஐ முகப்புத் திரையில் வையுங்கள்', installWhy: 'அதற்கென ஒரு ஐகான் கிடைக்கும். மற்ற ஆப்களைப் போல முழுத் திரையில் திறக்கும்.', installNow: 'முகப்புத் திரையில் சேர்',
+    installIphone: ['Safari-யில் Share பொத்தானைத் தட்டுங்கள். அது தெரியவில்லை என்றால், முதலில் ••• என்பதைத் தட்டுங்கள்.', '“Add to Home Screen” என்பதைத் தேர்ந்தெடுங்கள்.', '“Add” என்பதைத் தட்டுங்கள்.'],
+    installAndroid: ['பிரௌசரின் ⋮ மெனுவைத் திறங்கள்.', '“Add to Home screen” அல்லது “Install app” என்பதைத் தேர்ந்தெடுங்கள்.', '“Add” அல்லது “Install” என்பதைத் தட்டுங்கள்.'],
+    tipCount: 'குறிப்பு {n} / 3', tipSkip: 'குறிப்புகள் வேண்டாம்', tipNext: 'அடுத்து', tipDone: 'முடிந்தது', tipsAgain: 'முதல் குறிப்புகளை மீண்டும் காட்டு',
+    tipTitles: ['ஒரு பொருளைச் சேருங்கள்', 'ஒரு விற்பனையைச் சொல்லுங்கள்', 'ஒரு கேள்வி கேளுங்கள்'], tipWrite: 'ஒரு விற்பனையை எழுதுங்கள்',
+    tipProduct: 'பெயர், விலை, செய்ய ஆகும் செலவு ஆகியவற்றைக் கொடுங்கள். உங்கள் லாபத்தை ஆப் கணக்கிடும்.',
+    tipSpeak: example => `பெரிய மைக்கைத் தட்டி “${example}” என்று சொல்லுங்கள். சேமிக்கும் முன் நீங்கள் சரிபார்க்கலாம்.`,
+    tipType: example => `பெட்டியில் “${example}” என்று எழுதி, ‘அடுத்து’ என்பதைத் தட்டுங்கள். சேமிக்கும் முன் நீங்கள் சரிபார்க்கலாம்.`,
+    tipSale: (name, price) => `1 ${name} ${price} ரூபாய்க்கு விற்றேன்`, tipSaleAny: '2 பை 900 ரூபாய்க்கு விற்றேன்',
+    tipAsk: 'ஹெட்செட் அணிந்த பெண்ணின் படத்தைத் தட்டி “இந்த வாரம் எவ்வளவு லாபம்?” என்று கேளுங்கள்.',
     addPhoto: 'படம் சேர்க்கவும்', changePhoto: 'படத்தை மாற்று', removePhoto: 'படத்தை நீக்கு',
     photoUnreadable: 'இந்தப் படத்தைத் திறக்க முடியவில்லை. வேறு படத்தைத் தேர்ந்தெடுங்கள்.', photoFailed: 'பொருள் சேமிக்கப்பட்டது, ஆனால் படம் சேமிக்கப்படவில்லை. மீண்டும் முயல, சேமி என்பதைத் தட்டுங்கள்.',
     priceAdvice: 'விலை ஆலோசனை',
@@ -436,6 +456,8 @@ function drawTheme() {
   $('theme').textContent = dark ? '☀' : '☾';
   $('theme').title = t(dark ? 'toLight' : 'toDark');
   $('theme').setAttribute('aria-label', $('theme').title);
+  // The phone's own bar at the top matches the app's.
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#1f182a' : '#ffffff';
 }
 
 /** Opens the profile choices ('me') or the notifications ('bell') and closes the other. With no name, closes both. */
@@ -461,7 +483,76 @@ function show(view) {
     button.toggleAttribute('aria-current', button.dataset.view === menu));
   $('meButton').toggleAttribute('aria-current', view === 'profile');
   openMenu();
+  drawTip();
 }
+
+/* ---- Three tips on her first visit. Each one shows on its own page until she does it or taps Next. ---- */
+
+const tipViews = ['products', 'records', null];
+/** Which tip she is on, or null. Kept on this phone, so she can carry on after closing the app. */
+let tip = null;
+
+function goToTip(step) {
+  tip = step < tipViews.length ? step : null;
+  if (tip === null) localStorage.removeItem('tip');
+  else localStorage.setItem('tip', tip);
+  if (tip === null) return drawTip();
+  show(tipViews[tip] ?? document.body.dataset.view);
+  scrollTo({ top: 0, behavior: 'instant' });
+  $('tip').focus({ preventScroll: true });
+}
+
+/** She did what a tip asked, so the next one comes. */
+function tipFollowed(step) {
+  if (tip === step) goToTip(step + 1);
+}
+
+function drawTip() {
+  document.querySelectorAll('.pointed').forEach(node => node.classList.remove('pointed'));
+  $('tip').hidden = tip === null || !account || tipViews[tip] !== null && tipViews[tip] !== document.body.dataset.view;
+  if ($('tip').hidden) return;
+  const first = products[0];
+  const sale = first ? t('tipSale')(productName(first), first.price) : t('tipSaleAny');
+  $('tipCount').textContent = t('tipCount').replace('{n}', tip + 1);
+  $('tipTitle').textContent = tip === 1 && !voiceReady ? t('tipWrite') : t('tipTitles')[tip];
+  $('tipText').textContent = [t('tipProduct'), t(voiceReady ? 'tipSpeak' : 'tipType')(sale), t('tipAsk')][tip];
+  $('tipSkip').hidden = tip === 2;
+  $('tipNext').textContent = t(tip === 2 ? 'tipDone' : 'tipNext');
+  $([$('product').hidden ? 'newProduct' : 'product', voiceReady ? 'mic' : 'text', 'askOpen'][tip]).classList.add('pointed');
+}
+
+$('tipSkip').onclick = () => goToTip(tipViews.length);
+$('tipNext').onclick = () => { notice(); goToTip(tip + 1); };
+$('tipsAgain').onclick = () => { notice(); goToTip(0); };
+
+/* ---- Adding the app to her home screen ---- */
+
+/** Android's own offer to install, kept until she taps the button. iPhones have none, so she gets the steps. */
+let installOffer = null;
+
+addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installOffer = event;
+  drawInstall();
+});
+addEventListener('appinstalled', () => { installOffer = null; $('install').hidden = true; });
+
+function drawInstall() {
+  const already = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const steps = /iPhone|iPad/.test(navigator.userAgent) ? t('installIphone') : /Android/.test(navigator.userAgent) ? t('installAndroid') : [];
+  $('install').hidden = already || !installOffer && !steps.length;
+  $('installNow').hidden = !installOffer;
+  $('installSteps').hidden = Boolean(installOffer);
+  $('installSteps').replaceChildren(...steps.map(step => element('li', { textContent: step })));
+}
+
+$('installNow').onclick = async () => {
+  const offer = installOffer;
+  // Each offer works once.
+  installOffer = null;
+  await offer.prompt();
+  drawInstall();
+};
 
 function translate() {
   document.documentElement.lang = language;
@@ -470,6 +561,8 @@ function translate() {
   $('language').title = t('other');
   $('language').setAttribute('aria-label', t('other'));
   drawTheme();
+  drawInstall();
+  drawTip();
   drawMenu();
   drawAccess();
   $('text').placeholder = t('example');
@@ -577,13 +670,17 @@ async function signedIn(details) {
   // The code is only for showing now, so it isn't kept with the rest.
   const { recoveryCode, ...kept } = details;
   account = kept;
+  // Someone else's tips on this phone aren't hers.
+  if (localStorage.getItem('mobile') !== account.mobile) localStorage.removeItem('tip');
   localStorage.setItem('mobile', account.mobile);
   fillProfile();
   await refresh();
   document.querySelector('nav').hidden = $('me').hidden = $('askOpen').hidden = false;
   placeAsk();
+  const saved = localStorage.getItem('tip');
+  tip = saved === null ? null : Number(saved);
   show(products.length ? 'records' : 'products');
-  api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(() => { drawMic(); drawListen(); });
+  api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(() => { drawMic(); drawListen(); drawTip(); });
 }
 
 /** Clears everything from the page, so the next person on this phone sees none of it. Only her mobile number stays, for the next login. */
@@ -598,6 +695,7 @@ function signedOut() {
   week = null;
   for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
   account = null;
+  tip = null;
   forgetPhoto();
   products = [];
   advice = new Map();
@@ -659,6 +757,7 @@ function drawProductForm() {
   $('newProduct').textContent = '+ ' + t('addProduct');
   $('cancelProduct').hidden = !products.length;
   $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
+  drawTip();
   const has = newPhoto || editing?.photo && !photoRemoved;
   $('photoNow').replaceChildren(picture(newPhoto?.url ?? (has ? photoOf(editing) : null)));
   $('choosePhoto').textContent = t(has ? 'changePhoto' : 'addPhoto');
@@ -2113,6 +2212,7 @@ function openAsk() {
   $('askOpen').hidden = true;
   placeAsk();
   $('askOpen').setAttribute('aria-expanded', true);
+  tipFollowed(2);
   // Not the box, or a phone's keyboard would cover the chat.
   $('ask').focus({ preventScroll: true });
   showLatest();
@@ -2358,6 +2458,7 @@ $('check').onsubmit = event => {
     await refresh();
     notice('saved');
     lowAlerts(justRanLow(before));
+    tipFollowed(1);
   });
 };
 
@@ -2406,7 +2507,9 @@ $('access').onsubmit = event => {
     form.reset();
     // Before anything else can fail: this is the only time she sees it.
     if (owner.recoveryCode) showNewCode(owner.recoveryCode);
+    const isNewOwner = signingUp;
     await signedIn(owner);
+    if (isNewOwner) goToTip(0);
     lowAlerts(lowProducts().filter(isNew));
   }, { 400: 'weakPin', 401: resetting ? 'wrongCode' : 'wrongLogin', 409: 'mobileTaken', 429: resetting ? 'lockedCode' : 'locked' });
 };
@@ -2498,6 +2601,7 @@ $('product').onsubmit = event => {
     await savePhoto(await (editing ? api('products/' + editing.id, product, 'PUT') : api('products', product)));
     editProduct(null);
     await refresh();
+    tipFollowed(0);
     notice('saved');
   }, { 409: 'duplicate', photo: 'photoFailed' });
 };

@@ -22,7 +22,7 @@ class SecurityConfiguration {
 		return http
 			.authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR)
 				.permitAll()
-				.requestMatchers(HttpMethod.GET, "/", "/index.html", "/style.css", "/app.js", "/*.svg",
+				.requestMatchers(HttpMethod.GET, "/", "/index.html", "/style.css", "/app.js", "/*.svg", "/*.png", "/manifest.json",
 						"/comfortaa.woff2", "/comfortaa-licence.txt")
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/account/signup", "/api/account/login",

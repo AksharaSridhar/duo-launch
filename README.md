@@ -56,6 +56,16 @@ SPRING_PROFILES_ACTIVE=phone ./mvnw spring-boot:run
 
 The script makes a certificate signed by this computer, in `~/.config/duo-launch/https`, outside Git. Run it again if the computer's Wi-Fi address changes, and once a year. The app then runs over https on port 8443 and prints the address to open, such as `https://192.168.0.14:8443`. The phone warns once that the certificate isn't trusted, because no outside authority signed it: on Android choose Advanced, then Proceed; on an iPhone choose Show Details, then visit this website. Then allow the microphone when asked. Only use this on your own Wi-Fi.
 
+### On the home screen
+
+She can add Duo Launch to her phone's home screen. It then has its own icon and opens on the whole screen, without the browser's bars. Profile shows how, or a button that does it where the browser offers one. `manifest.json` and the `icon-*.png` files, made from `logo.svg`, describe the app to the phone. It still needs the connection to this computer; it doesn't work offline.
+
+[Browsers install an app only from https or localhost](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_Installable). With the certificate above, which no outside authority signed, an Android phone may only add a shortcut that opens in the browser. A web address with a normal certificate avoids this.
+
+### First visit
+
+A new owner gets three tips: add a product, speak a sale, ask a question. Each shows on the page it is about and moves on when she has done it. She can skip them, and Profile can show them again.
+
 ## Test it
 
 ```bash

@@ -66,6 +66,8 @@
 body {
   min-height: 100vh;
   margin: 0;
+  /* Clear of the camera when an iPhone is turned sideways. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   color: var(--ink);
   background: var(--page);
   font: 1rem/1.55 system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif;
@@ -226,7 +228,7 @@ header { min-height: 4rem; padding: .7rem 7.4rem .7rem 1.15rem; }
 .brand { gap: .6rem; }
 .brand img { width: 2.4rem; height: 2.4rem; }
 h1 { color: var(--accent); font-family: Comfortaa, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
-.tools { position: absolute; z-index: 3; top: .7rem; right: 1.15rem; gap: .4rem; }
+.tools { position: absolute; z-index: 3; top: .7rem; right: 1.15rem; gap: .4rem; margin-right: env(safe-area-inset-right); }
 #collapse { display: none; }
 .tools button { display: grid; place-items: center; width: 2.6rem; padding: 0; font-size: .9rem; }
 #theme { font-size: 1.1rem; line-height: 1; }
@@ -304,6 +306,20 @@ body:not([data-view="welcome"]) :is(.card, input, select, textarea) { scroll-mar
 #bellClear { margin-left: auto; }
 body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem 18rem; }
 #records, #products, #profile { display: grid; gap: 1.15rem; }
+
+/* ---- First tips, and adding the app to the home screen ---- */
+#tip { margin-bottom: 1.15rem; padding: 1rem 1.15rem; border: 2px solid var(--accent); background: var(--notice); }
+#tip:focus { outline: none; }
+#tip h2 { margin: .1rem 0 .25rem; font-size: 1.2rem; }
+#tip .actions { justify-content: flex-end; margin-top: .75rem; }
+.pointed { outline: 3px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) { .pointed { animation: point 1.6s ease-in-out infinite; } }
+@keyframes point { 50% { outline-color: transparent; } }
+#install { display: grid; gap: .75rem; padding: 1.15rem; }
+#install ol { padding-left: 1.4rem; list-style: decimal; }
+#install li + li { margin-top: .35rem; }
+#tipSkip { margin-right: auto; }
+#tipsAgain { justify-self: center; }
 
 /* ---- Ask: a helper floating over every page, with her questions on the right and the answers on the left ---- */
 #askOpen { position: fixed; z-index: 2; right: 1rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); display: grid; justify-items: center; min-height: 0; padding: 0; border: 0; border-radius: 1.5rem; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
