@@ -36,6 +36,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11v9h14v-9M4 9l1.5-5h13L20 9a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9zM10 20v-5h4v5"/></svg>
         <span data-t="products"></span>
       </button>
+      <button type="button" data-view="schemes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2.2 2.2L15.5 10"/></svg>
+        <span data-t="schemes"></span>
+      </button>
+      <button type="button" data-view="loan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg>
+        <span data-t="bankLoan"></span>
+      </button>
     </nav>
 
     <div id="me" hidden>
@@ -255,26 +263,12 @@
           <h3 class="inset" data-t="bestSellers"></h3>
           <ol id="weekBest" class="list"></ol>
         </section>
-        <button type="button" id="openLoan" class="loan-link">
-          <span class="loan-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg>
-          </span>
-          <span class="loan-text"><strong data-t="loanButton"></strong><small data-t="loanButtonHelp"></small></span>
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
-      <button type="button" id="openSchemes" class="loan-link">
-        <span class="loan-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2.2 2.2L15.5 10"/></svg>
-        </span>
-        <span class="loan-text"><strong data-t="schemesButton"></strong><small data-t="schemesHelp"></small></span>
-        <span aria-hidden="true">→</span>
-      </button>
     </main>
 
     <main id="loan" hidden>
       <div class="bar no-print">
-        <button type="button" id="loanBack" class="plain" data-t="back"></button>
+        <h2 data-t="loanButton"></h2>
         <label class="months"><span data-t="loanMonths"></span>
           <select id="loanMonths"><option value="3">3</option><option value="6">6</option><option value="12">12</option></select>
         </label>
@@ -343,7 +337,6 @@
     </main>
 
     <main id="schemes" hidden>
-      <div class="bar"><button type="button" id="schemesBack" class="plain" data-t="back"></button></div>
       <form id="schemeForm" class="card">
         <h2 data-t="schemesButton"></h2>
         <small data-t="schemesPrivate"></small>

@@ -344,7 +344,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 }
 #week h3 { margin: 0 0 .75rem; font-size: 1rem; }
 #week h3.inset { margin: 0; padding: .9rem 1.15rem .25rem; }
-#week .card + .card, #week .tiles + .card, #week .card + .loan-link { margin-top: 1rem; }
+#week .card + .card, #week .tiles + .card { margin-top: 1rem; }
 .chart { padding: 1rem 1.15rem; }
 .bars { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 13rem; }
 .bars .zero-line { position: absolute; z-index: 1; right: 0; left: 0; height: 1px; background: var(--edge); pointer-events: none; }
@@ -396,17 +396,6 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .scheme a { color: var(--accent); overflow-wrap: anywhere; }
 
 /* The loan summary: a plain document she can show, print or save as a PDF. */
-.loan-link { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;
-  padding: .9rem 1.15rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: var(--ink);
-  text-align: left; }
-.loan-link strong, .loan-link small { display: block; }
-.loan-link .loan-text { flex: 1; }
-.loan-icon { display: grid; flex: none; width: 2.6rem; height: 2.6rem; place-items: center; border-radius: 50%;
-  background: color-mix(in srgb, var(--main) 18%, transparent); color: var(--accent); }
-.loan-icon svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8;
-  stroke-linecap: round; stroke-linejoin: round; }
-.loan-link small { color: var(--muted); font-weight: 400; }
-.loan-link > span:last-child { color: var(--accent); font-size: 1.2rem; }
 #loan .bar { align-items: center; }
 .months { display: flex; align-items: center; gap: .5rem; }
 .months span { color: var(--muted); font-size: .88rem; }

@@ -1,6 +1,6 @@
 const words = {
   en: {
-    other: 'தமிழ்', records: 'Records', products: 'Products', thisWeek: 'This week', salesEachDay: 'Sales each day',
+    other: 'தமிழ்', records: 'Records', products: 'Products', thisWeek: 'This week', schemes: 'Schemes', bankLoan: 'Bank loan', salesEachDay: 'Sales each day',
     asTable: 'Show as a table', readIt: 'Read it', bestSellers: 'Best sellers', weekSales: 'Sales', weekSpent: 'Spent',
     weekProfit: 'Profit on what you sold', weekCollected: 'Collected', weekToCollect: 'Still to collect',
     weekEmpty: 'Nothing recorded in the last 7 days yet.', noSales: 'No sales this week yet.', dayCol: 'Day',
@@ -15,7 +15,7 @@ const words = {
     receiptNumber: 'Receipt no.', receiptFrom: 'From', paidForCol: 'Paid for', soldOnCol: 'Sold on', received: 'Received',
     receiptDue: 'Left to pay after this', receiptNote: 'A receipt for money received. Made with Duo Launch.',
     billNote: 'This is a simple bill, not a GST tax invoice. Made with Duo Launch.',
-    schemesButton: 'Government schemes for you', schemesHelp: 'Answer 7 questions to see loans and subsidies that may fit',
+    schemesButton: 'Government schemes for you',
     schemesPrivate: 'Your answers are only used to find schemes. They are not saved.', schemesFind: 'Find schemes',
     askAge: 'Your age', age18: '18 to 35', age36: '36 to 55', age56: '56 or above', askHome: 'Do you live in Tamil Nadu, with a family ration card?',
     askRunning: 'Is this business already running?', askWork: 'What work do you do?',
@@ -47,7 +47,7 @@ const words = {
     kktOver3L: 'News reports say its loans stop at ₹3 lakh. Ask about the limit.',
     mudraOver10L: 'Above ₹10 lakh, and up to ₹20 lakh, is only for people who have repaid a Tarun loan.',
     pmfmeEnded: 'News reports say it was approved until 30 September 2026. We could not confirm this, or an extension, on its official page. Ask if it is taking applications.',
-    loanButton: 'Summary for a bank or loan', loanButtonHelp: 'Your sales and spending month by month, to print or share',
+    loanButton: 'Summary for a bank or loan',
     loanTitle: 'Business summary', loanMonths: 'Months', back: '← Back', owner: 'Owner', business: 'Business',
     mobileLabel: 'Mobile', period: 'Period', recordsSince: 'Records since',
     avgSales: 'Sales in an average month', avgLeft: 'Left after spending, average month',
@@ -148,7 +148,7 @@ const words = {
     exampleSold: 'Crochet bag', exampleSoldDetail: 'Sold · 2', exampleBought: 'Yarn', exampleBoughtDetail: 'Bought · 3 balls'
   },
   ta: {
-    other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', thisWeek: 'இந்த வாரம்',
+    other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', thisWeek: 'இந்த வாரம்', schemes: 'திட்டங்கள்', bankLoan: 'வங்கி',
     salesEachDay: 'ஒவ்வொரு நாளும் விற்பனை', asTable: 'அட்டவணையாகக் காட்டு', readIt: 'படிக்க', bestSellers: 'அதிகம் விற்றவை',
     weekSales: 'விற்பனை', weekSpent: 'செலவு', weekProfit: 'விற்றதில் லாபம்', weekCollected: 'வசூலானது',
     weekToCollect: 'இன்னும் வர வேண்டியது', weekEmpty: 'கடந்த 7 நாட்களில் எதுவும் பதிவு செய்யவில்லை.',
@@ -164,7 +164,7 @@ const words = {
     receiptNumber: 'ரசீது எண்', receiptFrom: 'கொடுத்தவர்', paidForCol: 'எதற்காக', soldOnCol: 'விற்ற நாள்', received: 'பெற்ற தொகை',
     receiptDue: 'இதன் பிறகு தர வேண்டியது', receiptNote: 'பணம் பெற்றதற்கான ரசீது. Duo Launch-இல் தயாரித்தது.',
     billNote: 'இது எளிய ரசீது; GST வரி விலைப்பட்டியல் அல்ல. Duo Launch-இல் தயாரித்தது.',
-    schemesButton: 'உங்களுக்கான அரசுத் திட்டங்கள்', schemesHelp: '7 கேள்விகளுக்குப் பதில் சொல்லி, பொருந்தும் கடன், மானியத்தைப் பாருங்கள்',
+    schemesButton: 'உங்களுக்கான அரசுத் திட்டங்கள்',
     schemesPrivate: 'திட்டங்களைக் கண்டுபிடிக்க மட்டுமே உங்கள் பதில்கள் பயன்படும். அவை சேமிக்கப்படாது.', schemesFind: 'திட்டங்களைக் காட்டு',
     askAge: 'உங்கள் வயது', age18: '18 முதல் 35 வரை', age36: '36 முதல் 55 வரை', age56: '56 அல்லது அதற்கு மேல்', askHome: 'குடும்ப அட்டையுடன் தமிழ்நாட்டில் வசிக்கிறீர்களா?',
     askRunning: 'இந்தத் தொழில் ஏற்கனவே நடக்கிறதா?', askWork: 'என்ன தொழில் செய்கிறீர்கள்?',
@@ -196,7 +196,7 @@ const words = {
     kktOver3L: 'கடன் ₹3 லட்சம் வரைதான் என்று செய்திகள் சொல்கின்றன. வரம்பைக் கேளுங்கள்.',
     mudraOver10L: '₹10 லட்சத்துக்கு மேல் ₹20 லட்சம் வரை, தருண் கடனை அடைத்தவர்களுக்கு மட்டும்.',
     pmfmeEnded: '30 செப்டம்பர் 2026 வரை அனுமதிக்கப்பட்டது என்று செய்திகள் சொல்கின்றன. இதையோ நீட்டிப்பையோ அதிகாரப்பூர்வ பக்கத்தில் உறுதிசெய்ய முடியவில்லை. இப்போது விண்ணப்பம் பெறுகிறார்களா என்று கேளுங்கள்.',
-    loanButton: 'வங்கி / கடனுக்கான சுருக்கம்', loanButtonHelp: 'மாதா மாதம் விற்பனையும் செலவும், அச்சிட அல்லது பகிர',
+    loanButton: 'வங்கி / கடனுக்கான சுருக்கம்',
     loanTitle: 'தொழில் சுருக்கம்', loanMonths: 'மாதங்கள்', back: '← பின்செல்', owner: 'உரிமையாளர்', business: 'தொழில்',
     mobileLabel: 'மொபைல்', period: 'காலம்', recordsSince: 'பதிவுகள் தொடங்கியது',
     avgSales: 'மாத சராசரி விற்பனை', avgLeft: 'செலவு போக மாத சராசரி மீதி',
@@ -451,8 +451,8 @@ function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
   for (const name of ['welcome', 'records', 'week', 'loan', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
-  // Pages opened from another page keep that one marked in the menu.
-  const menu = { loan: 'week', schemes: 'week', bill: 'records' }[view] ?? view;
+  // A bill is opened from Records, so that stays marked in the menu.
+  const menu = view === 'bill' ? 'records' : view;
   document.querySelectorAll('nav button').forEach(button =>
     button.toggleAttribute('aria-current', button.dataset.view === menu));
   $('meButton').toggleAttribute('aria-current', view === 'profile');
@@ -1284,11 +1284,6 @@ function drawSchemeResults() {
     element('small', { textContent: t('schemesChecked') })]));
 }
 
-$('openSchemes').onclick = () => {
-  drawSchemes();
-  show('schemes');
-};
-$('schemesBack').onclick = () => show('week');
 $('schemeForm').onsubmit = event => {
   event.preventDefault();
   submit(event.target, async () => {
@@ -1306,7 +1301,12 @@ let summary = null;
 
 async function openLoan() {
   show('loan');
-  await loadLoan();
+  try {
+    await loadLoan();
+  } catch (error) {
+    console.error(error);
+    notice('failed');
+  }
 }
 
 async function loadLoan() {
@@ -1399,8 +1399,6 @@ function loanText() {
   return lines.join('\n');
 }
 
-$('openLoan').onclick = openLoan;
-$('loanBack').onclick = () => show('week');
 $('loanMonths').onchange = loadLoan;
 $('loanPrint').onclick = () => print();
 $('loanCopy').onclick = async () => {
@@ -1647,7 +1645,13 @@ function editProduct(product) {
   if (product) form.elements.name.focus();
 }
 
-document.querySelectorAll('nav button').forEach(button => button.onclick = () => { notice(); show(button.dataset.view); });
+document.querySelectorAll('nav button').forEach(button => button.onclick = () => { notice(); openPage(button.dataset.view); });
+
+function openPage(view) {
+  if (view === 'loan') return openLoan();
+  if (view === 'schemes') drawSchemes();
+  show(view);
+}
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -1966,9 +1970,7 @@ function openFrom(question, { topic, go, productId, occasion }) {
   notice();
   if (!matchMedia('(min-width: 56rem)').matches && go !== 'offer') closeAsk();
   if (go === 'offer') return openOffer(productId, occasion);
-  if (go === 'loan') return openLoan();
-  if (go === 'schemes') drawSchemes();
-  show(go);
+  openPage(go);
   if (topic === 'RECORD') {
     $('text').value = question;
     $('text').focus();

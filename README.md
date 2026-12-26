@@ -134,11 +134,11 @@ Each payment has a "View receipt" button, for a receipt with the same letterhead
 
 ## Loan summary
 
-At the top of This week, "Summary for a bank or loan" opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.
+**Bank loan** in the menu opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.
 
 ## Government schemes
 
-**This week → Government schemes for you** asks seven questions and says which schemes are worth applying for, which to ask about first, and which don't fit, with the reason. It covers TWEES, Kalaignar Kaivinai Thittam and Mudra, and PMFME for food businesses. Her answers are not saved.
+**Schemes** in the menu asks seven questions and says which schemes are worth applying for, which to ask about first, and which don't fit, with the reason. It covers TWEES, Kalaignar Kaivinai Thittam and Mudra, and PMFME for food businesses. Her answers are not saved.
 
 The rules are in `SchemeMatcher` and were checked on 26 December 2026. Most come from the official pages linked in the app. The KKT ₹3 lakh limit and the PMFME details come from news reports, and the app says so. When the rules are checked again, change the date in `schemesChecked` in `app.js`.
 
