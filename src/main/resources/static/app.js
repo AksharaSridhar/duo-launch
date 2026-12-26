@@ -1,7 +1,7 @@
 const words = {
   en: {
     other: 'தமிழ்', records: 'Records', products: 'Products', thisWeek: 'This week', salesEachDay: 'Sales each day',
-    asTable: 'Show as a table', bestSellers: 'Best sellers', weekSales: 'Sales', weekSpent: 'Spent',
+    asTable: 'Show as a table', readIt: 'Read it', bestSellers: 'Best sellers', weekSales: 'Sales', weekSpent: 'Spent',
     weekProfit: 'Profit on what you sold', weekCollected: 'Collected', weekToCollect: 'Still to collect',
     weekEmpty: 'Nothing recorded in the last 7 days yet.', noSales: 'No sales this week yet.', dayCol: 'Day',
     sameAsBefore: 'Same as the week before', moreThanBefore: 'more than the week before',
@@ -88,6 +88,7 @@ const words = {
     recoveryNone: 'You have no code yet. Without one, a forgotten PIN cannot be changed.', getCode: 'Get a code', getNewCode: 'Get a new code',
     newCodeNote: 'Write this down on paper and keep it safe. If you forget your PIN, this code lets you choose a new one.',
     newCodePrivate: 'It is shown only this once. Never tell it to anyone.', wroteItDown: 'I wrote it down', copiedCode: 'Copied', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    priceAdvice: 'Price advice',
     adviceNoCost: 'Add what it costs you to make, to get pricing advice.',
     adviceLoss: (loss, aim, profit) => `You lose ${loss} on each one. A price of ${aim} would earn you ${profit} on each.`,
     adviceNothing: (aim, profit) => `You earn nothing on this. A price of ${aim} would earn you ${profit} on each.`,
@@ -114,7 +115,7 @@ const words = {
     wrongPin: 'The current PIN is wrong.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
     mobileTaken: 'This number already has an account. Please log in.', logInAgain: 'Please log in again.',
     collapse: 'Collapse menu', expand: 'Open menu',
-    speak: 'Speak', stop: 'Stop', writing: 'Writing it down…',
+    speak: 'Speak', orType: 'Or type it', stop: 'Stop', writing: 'Writing it down…',
     micBlocked: 'To speak, allow the microphone for this site. You can also type.',
     micMissing: 'No microphone was found. Please type instead.',
     voiceNeedsSecure: 'Voice needs a secure (https) link on this phone. Please type for now.',
@@ -148,7 +149,7 @@ const words = {
   },
   ta: {
     other: 'English', records: 'பதிவுகள்', products: 'பொருட்கள்', thisWeek: 'இந்த வாரம்',
-    salesEachDay: 'ஒவ்வொரு நாளும் விற்பனை', asTable: 'அட்டவணையாகக் காட்டு', bestSellers: 'அதிகம் விற்றவை',
+    salesEachDay: 'ஒவ்வொரு நாளும் விற்பனை', asTable: 'அட்டவணையாகக் காட்டு', readIt: 'படிக்க', bestSellers: 'அதிகம் விற்றவை',
     weekSales: 'விற்பனை', weekSpent: 'செலவு', weekProfit: 'விற்றதில் லாபம்', weekCollected: 'வசூலானது',
     weekToCollect: 'இன்னும் வர வேண்டியது', weekEmpty: 'கடந்த 7 நாட்களில் எதுவும் பதிவு செய்யவில்லை.',
     noSales: 'இந்த வாரம் இன்னும் விற்பனை இல்லை.', dayCol: 'நாள்', sameAsBefore: 'முந்தைய வாரம் போலவே',
@@ -237,6 +238,7 @@ const words = {
     recoveryNone: 'உங்களிடம் இன்னும் குறியீடு இல்லை. அது இல்லாமல் மறந்த PIN-ஐ மாற்ற முடியாது.', getCode: 'குறியீட்டைப் பெறு', getNewCode: 'புதிய குறியீட்டைப் பெறு',
     newCodeNote: 'இதைக் காகிதத்தில் எழுதிப் பத்திரமாக வைக்கவும். PIN மறந்துவிட்டால், இதை வைத்துப் புதிய PIN-ஐத் தேர்ந்தெடுக்கலாம்.',
     newCodePrivate: 'இது இப்போது ஒருமுறை மட்டுமே காட்டப்படும். யாரிடமும் சொல்லாதீர்கள்.', wroteItDown: 'எழுதிக்கொண்டேன்', copiedCode: 'நகலெடுத்தாச்சு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    priceAdvice: 'விலை ஆலோசனை',
     adviceNoCost: 'விலை ஆலோசனை பெற, இதைச் செய்ய ஆகும் செலவைச் சேர்க்கவும்.',
     adviceLoss: (loss, aim, profit) => `ஒவ்வொன்றிலும் ${loss} நஷ்டம். விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
     adviceNothing: (aim, profit) => `இதில் லாபம் எதுவும் இல்லை. விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
@@ -263,7 +265,7 @@ const words = {
     wrongPin: 'இப்போதைய PIN தவறு.', locked: 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.',
     mobileTaken: 'இந்த எண்ணுக்கு ஏற்கனவே கணக்கு உள்ளது. உள்நுழையவும்.', logInAgain: 'மீண்டும் உள்நுழையவும்.',
     collapse: 'மெனுவைச் சுருக்கு', expand: 'மெனுவை விரி',
-    speak: 'பேசுங்கள்', stop: 'நிறுத்து', writing: 'எழுதுகிறேன்…',
+    speak: 'பேசுங்கள்', orType: 'அல்லது எழுதுங்கள்', stop: 'நிறுத்து', writing: 'எழுதுகிறேன்…',
     micBlocked: 'பேச, இந்தத் தளத்துக்கு மைக்கை அனுமதிக்கவும். தட்டச்சும் செய்யலாம்.',
     micMissing: 'மைக் கிடைக்கவில்லை. தட்டச்சு செய்யவும்.',
     voiceNeedsSecure: 'இந்த போனில் குரலுக்கு பாதுகாப்பான (https) இணைப்பு தேவை. இப்போதைக்கு தட்டச்சு செய்யவும்.',
@@ -719,7 +721,7 @@ function justRanLow(before) {
   return lowProducts().filter(product => product.stock < before.find(({ id }) => id === product.id)?.stock);
 }
 
-/** The advice for a product, and for a price that is too low, a button that fills in the new one for her to save. */
+/** The advice for a product. It stays in view when she earns too little, with a button that fills in a better price for her to save. Otherwise it opens with a tap. */
 function priceAdvice(product) {
   const found = advice.get(product.id);
   if (!found) return [];
@@ -732,8 +734,11 @@ function priceAdvice(product) {
     SOLD_LOW: () => t('adviceSoldLow')(rupees(soldFor), rupees(aim)),
     GOOD: () => aim < product.price ? t('adviceGood')(rupees(aim)) : t('adviceGoodOnly')
   }[level]();
+  if (!bad && level !== 'SOLD_LOW') {
+    return [element('details', {}, element('summary', { textContent: t('priceAdvice') }), element('small', { className: 'advice', textContent: words }))];
+  }
   return [
-    element('small', { className: `advice ${bad || level === 'SOLD_LOW' ? 'warn' : ''}`, textContent: words }),
+    element('small', { className: 'advice warn', textContent: words }),
     bad ? element('button', { type: 'button', className: 'plain use-price', textContent: t('usePrice')(rupees(aim)), onclick: () => {
       editProduct(product);
       $('product').elements.price.value = aim;
@@ -747,9 +752,9 @@ function drawProducts() {
   $('productList').replaceChildren(...products.map(product => element('li', {},
     element('div', {},
       element('strong', { textContent: productName(product) }),
-      element('small', { textContent: `${t('profitEach')}: ${rupees(product.price - product.cost)}` }),
       element('small', { className: product.low ? 'low' : '', textContent:
         `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : product.low ? ' · ' + t('runningLow') : ''}` }),
+      element('small', { textContent: `${t('profitEach')}: ${rupees(product.price - product.cost)}` }),
       ...priceAdvice(product)),
     element('button', { type: 'button', textContent: t('edit'), onclick: () => editProduct(product) }))));
   $('priceNote').hidden = !products.length;
@@ -1721,6 +1726,12 @@ function drawListen() {
     button.querySelector('span').textContent = t({ idle, loading: 'gettingVoice', playing: 'stop' }[state]);
   };
   draw($('listen'), 'week', 'listen');
+  // With no voice to listen to, the words are all there is.
+  const alone = $('listen').hidden;
+  if (alone !== $('weekRead').classList.contains('alone')) {
+    $('weekRead').classList.toggle('alone', alone);
+    $('weekRead').open = alone;
+  }
   document.querySelectorAll('[data-listen]').forEach(button => draw(button, button.dataset.listen, 'readAloud'));
 }
 
@@ -1815,6 +1826,7 @@ let speakingTo = null;
 /** The microphone shows how long she has spoken, and becomes Stop while she does. */
 function drawMic() {
   const seconds = Math.floor((Date.now() - recordingStarted) / 1000);
+  $('orType').hidden = !voiceReady;
   for (const mic of mics) {
     const button = $(mic.button);
     const state = mic === speakingTo ? voiceState : 'idle';
@@ -1823,7 +1835,7 @@ function drawMic() {
     button.setAttribute('aria-pressed', state === 'recording');
     button.disabled = voiceState !== 'idle' && state !== 'recording';
     $(mic.form).querySelector('.primary').disabled = voiceState !== 'idle';
-    button.querySelector('span').textContent = state === 'recording'
+    button.lastElementChild.textContent = state === 'recording'
       ? `${t('stop')} ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
       : t(state === 'writing' ? 'writing' : 'speak');
   }

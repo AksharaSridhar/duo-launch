@@ -33,7 +33,7 @@ Open http://localhost:8080. Records are kept in `data/`, which Git ignores. The 
 
 ## Voice
 
-Tap **Speak** on the Records page, talk for up to 25 seconds, then tap **Stop**. The words appear in the box, where she can correct them before tapping **Next**. Nothing is saved until she confirms.
+Tap the big microphone, **Speak**, on the Records page, talk for up to 25 seconds, then tap **Stop**. The words appear in the box, where she can correct them before tapping **Next**. Nothing is saved until she confirms.
 
 The app sends the recording to [Sarvam](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api.md) (Saaras v4, `codemix` mode: Tamil stays in Tamil script, English words in English, numbers as digits) and keeps neither the audio nor the text. The page does not send recordings it heard no speech in, because Sarvam writes words even for silence.
 
@@ -85,7 +85,7 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
 
-At the top, "Listen to your week" reads the week aloud in the language the page is in, and the same words are written below it. `WeekInWords` makes the sentences from the figures Java worked out; no AI writes them. In the Tamil audio amounts are sent as "ரூபாய்", because the voice says "₹" as the English "rupees". Sarvam's text to speech (Bulbul v3) turns them into audio, which takes a few seconds the first time. The words sent to Sarvam include her totals and best seller but no names of customers, her or her business. The server keeps no audio, and the page keeps it only until she logs out or closes it, so hearing the same week again costs nothing. Sarvam charges [₹3 for 1,000 characters](https://docs.sarvam.ai/api/pricing.md) (December 2026), so one reading is about ₹1. If Sarvam can't be reached, the phone's own voice reads it, if it has one for the language.
+At the top, "Listen to your week" reads the week aloud in the language the page is in, and "Read it" shows the same words. `WeekInWords` makes the sentences from the figures Java worked out; no AI writes them. In the Tamil audio amounts are sent as "ரூபாய்", because the voice says "₹" as the English "rupees". Sarvam's text to speech (Bulbul v3) turns them into audio, which takes a few seconds the first time. The words sent to Sarvam include her totals and best seller but no names of customers, her or her business. The server keeps no audio, and the page keeps it only until she logs out or closes it, so hearing the same week again costs nothing. Sarvam charges [₹3 for 1,000 characters](https://docs.sarvam.ai/api/pricing.md) (December 2026), so one reading is about ₹1. If Sarvam can't be reached, the phone's own voice reads it, if it has one for the language.
 
 ## Ask
 

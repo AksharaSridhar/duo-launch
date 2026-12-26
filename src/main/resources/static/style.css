@@ -148,8 +148,21 @@ form.card { display: grid; gap: .9rem; padding: 1.15rem; }
 .mic svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #week .listen { margin-bottom: 1rem; padding: 1rem 1.15rem; }
 #listen { margin: 0; }
-#listen[hidden] + p { margin-top: 0; }
+#week #weekRead.alone { margin-top: 0; }
+#weekRead.alone summary { display: none; }
+#weekRead.alone p { margin-top: 0; }
 .listen p { margin: .85rem 0 0; line-height: 1.6; }
+/* Speaking comes first on Records, so its microphone is the biggest thing there. */
+#mic { display: grid; justify-self: center; justify-items: center; gap: .45rem; min-height: 0; padding: .2rem 1.5rem; border: 0; background: none; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+#mic .disc { display: grid; width: 5.25rem; height: 5.25rem; place-items: center; border-radius: 50%; background: var(--main); color: #fff; box-shadow: 0 0 0 .5rem color-mix(in srgb, var(--main) 16%, transparent); }
+#mic svg { width: 2.3rem; height: 2.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#mic span:last-child { margin-top: .5rem; }
+#mic.recording .disc { background: #c2185b; box-shadow: 0 0 0 .5rem rgb(194 24 91 / .2); }
+@media (prefers-reduced-motion: no-preference) { #mic.recording .disc { animation: ring 1.2s ease-in-out infinite; } }
+@keyframes ring { 50% { box-shadow: 0 0 0 .9rem rgb(194 24 91 / .12); } }
+#orType { text-align: center; }
+/* Next stands out once there is something to go on with. */
+#mic:not([hidden]) ~ #text:placeholder-shown ~ .actions .primary { border-color: var(--main); background: none; color: var(--accent); }
 .mic.recording { border-color: #c2185b; background: #c2185b; color: #fff; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) { .mic.recording svg { animation: listening 1.2s ease-in-out infinite; } }
 @keyframes listening { 50% { opacity: .35; } }
@@ -331,7 +344,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 }
 #week h3 { margin: 0 0 .75rem; font-size: 1rem; }
 #week h3.inset { margin: 0; padding: .9rem 1.15rem .25rem; }
-#week .card + .card, #week .tiles + .card { margin-top: 1rem; }
+#week .card + .card, #week .tiles + .card, #week .card + .loan-link { margin-top: 1rem; }
 .chart { padding: 1rem 1.15rem; }
 .bars { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 13rem; }
 .bars .zero-line { position: absolute; z-index: 1; right: 0; left: 0; height: 1px; background: var(--edge); pointer-events: none; }
@@ -518,6 +531,8 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .list .money.out { color: var(--loss-text); }
 .list .low { color: var(--loss-text); font-weight: 600; }
 .list .advice { margin-top: .3rem; color: var(--ink); line-height: 1.5; }
+.list details { margin-top: .15rem; }
+.list summary { width: fit-content; padding: .35rem 0; color: var(--accent); cursor: pointer; font-size: .88rem; }
 .list .advice.warn { padding-left: .6rem; border-left: 3px solid var(--loss-text); }
 .list button.use-price { min-height: 2.75rem; padding-left: .75rem; text-align: left; }
 .price-note { margin: 1rem 0 0; padding: .9rem 1.15rem; color: var(--muted); font-size: .85rem; line-height: 1.5; }
