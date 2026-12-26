@@ -78,6 +78,8 @@ The This week page covers the last seven days, today included: sales (compared w
 
 Each sale in Recent records has a "View bill" button. The bill carries her business name and mobile number, what was bought, the total, what is paid and what is still to pay. Everything the same named customer bought that day goes on one bill, and later payments lower what is still to pay. "Share" sends it as a picture, to WhatsApp or any other app, and a browser that can't share pictures saves it instead. "Print or save PDF" prints it. Both carry the same Duo Launch letterhead and faint logo as the loan summary. It is a simple bill, not a GST tax invoice, and says so.
 
+Each payment has a "View receipt" button, for a receipt with the same letterhead and buttons. It lists the sales the money went towards, oldest first, and what the customer still had to pay straight after it, so an old receipt doesn't change.
+
 ## Loan summary
 
 At the top of This week, "Summary for a bank or loan" opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.
@@ -90,7 +92,7 @@ The rules are in `SchemeMatcher` and were checked on 26 December 2026. Most come
 
 ## Money owed
 
-A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money, with a "Got paid" button. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale. Payments clear the oldest unpaid sales first.
+A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money and what they bought, with a "Got paid" button. In Recent records, each payment says what it was for. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale. Payments clear the oldest unpaid sales first.
 
 Each customer also has a "Remind" button. It writes a short, polite message in Tamil or English saying how much is still to be paid and for what, which she can change before sending. "WhatsApp" opens WhatsApp with the message ready, and she picks the contact there; on a phone, "Share" offers any app; "Copy" puts it on the clipboard. The app stores no customer phone numbers and sends nothing itself.
 

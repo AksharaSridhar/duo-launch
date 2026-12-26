@@ -3,6 +3,7 @@ package com.duolaunch.entry;
 import com.duolaunch.account.Account;
 import com.duolaunch.product.Product;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,8 +15,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /** One confirmed line in the business's records. */
 @Entity
@@ -71,6 +74,11 @@ public class LedgerEntry {
 	/** Exactly what she said or typed. */
 	@Column(length = 1000)
 	private String originalText;
+
+	/** The sales a payment went towards. Worked out when her records are listed, never stored. */
+	@Transient
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	private List<EntryService.Unpaid> paidFor;
 
 	protected LedgerEntry() {
 	}
@@ -133,6 +141,14 @@ public class LedgerEntry {
 
 	public LocalDate getEntryDate() {
 		return entryDate;
+	}
+
+	public List<EntryService.Unpaid> getPaidFor() {
+		return paidFor;
+	}
+
+	void setPaidFor(List<EntryService.Unpaid> paidFor) {
+		this.paidFor = paidFor;
 	}
 
 	public String getOriginalText() {

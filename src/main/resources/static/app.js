@@ -11,7 +11,9 @@ const words = {
     whatHappened: 'What did you sell, make or buy today?',
     bill: 'Bill', viewBill: 'View bill', billNumber: 'Bill no.', billDate: 'Date', billTo: 'To', itemCol: 'Item', quantityCol: 'Qty', priceCol: 'Price',
     amountCol: 'Amount', billPaid: 'Paid', billDue: 'Still to pay', billAllPaid: 'Paid in full', billThanks: 'Thank you!',
-    billSaved: 'The bill is saved as a picture in your downloads.',
+    billSaved: 'Saved as a picture in your downloads.', receipt: 'Receipt', viewReceipt: 'View receipt',
+    receiptNumber: 'Receipt no.', receiptFrom: 'From', paidForCol: 'Paid for', soldOnCol: 'Sold on', received: 'Received',
+    receiptDue: 'Left to pay after this', receiptNote: 'A receipt for money received. Made with Duo Launch.',
     billNote: 'This is a simple bill, not a GST tax invoice. Made with Duo Launch.',
     schemesButton: 'Government schemes for you', schemesHelp: 'Answer 7 questions to see loans and subsidies that may fit',
     schemesPrivate: 'Your answers are only used to find schemes. They are not saved.', schemesFind: 'Find schemes',
@@ -117,7 +119,9 @@ const words = {
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
     bill: 'ரசீது', viewBill: 'ரசீதைப் பார்', billNumber: 'ரசீது எண்', billDate: 'தேதி', billTo: 'வாங்கியவர்', itemCol: 'பொருள்', quantityCol: 'அளவு', priceCol: 'விலை',
     amountCol: 'தொகை', billPaid: 'கொடுத்தது', billDue: 'தர வேண்டியது', billAllPaid: 'முழுவதும் கொடுத்தாச்சு', billThanks: 'நன்றி!',
-    billSaved: 'ரசீது படமாக downloads-இல் சேமிக்கப்பட்டது.',
+    billSaved: 'படமாக downloads-இல் சேமிக்கப்பட்டது.', receipt: 'பணம் பெற்ற ரசீது', viewReceipt: 'ரசீதைப் பார்',
+    receiptNumber: 'ரசீது எண்', receiptFrom: 'கொடுத்தவர்', paidForCol: 'எதற்காக', soldOnCol: 'விற்ற நாள்', received: 'பெற்ற தொகை',
+    receiptDue: 'இதன் பிறகு தர வேண்டியது', receiptNote: 'பணம் பெற்றதற்கான ரசீது. Duo Launch-இல் தயாரித்தது.',
     billNote: 'இது எளிய ரசீது; GST வரி விலைப்பட்டியல் அல்ல. Duo Launch-இல் தயாரித்தது.',
     schemesButton: 'உங்களுக்கான அரசுத் திட்டங்கள்', schemesHelp: '7 கேள்விகளுக்குப் பதில் சொல்லி, பொருந்தும் கடன், மானியத்தைப் பாருங்கள்',
     schemesPrivate: 'திட்டங்களைக் கண்டுபிடிக்க மட்டுமே உங்கள் பதில்கள் பயன்படும். அவை சேமிக்கப்படாது.', schemesFind: 'திட்டங்களைக் காட்டு',
@@ -458,6 +462,13 @@ function drawProducts() {
   if (!products.length) $('productList').append(element('li', { className: 'empty', textContent: t('noProducts') }));
 }
 
+/** A sale's item and how many, in the language on screen. */
+function soldItem({ item, quantity, unit }) {
+  const product = products.find(candidate => candidate.name === item);
+  const count = [quantity, unit && (t(unit) || unit)].filter(part => part != null && part !== '').join(' ');
+  return `${product ? productName(product) : item} × ${count}`;
+}
+
 function drawEntries() {
   $('entries').replaceChildren(...(allEntries ? entries : entries.slice(0, entriesShown)).map(entry => {
     const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
@@ -467,10 +478,12 @@ function drawEntries() {
         element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
         entry.type !== 'PAYMENT' && (entry.customer || entry.owed) ? element('small', { textContent: [entry.customer,
-          entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : ''),
+          entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : '',
+        entry.paidFor?.length ? element('small', { textContent: `${t('paidForCol')}: ${entry.paidFor.map(soldItem).join(', ')}` }) : ''),
       element('div', { className: 'amount' },
         element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }),
-        entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) }) : ''));
+        entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) })
+          : entry.type === 'PAYMENT' ? element('button', { type: 'button', className: 'plain', textContent: t('viewReceipt'), onclick: () => openBill(entry.id, 'receipt') }) : ''));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
   const more = entries.length - entriesShown;
@@ -623,7 +636,10 @@ function drawOwed() {
   $('owedTitle').textContent = `${t('toCollect')} · ${rupees(total)}`;
   $('owedList').replaceChildren(...owed.map(entry => element('li', {},
     element('div', {}, element('strong', { textContent: entry.customer }),
-      element('small', { textContent: `${t('owes')} ${rupees(entry.amount)}` })),
+      element('small', { textContent: `${t('owes')} ${rupees(entry.amount)}` }),
+      // What it is for. How much of it each sale is only helps when there are several.
+      ...entry.sales.map(sale => element('small', { textContent:
+        [soldItem(sale), day(sale.date), entry.sales.length > 1 && rupees(sale.owed)].filter(Boolean).join(' · ') }))),
     element('div', { className: 'buttons' },
       element('button', { type: 'button', textContent: t('remind'), onclick: () => openReminder(entry) }),
       element('button', { type: 'button', textContent: t('gotPaid'), onclick: () => {
@@ -998,10 +1014,11 @@ $('loanShare').onclick = async () => {
 let bill = null;
 let billImage = null;
 
-async function openBill(id) {
+/** Opens the bill for a sale, or the receipt for a payment. They share a page. */
+async function openBill(id, kind = 'bill') {
   notice();
   try {
-    bill = await api(`entries/${id}/bill`);
+    bill = { kind, ...await api(`entries/${id}/${kind}`) };
   } catch (error) {
     console.error(error);
     return notice('failed');
@@ -1010,32 +1027,48 @@ async function openBill(id) {
   show('bill');
 }
 
-/** Each thing sold, named in the language on screen, with the price of one. */
-function billLines() {
-  return bill.lines.map(line => {
-    const product = products.find(candidate => candidate.name === line.item);
-    return { ...line, name: product ? productName(product) : line.item, price: line.amount / line.quantity,
-      count: [line.quantity, line.unit && (t(line.unit) || line.unit)].filter(part => part != null && part !== '').join(' ') };
-  });
+/** What the bill or receipt says, in the language on screen, for both the page and the picture. */
+function billWords() {
+  const named = item => {
+    const product = products.find(candidate => candidate.name === item);
+    return product ? productName(product) : item;
+  };
+  if (bill.kind === 'receipt') {
+    return {
+      title: t('receipt'), note: t('receiptNote'),
+      facts: [[t('receiptNumber'), bill.number], [t('billDate'), fullDay(bill.date)], [t('receiptFrom'), bill.customer]],
+      columns: [t('paidForCol'), t('soldOnCol'), t('amountCol')],
+      rows: bill.lines.map(line => [soldItem(line), fullDay(line.date), rupees(line.owed)]),
+      sums: [[t('received'), rupees(bill.total)], bill.due ? [t('receiptDue'), rupees(bill.due), 'due'] : [t('billAllPaid'), '✓']],
+    };
+  }
+  return {
+    title: t('bill'), note: t('billNote'),
+    facts: [[t('billNumber'), bill.number], [t('billDate'), fullDay(bill.date)], ...(bill.customer ? [[t('billTo'), bill.customer]] : [])],
+    columns: [t('itemCol'), t('quantityCol'), t('priceCol'), t('amountCol')],
+    rows: bill.lines.map(line => [named(line.item),
+      [line.quantity, line.unit && (t(line.unit) || line.unit)].filter(part => part != null && part !== '').join(' '),
+      rupees(line.amount / line.quantity), rupees(line.amount)]),
+    sums: [[t('total'), rupees(bill.total)],
+      ...(bill.due ? [[t('billPaid'), rupees(bill.paid)], [t('billDue'), rupees(bill.due), 'due']] : [[t('billAllPaid'), '✓']])],
+  };
 }
 
 function drawBill() {
   if (!bill || !account) return;
-  const fact = (label, value) => [element('dt', { textContent: label }), element('dd', { textContent: value })];
+  const words = billWords();
+  const cells = (tag, row, props = {}) => element('tr', {}, ...row.map(text => element(tag, { ...props, textContent: text })));
+  $('billTitle').textContent = words.title;
+  $('billNote').textContent = words.note;
   $('billFrom').textContent = account.businessName;
   $('billContact').textContent = `${account.name} · ${account.mobile}`;
-  $('billWho').replaceChildren(...fact(t('billNumber'), bill.number), ...fact(t('billDate'), fullDay(bill.date)),
-    ...(bill.customer ? fact(t('billTo'), bill.customer) : []));
-  const sum = (label, amount, className = '') => element('tr', { className },
-    element('td', { colSpan: 3, textContent: label }), element('td', { textContent: amount }));
+  $('billWho').replaceChildren(...words.facts.flatMap(([label, value]) =>
+    [element('dt', { textContent: label }), element('dd', { textContent: value })]));
   $('billTable').replaceChildren(
-    element('thead', {}, element('tr', {}, ...['itemCol', 'quantityCol', 'priceCol', 'amountCol']
-      .map(key => element('th', { scope: 'col', textContent: t(key) })))),
-    element('tbody', {}, ...billLines().map(line => element('tr', {},
-      ...[line.name, line.count, rupees(line.price), rupees(line.amount)].map(text => element('td', { textContent: text }))))),
-    element('tfoot', {}, sum(t('total'), rupees(bill.total)),
-      ...(bill.due ? [sum(t('billPaid'), rupees(bill.paid)), sum(t('billDue'), rupees(bill.due), 'due')]
-        : [sum(t('billAllPaid'), '✓')])));
+    element('thead', {}, cells('th', words.columns, { scope: 'col' })),
+    element('tbody', {}, ...words.rows.map(row => cells('td', row))),
+    element('tfoot', {}, ...words.sums.map(([label, amount, className = '']) => element('tr', { className },
+      element('td', { colSpan: words.columns.length - 1, textContent: label }), element('td', { textContent: amount })))));
   // Ready before she taps Share: iPhones only open the share sheet straight after a tap.
   prepareBillImage();
 }
@@ -1059,7 +1092,7 @@ async function prepareBillImage() {
   if (drawing !== billDrawing || !bill || !account) return;
   const picture = document.createElement('canvas');
   paintBill(picture, logo);
-  const name = `bill-${bill.number}.png`;
+  const name = `${bill.kind}-${bill.number}.png`;
   picture.toBlob(blob => {
     if (blob && bill && drawing === billDrawing) billImage = new File([blob], name, { type: 'image/png' });
   }, 'image/png');
@@ -1072,6 +1105,7 @@ function paintBill(canvas, logo) {
   const sans = (size, weight = 400) => `${weight} ${size}px system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif`;
   const serif = size => `600 ${size}px ${getComputedStyle(document.documentElement).getPropertyValue('--serif')}`;
   const ink = '#24163a', muted = '#555', purple = '#5f2a91';
+  const words = billWords();
 
   const paint = () => {
     const text = (words, x, y, font, colour = ink, align = 'left') => {
@@ -1109,52 +1143,41 @@ function paintBill(canvas, logo) {
     rule(y, purple, 5);
 
     y += 92;
-    text(t('bill'), right, y, sans(44, 600), purple, 'right');
-    y = wrapped(account.businessName, left, y, right - left - context.measureText(t('bill')).width - 48, 64, serif(54));
+    text(words.title, right, y, sans(44, 600), purple, 'right');
+    y = wrapped(account.businessName, left, y, right - left - context.measureText(words.title).width - 48, 64, serif(54));
     y = wrapped(`${account.name} · ${account.mobile}`, left, y + 54, right - left, 44, sans(32), muted);
     rule(y += 34);
 
-    const facts = [[t('billNumber'), String(bill.number)], [t('billDate'), fullDay(bill.date)],
-      ...(bill.customer ? [[t('billTo'), bill.customer]] : [])];
     context.font = sans(34);
-    const factsAt = left + Math.max(...facts.map(([label]) => context.measureText(label).width)) + 36;
+    const factsAt = left + Math.max(...words.facts.map(([label]) => context.measureText(label).width)) + 36;
     y += 18;
-    for (const [label, value] of facts) {
+    for (const [label, value] of words.facts) {
       text(label, left, y += 52, sans(34), muted);
-      y = wrapped(value, factsAt, y, right - factsAt, 46, sans(34));
+      y = wrapped(String(value), factsAt, y, right - factsAt, 46, sans(34));
     }
 
-    const quantityAt = 640, priceAt = 810;
+    // Everything after the first column lines up on the right.
+    const ends = [640, 810, right].slice(1 - words.columns.length);
+    const others = (row, font) => row.slice(1).forEach((cell, i) => text(cell, ends[i], y, font, ink, 'right'));
     y += 92;
-    text(t('itemCol'), left, y, sans(34, 600));
-    text(t('quantityCol'), quantityAt, y, sans(34, 600), ink, 'right');
-    text(t('priceCol'), priceAt, y, sans(34, 600), ink, 'right');
-    text(t('amountCol'), right, y, sans(34, 600), ink, 'right');
+    text(words.columns[0], left, y, sans(34, 600));
+    others(words.columns, sans(34, 600));
     rule(y += 26);
-    for (const line of billLines()) {
+    for (const row of words.rows) {
       y += 54;
-      text(rupees(line.price), priceAt, y, sans(34), ink, 'right');
-      text(rupees(line.amount), right, y, sans(34), ink, 'right');
-      text(line.count, quantityAt, y, sans(34), ink, 'right');
-      const room = quantityAt - left - context.measureText(line.count).width - 30;
-      y = wrapped(line.name, left, y, room, 46, sans(34));
+      others(row, sans(34));
+      y = wrapped(row[0], left, y, ends[0] - left - context.measureText(row[1]).width - 30, 46, sans(34));
       rule(y += 26);
     }
 
-    const sum = (label, amount, size = 36) => {
+    for (const [label, amount, due] of words.sums) {
+      if (due) rule(y += 26);
+      const size = due ? 44 : 36;
       text(label, left, y += size + 26, sans(size, 600));
       text(amount, right, y, sans(size, 600), ink, 'right');
-    };
-    sum(t('total'), rupees(bill.total));
-    if (bill.due) {
-      sum(t('billPaid'), rupees(bill.paid));
-      rule(y += 26);
-      sum(t('billDue'), rupees(bill.due), 44);
-    } else {
-      sum(t('billAllPaid'), '✓');
     }
     text(t('billThanks'), width / 2, y += 110, sans(38, 600), ink, 'center');
-    y = wrapped(t('billNote'), width / 2, y + 54, right - left, 40, sans(28), muted, 'center');
+    y = wrapped(words.note, width / 2, y + 54, right - left, 40, sans(28), muted, 'center');
     return Math.ceil(y + 72);
   };
 

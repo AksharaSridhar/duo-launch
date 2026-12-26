@@ -214,6 +214,44 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void givesAReceiptForEachPayment() throws Exception {
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":1,"amount":30,"customer":"Devi","owed":30},
+				{"type":"SALE","productId":%1$d,"quantity":2,"amount":60,"customer":"Priya","owed":60},
+				{"type":"SALE","productId":%1$d,"quantity":3,"amount":90,"customer":"Devi","owed":50},
+				{"type":"PAYMENT","customer":"devi","amount":60},
+				{"type":"PAYMENT","customer":"Devi","amount":20}]}""".formatted(murukku)).andExpect(status().isCreated());
+		var saved = entries.findAll().stream().sorted(java.util.Comparator.comparing(entry -> entry.getId())).toList();
+		String first = "/api/entries/" + saved.get(3).getId() + "/receipt";
+		// The later payment doesn't change the first receipt.
+		mvc.perform(get(first).session(lakshmi))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.number").value(saved.get(3).getId()))
+			.andExpect(jsonPath("$.customer").value("Devi"))
+			.andExpect(jsonPath("$.total").value(60))
+			.andExpect(jsonPath("$.lines.length()").value(2))
+			.andExpect(jsonPath("$.lines[0].owed").value(30))
+			.andExpect(jsonPath("$.lines[1].owed").value(30))
+			.andExpect(jsonPath("$.due").value(20));
+		mvc.perform(get("/api/entries/" + saved.get(4).getId() + "/receipt").session(lakshmi))
+			.andExpect(jsonPath("$.lines.length()").value(1))
+			.andExpect(jsonPath("$.lines[0].owed").value(20))
+			.andExpect(jsonPath("$.due").value(0));
+
+		mvc.perform(get("/api/entries/" + saved.get(0).getId() + "/receipt").session(lakshmi))
+			.andExpect(status().isNotFound());
+		mvc.perform(get(first).session(signUp("9123456780"))).andExpect(status().isNotFound());
+
+		// Recent records say what each payment was for, newest first.
+		mvc.perform(get("/api/entries").session(lakshmi))
+			.andExpect(jsonPath("$[0].paidFor.length()").value(1))
+			.andExpect(jsonPath("$[0].paidFor[0].quantity").value(3))
+			.andExpect(jsonPath("$[1].paidFor.length()").value(2))
+			.andExpect(jsonPath("$[1].paidFor[0].item").value("Murukku"))
+			.andExpect(jsonPath("$[2].paidFor").doesNotExist());
+	}
+
+	@Test
 	void findsSchemesOnlyForSomeoneLoggedInWithEveryAnswer() throws Exception {
 		String answers = """
 				{"age":40,"livesInTamilNadu":true,"running":true,"work":"CROCHET","fiveYears":true,"hadSubsidy":false,"need":"UPTO_3L"}""";

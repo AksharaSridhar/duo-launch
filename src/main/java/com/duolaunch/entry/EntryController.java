@@ -91,6 +91,12 @@ public class EntryController {
 		return service.bill(owner.id(), id);
 	}
 
+	/** A receipt for this payment, with the sales it was for. */
+	@GetMapping("/{id}/receipt")
+	EntryService.Receipt receipt(@AuthenticationPrincipal SignedInOwner owner, @PathVariable Long id) {
+		return service.receipt(owner.id(), id);
+	}
+
 	@GetMapping("/today")
 	EntryService.Today today(@AuthenticationPrincipal SignedInOwner owner) {
 		return service.today(owner.id());

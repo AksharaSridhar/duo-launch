@@ -11,6 +11,7 @@ import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,12 +50,27 @@ public class EntryService {
 	}
 
 	/** A sale not yet paid for in full. Payments clear the oldest sales first. */
-	public record Unpaid(Long id, String item, LocalDate date, BigDecimal owed) {
+	public record Unpaid(Long id, String item, BigDecimal quantity, String unit, LocalDate date, BigDecimal owed) {
+
+		static Unpaid of(LedgerEntry sale) {
+			return new Unpaid(sale.getId(), sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getEntryDate(),
+					sale.getOwed());
+		}
+
+		Unpaid with(BigDecimal amount) {
+			return new Unpaid(id, item, quantity, unit, date, amount);
+		}
+
 	}
 
 	/** What a customer bought in a day. Due is what is left after every payment so far, and paid is the rest. */
 	public record Bill(Long number, LocalDate date, String customer, List<BillLine> lines, BigDecimal total,
 			BigDecimal paid, BigDecimal due) {
+	}
+
+	/** A payment, the sales it went towards, and what the customer owed straight after it. */
+	public record Receipt(Long number, LocalDate date, String customer, List<Unpaid> lines, BigDecimal total,
+			BigDecimal due) {
 	}
 
 	public record BillLine(String item, BigDecimal quantity, String unit, BigDecimal amount) {
@@ -128,14 +144,28 @@ public class EntryService {
 			saved.add(entries.save(entry));
 			if (entry.getOwed() != null && entry.getCustomer() != null) {
 				balances.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
-					.owe(new Unpaid(entry.getId(), entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
+					.owe(Unpaid.of(entry));
 			}
 		}
 		return saved;
 	}
 
+	/** Her latest records, each payment with the sales it went towards. */
 	public List<LedgerEntry> recent(Long ownerId) {
-		return entries.findTop20ByOwnerIdOrderByIdDesc(ownerId);
+		List<LedgerEntry> recent = entries.findTop20ByOwnerIdOrderByIdDesc(ownerId);
+		if (recent.stream().anyMatch(entry -> entry.getType() == EntryType.PAYMENT)) {
+			Map<Long, List<Unpaid>> cleared = new HashMap<>();
+			Map<String, Balance> balances = new HashMap<>();
+			for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
+				cleared.put(entry.getId(), balances
+					.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
+					.record(entry));
+			}
+			recent.stream()
+				.filter(entry -> entry.getType() == EntryType.PAYMENT)
+				.forEach(entry -> entry.setPaidFor(cleared.get(entry.getId())));
+		}
+		return recent;
 	}
 
 	public List<Owed> owed(Long ownerId) {
@@ -179,6 +209,22 @@ public class EntryService {
 				total, total.subtract(due), due);
 	}
 
+	/** Goes through the customer's sales and payments again, up to this payment, to see what it paid for. */
+	public Receipt receipt(Long ownerId, Long entryId) {
+		LedgerEntry payment = entries.findByIdAndOwnerId(entryId, ownerId)
+			.filter(entry -> entry.getType() == EntryType.PAYMENT)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		Balance balance = new Balance(payment.getCustomer());
+		List<Unpaid> cleared = List.of();
+		for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
+			if (entry.getId() <= entryId && key(entry.getCustomer()).equals(key(payment.getCustomer()))) {
+				cleared = balance.record(entry);
+			}
+		}
+		return new Receipt(payment.getId(), payment.getEntryDate(), payment.getCustomer(), cleared, payment.getAmount(),
+				balance.amount);
+	}
+
 	/** What each customer owes: what she didn't pay for sales, less what she paid since. Names match ignoring case. */
 	private Map<String, Balance> balances(Long ownerId) {
 		Map<String, Balance> balances = new LinkedHashMap<>();
@@ -186,12 +232,7 @@ public class EntryService {
 			Balance balance = balances.computeIfAbsent(key(entry.getCustomer()),
 					name -> new Balance(entry.getCustomer()));
 			balance.name = entry.getCustomer();
-			if (entry.getType() == EntryType.SALE && entry.getOwed() != null) {
-				balance.owe(new Unpaid(entry.getId(), entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
-			}
-			else if (entry.getType() == EntryType.PAYMENT) {
-				balance.add(entry.getAmount().negate());
-			}
+			balance.record(entry);
 		}
 		return balances;
 	}
@@ -218,22 +259,31 @@ public class EntryService {
 			open.add(sale);
 		}
 
-		/** A negative change is a payment: it clears the oldest unpaid sales first. */
-		void add(BigDecimal change) {
-			amount = amount.add(change);
-			BigDecimal paid = change.negate();
+		/** Adds a sale or takes off a payment, and returns what a payment cleared. */
+		List<Unpaid> record(LedgerEntry entry) {
+			if (entry.getType() == EntryType.SALE && entry.getOwed() != null) {
+				owe(Unpaid.of(entry));
+			}
+			return entry.getType() == EntryType.PAYMENT ? pay(entry.getAmount()) : List.of();
+		}
+
+		/** Clears the oldest unpaid sales first, and returns how much of each this paid. */
+		List<Unpaid> pay(BigDecimal paid) {
+			amount = amount.subtract(paid);
+			List<Unpaid> cleared = new ArrayList<>();
 			while (paid.signum() > 0 && !open.isEmpty()) {
 				Unpaid oldest = open.getFirst();
 				if (oldest.owed().compareTo(paid) <= 0) {
 					paid = paid.subtract(oldest.owed());
-					open.removeFirst();
+					cleared.add(open.removeFirst());
 				}
 				else {
-					open.set(0, new Unpaid(oldest.id(), oldest.item(), oldest.date(),
-							oldest.owed().subtract(paid)));
+					cleared.add(oldest.with(paid));
+					open.set(0, oldest.with(oldest.owed().subtract(paid)));
 					paid = BigDecimal.ZERO;
 				}
 			}
+			return cleared;
 		}
 
 	}
@@ -246,7 +296,7 @@ public class EntryService {
 		Balance balance = balances.get(key(customer));
 		require(balance != null && balance.amount.signum() > 0, customer + " doesn't owe you anything");
 		require(line.amount().compareTo(balance.amount) <= 0, customer + " only owes ₹" + balance.amount.toPlainString());
-		balance.add(line.amount().negate());
+		balance.pay(line.amount());
 		return new LedgerEntry(owner, EntryType.PAYMENT, null, balance.name, null, null, line.amount(), balance.name, null,
 				date, originalText);
 	}
