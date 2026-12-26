@@ -397,7 +397,7 @@ function lowAlerts(low) {
   }));
   // More than three would cover the page. The bell has them all.
   if (low.length > 3) $('alerts').append(element('small', { textContent: `+${low.length - 3}` }));
-  if (low.length) alertTimer = setTimeout(lowAlerts, 10000, []);
+  if (low.length) alertTimer = setTimeout(lowAlerts, 5000, []);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
