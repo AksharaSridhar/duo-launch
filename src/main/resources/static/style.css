@@ -489,6 +489,10 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .list .money.in { color: var(--gain-text); }
 .list .money.out { color: var(--loss-text); }
 .list .low { color: var(--loss-text); font-weight: 600; }
+.list .advice { margin-top: .3rem; color: var(--ink); line-height: 1.5; }
+.list .advice.warn { padding-left: .6rem; border-left: 3px solid var(--loss-text); }
+.list button.use-price { min-height: 2.75rem; padding-left: .75rem; text-align: left; }
+.price-note { margin: 1rem 0 0; padding: .9rem 1.15rem; color: var(--muted); font-size: .85rem; line-height: 1.5; }
 .list .empty { color: var(--muted); }
 /* The last row of the card, so it is never lost against the wallpaper. */
 #entriesActions { display: flex; }

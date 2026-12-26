@@ -6,7 +6,7 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 
 - Create an account with a mobile number and a 6-digit PIN, log in, and change your details or PIN. A forgotten PIN can be replaced with a recovery code. The profile button on every page opens Profile and Log out.
 - Switch between Tamil and English, and between light and dark mode.
-- Add products with a selling price, a cost and stock.
+- Add products with a selling price, a cost and stock, and get advice when a price earns too little.
 - Type or say what happened in Tamil or English, check what the app understood, then save it.
 - Get a notification when a product runs low: a message at login and right after the sale, and a bell on every page that counts them. "Mark as read" and "Clear" are kept on that device, until more are sold. Each product has its own number, 3 unless she changes it.
 - See today's sales and spending, stock and every record, and correct or delete a record that is wrong.
@@ -17,7 +17,7 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 
 Speech to text and text to speech, both by Sarvam, are the only AI running. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
 
-Not built yet: pricing advice, offer and festival messages, and filling in loan application forms.
+Not built yet: offer and festival messages, and filling in loan application forms.
 
 ## Run it
 
@@ -84,6 +84,19 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
 
 At the top, "Listen to your week" reads the week aloud in the language the page is in, and the same words are written below it. `WeekInWords` makes the sentences from the figures Java worked out; no AI writes them. In the Tamil audio amounts are sent as "ரூபாய்", because the voice says "₹" as the English "rupees". Sarvam's text to speech (Bulbul v3) turns them into audio, which takes a few seconds the first time. The words sent to Sarvam include her totals and best seller but no names of customers, her or her business. The server keeps no audio, and the page keeps it only until she logs out or closes it, so hearing the same week again costs nothing. Sarvam charges [₹3 for 1,000 characters](https://docs.sarvam.ai/api/pricing.md) (December 2026), so one reading is about ₹1. If Sarvam can't be reached, the phone's own voice reads it, if it has one for the language.
+
+## Pricing advice
+
+Under each product, the Products page says whether its price earns enough. The aim is that she keeps at least ₹30 of every ₹100 after what it cost to make. That is our own rule of thumb, not an official figure, and the page says so and asks her to check what others charge.
+
+- **Loses money, or keeps less than ₹30 in ₹100:** it suggests the lowest price that keeps enough, rounded up to one she could write on a label. "Change price" fills it in on the form, and nothing changes until she saves.
+- **The price is fine, but she sells for less:** it compares with what one really sold for on average in the last 30 days, leaving out anything given away and anything sold before she last changed the price.
+- **The price is fine:** it says how low she can go when someone bargains.
+- **No cost yet:** it asks for one.
+
+`PriceAdvice` works all of this out in Java with fixed rules; no AI is involved. The advice is only as good as the cost she enters, so the page reminds her to count materials, packing, current and her own time.
+
+In the demo account the coaster set earns too little on purpose, so there is something to show.
 
 ## Correcting a record
 

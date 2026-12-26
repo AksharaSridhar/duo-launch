@@ -380,6 +380,35 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void advisesOnPrices() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		mvc.perform(get("/api/pricing").session(lakshmi))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].productId").value(murukku))
+			.andExpect(jsonPath("$[0].level").value("GOOD"))
+			.andExpect(jsonPath("$[0].keeps").value(40))
+			.andExpect(jsonPath("$[0].aim").value(26));
+
+		// Ten for ₹200 is ₹20 each. One given away doesn't count.
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":10,"amount":200,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":1,"amount":0}]}""".formatted(murukku, today.minusDays(29)))
+			.andExpect(status().isCreated());
+		mvc.perform(get("/api/pricing").session(lakshmi))
+			.andExpect(jsonPath("$[0].level").value("SOLD_LOW"))
+			.andExpect(jsonPath("$[0].soldFor").value(20));
+
+		// Saving without a new price changes nothing. With one, the old sales no longer count against her.
+		send(lakshmi, put("/api/products/" + murukku), product("Murukku", 30).replace("\"cost\":1,", "\"cost\":18,")).andExpect(status().isOk());
+		mvc.perform(get("/api/pricing").session(lakshmi)).andExpect(jsonPath("$[0].level").value("SOLD_LOW"));
+		send(lakshmi, put("/api/products/" + murukku), product("Murukku", 35).replace("\"cost\":1,", "\"cost\":18,")).andExpect(status().isOk());
+		mvc.perform(get("/api/pricing").session(lakshmi)).andExpect(jsonPath("$[0].level").value("GOOD"));
+
+		mvc.perform(get("/api/pricing").session(signUp("9123456782"))).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/pricing")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void rejectsBadProducts() throws Exception {
 		send(lakshmi, post("/api/products"), product("murukku", 1)).andExpect(status().isConflict());
 		send(lakshmi, post("/api/products"), product("Laddu", -1)).andExpect(status().isBadRequest());

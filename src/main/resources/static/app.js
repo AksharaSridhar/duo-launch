@@ -88,6 +88,14 @@ const words = {
     recoveryNone: 'You have no code yet. Without one, a forgotten PIN cannot be changed.', getCode: 'Get a code', getNewCode: 'Get a new code',
     newCodeNote: 'Write this down on paper and keep it safe. If you forget your PIN, this code lets you choose a new one.',
     newCodePrivate: 'It is shown only this once. Never tell it to anyone.', wroteItDown: 'I wrote it down', copiedCode: 'Copied', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    adviceNoCost: 'Add what it costs you to make, to get pricing advice.',
+    adviceLoss: (loss, aim, profit) => `You lose ${loss} on each one. A price of ${aim} would earn you ${profit} on each.`,
+    adviceNothing: (aim, profit) => `You earn nothing on this. A price of ${aim} would earn you ${profit} on each.`,
+    adviceThin: (keeps, aim, profit) => `You keep only ${keeps} of every ₹100. A price of ${aim} would earn you ${profit} on each.`,
+    adviceSoldLow: (soldFor, aim) => `Lately you sold it for about ${soldFor} each, below your price. Try not to go below ${aim}.`,
+    adviceGood: aim => `Good price. If someone bargains, try not to go below ${aim}.`, adviceGoodOnly: 'Good price.',
+    usePrice: price => `Change price to ${price}`,
+    priceNote: 'This advice aims for you to keep at least ₹30 of every ₹100. It is a rule of thumb, so also check what others charge. Count materials, packing, current and your own time in the cost.',
     profitEach: 'Profit on each', checkStock: 'Please count your stock',
     notifications: 'Notifications', noNotifications: 'Nothing new', markRead: 'Mark as read', clear: 'Clear',
     runningLow: 'Running low', left: '{n} left', noneLeft: 'None left',
@@ -215,6 +223,14 @@ const words = {
     recoveryNone: 'உங்களிடம் இன்னும் குறியீடு இல்லை. அது இல்லாமல் மறந்த PIN-ஐ மாற்ற முடியாது.', getCode: 'குறியீட்டைப் பெறு', getNewCode: 'புதிய குறியீட்டைப் பெறு',
     newCodeNote: 'இதைக் காகிதத்தில் எழுதிப் பத்திரமாக வைக்கவும். PIN மறந்துவிட்டால், இதை வைத்துப் புதிய PIN-ஐத் தேர்ந்தெடுக்கலாம்.',
     newCodePrivate: 'இது இப்போது ஒருமுறை மட்டுமே காட்டப்படும். யாரிடமும் சொல்லாதீர்கள்.', wroteItDown: 'எழுதிக்கொண்டேன்', copiedCode: 'நகலெடுத்தாச்சு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    adviceNoCost: 'விலை ஆலோசனை பெற, இதைச் செய்ய ஆகும் செலவைச் சேர்க்கவும்.',
+    adviceLoss: (loss, aim, profit) => `ஒவ்வொன்றிலும் ${loss} நஷ்டம். விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
+    adviceNothing: (aim, profit) => `இதில் லாபம் எதுவும் இல்லை. விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
+    adviceThin: (keeps, aim, profit) => `₹100-\u2060க்கு விற்றால் ${keeps} மட்டுமே மிஞ்சுகிறது. விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
+    adviceSoldLow: (soldFor, aim) => `சமீபத்தில் ஒன்றை சுமார் ${soldFor}-\u2060க்கு விற்றிருக்கிறீர்கள். இது உங்கள் விலையைவிடக் குறைவு. ${aim}-\u2060க்குக் கீழே போக வேண்டாம்.`,
+    adviceGood: aim => `நல்ல விலை. பேரம் பேசினால் ${aim}-\u2060க்குக் கீழே போக வேண்டாம்.`, adviceGoodOnly: 'நல்ல விலை.',
+    usePrice: price => `விலையை ${price} ஆக மாற்று`,
+    priceNote: '₹100-க்கு விற்றால் குறைந்தது ₹30 உங்களுக்கு மிஞ்ச வேண்டும் என்ற கணக்கில் இந்த ஆலோசனை. இது பொதுவான கணக்குதான்; மற்றவர்கள் என்ன விலைக்கு விற்கிறார்கள் என்றும் பார்க்கவும். பொருட்கள், பேக்கிங், கரண்ட், உங்கள் உழைப்பு எல்லாவற்றையும் செலவில் சேர்க்கவும்.',
     profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிதாக எதுவும் இல்லை', markRead: 'படித்ததாகக் குறி', clear: 'நீக்கு',
     runningLow: 'கையிருப்பு குறைகிறது', left: '{n} மீதி உள்ளது', noneLeft: 'தீர்ந்துவிட்டது',
@@ -261,6 +277,8 @@ const day = date => new Date(date + 'T00:00').toLocaleDateString(language === 't
 
 let language = localStorage.getItem('language') === 'en' ? 'en' : 'ta';
 let products = [];
+/** What Java says about each product's price, by product id. */
+let advice = new Map();
 let entries = [];
 /** How many recent records show before she asks for the rest. */
 const entriesShown = 5;
@@ -531,6 +549,7 @@ function signedOut() {
   for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
   account = null;
   products = [];
+  advice = new Map();
   entries = [];
   allEntries = false;
   entriesWanted = entriesPage;
@@ -565,8 +584,9 @@ function keepEntries(list) {
 }
 
 async function refresh() {
-  const [productList, entryList, today, owedList, weekData] = await Promise.all([api('products'), loadEntries(),
-    api('entries/today'), api('entries/owed'), api('entries/week')]);
+  const [productList, entryList, today, owedList, weekData, adviceList] = await Promise.all([api('products'), loadEntries(),
+    api('entries/today'), api('entries/owed'), api('entries/week'), api('pricing')]);
+  advice = new Map(adviceList.map(one => [one.productId, one]));
   products = productList;
   keepEntries(entryList);
   owed = owedList;
@@ -654,6 +674,28 @@ function justRanLow(before) {
   return lowProducts().filter(product => product.stock < before.find(({ id }) => id === product.id)?.stock);
 }
 
+/** The advice for a product, and for a price that is too low, a button that fills in the new one for her to save. */
+function priceAdvice(product) {
+  const found = advice.get(product.id);
+  if (!found) return [];
+  const { level, keeps, soldFor, loss, aim, profitAtAim } = found;
+  const bad = level === 'LOSS' || level === 'THIN';
+  const words = {
+    NO_COST: () => t('adviceNoCost'),
+    LOSS: () => loss ? t('adviceLoss')(rupees(loss), rupees(aim), rupees(profitAtAim)) : t('adviceNothing')(rupees(aim), rupees(profitAtAim)),
+    THIN: () => t('adviceThin')(rupees(keeps), rupees(aim), rupees(profitAtAim)),
+    SOLD_LOW: () => t('adviceSoldLow')(rupees(soldFor), rupees(aim)),
+    GOOD: () => aim < product.price ? t('adviceGood')(rupees(aim)) : t('adviceGoodOnly')
+  }[level]();
+  return [
+    element('small', { className: `advice ${bad || level === 'SOLD_LOW' ? 'warn' : ''}`, textContent: words }),
+    bad ? element('button', { type: 'button', className: 'plain use-price', textContent: t('usePrice')(rupees(aim)), onclick: () => {
+      editProduct(product);
+      $('product').elements.price.value = aim;
+      $('product').elements.price.focus();
+    } }) : ''];
+}
+
 function drawProducts() {
   drawProductForm();
   drawBell();
@@ -662,8 +704,10 @@ function drawProducts() {
       element('strong', { textContent: productName(product) }),
       element('small', { textContent: `${t('profitEach')}: ${rupees(product.price - product.cost)}` }),
       element('small', { className: product.low ? 'low' : '', textContent:
-        `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : product.low ? ' · ' + t('runningLow') : ''}` })),
+        `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : product.low ? ' · ' + t('runningLow') : ''}` }),
+      ...priceAdvice(product)),
     element('button', { type: 'button', textContent: t('edit'), onclick: () => editProduct(product) }))));
+  $('priceNote').hidden = !products.length;
   if (!products.length) $('productList').append(element('li', { className: 'empty', textContent: t('noProducts') }));
 }
 

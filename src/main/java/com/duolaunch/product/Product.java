@@ -1,6 +1,7 @@
 package com.duolaunch.product;
 
 import com.duolaunch.account.Account;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,11 +12,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = { "owner_id", "name" }))
 public class Product {
+
+	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,6 +37,9 @@ public class Product {
 
 	@Column(nullable = false, precision = 12, scale = 2)
 	private BigDecimal price;
+
+	/** The day she last changed the price. Sales up to then say nothing about the new one. Empty until she does. */
+	private LocalDate priceChanged;
 
 	/** What each one costs her to make. Profit can't be worked out without it. */
 	@Column(nullable = false, precision = 12, scale = 2)
@@ -58,6 +66,9 @@ public class Product {
 	public void update(String name, String tamilName, BigDecimal price, BigDecimal cost, BigDecimal stock) {
 		this.name = name;
 		this.tamilName = tamilName;
+		if (this.price != null && this.price.compareTo(price) != 0) {
+			priceChanged = LocalDate.now(INDIA);
+		}
 		this.price = price;
 		this.cost = cost;
 		this.stock = stock;
@@ -85,6 +96,11 @@ public class Product {
 
 	public BigDecimal getPrice() {
 		return price;
+	}
+
+	@JsonIgnore
+	public LocalDate getPriceChanged() {
+		return priceChanged;
 	}
 
 	public BigDecimal getCost() {
