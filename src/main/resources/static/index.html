@@ -353,6 +353,15 @@
       </div>
       <form id="product" class="card">
         <h2 id="productTitle"></h2>
+        <div class="photo-choice">
+          <span id="photoNow"></span>
+          <div>
+            <button type="button" id="choosePhoto"></button>
+            <button type="button" id="removePhoto" class="plain" data-t="removePhoto" hidden></button>
+          </div>
+          <!-- No name, so it isn't sent with the rest. -->
+          <input type="file" id="photoFile" accept="image/*" hidden>
+        </div>
         <label><span data-t="name"></span><input name="name" maxlength="100" required></label>
         <label><span data-t="tamilName"></span><input name="tamilName" maxlength="100" lang="ta"></label>
         <div class="row">

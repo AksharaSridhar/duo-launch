@@ -9,6 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.duolaunch.account.AccountRepository;
 import com.duolaunch.entry.LedgerEntryRepository;
+import com.duolaunch.product.Product;
+import com.duolaunch.product.ProductPhoto;
+import com.duolaunch.product.ProductPhotoRepository;
+import com.duolaunch.product.ProductRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,6 +37,25 @@ class DemoDataTests {
 
 	@Autowired
 	LedgerEntryRepository entries;
+
+	@Autowired
+	ProductRepository products;
+
+	@Autowired
+	ProductPhotoRepository photos;
+
+	@Test
+	void keepsAPictureSheChoseForADemoProduct() {
+		byte[] chosen = { 1, 2, 3 };
+		photos.save(new ProductPhoto(bag().getId(), chosen));
+		demo.run(null);
+		assertThat(photos.findById(bag().getId()).orElseThrow().getJpeg()).isEqualTo(chosen);
+		assertThat(photos.count()).isEqualTo(4);
+	}
+
+	private Product bag() {
+		return products.findAll().stream().filter(product -> product.getName().equals("Crochet bag")).findFirst().orElseThrow();
+	}
 
 	@Test
 	void makesAWeekWithGainsLossesAndMoneyOwed() throws Exception {
@@ -61,7 +84,9 @@ class DemoDataTests {
 			.andExpect(jsonPath("$.days[1].spending").value(1350))
 			.andExpect(jsonPath("$.days[4].spending").value(650))
 			.andExpect(jsonPath("$.best[0].name").value("Crochet bag"));
-		mvc.perform(get("/api/products").session(session)).andExpect(jsonPath("$.length()").value(4));
+		mvc.perform(get("/api/products").session(session))
+			.andExpect(jsonPath("$.length()").value(4))
+			.andExpect(jsonPath("$[3].photo").isNumber());
 		// Months of earlier records for the loan summary. They leave today's stock as the last three weeks made it.
 		mvc.perform(get("/api/entries/summary?months=3").session(session))
 			.andExpect(jsonPath("$.monthsAveraged").value(2))

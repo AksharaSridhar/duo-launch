@@ -105,6 +105,12 @@ The same chat model writes the draft from the product's name, its price, the off
 
 Sarvam charges [₹10 for a million tokens in and ₹25 for a million out](https://docs.sarvam.ai/api/pricing.md) for this model, an introductory price until the end of 2026. At that price a question or a draft costs about one paisa. Speaking and listening cost more, as above.
 
+## Product photos
+
+She can take or choose a photo for each product, on the form where she adds or changes it. It shows on Products, in her recent records, beside what customers still owe for, and in the best sellers. A product without one shows a small drawing of a parcel. The page cuts the photo to a square of 480 pixels before sending it, which also leaves out where it was taken. The server accepts only small JPEGs. Photos are kept in the database on this computer, only she can open them, and they are not sent to Sarvam or anyone else.
+
+The demo products have drawings, in `src/main/resources/demo`. A photo put in their place on the Products page stays when the demo account is made again.
+
 ## Pricing advice
 
 Under each product, the Products page says whether its price earns enough. The aim is that she keeps at least ₹30 of every ₹100 after what it cost to make. That is our own rule of thumb, not an official figure, and the page says so and asks her to check what others charge.

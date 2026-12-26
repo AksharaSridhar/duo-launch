@@ -37,7 +37,7 @@ class WeekInWordsTests {
 	void usesTheEnglishNameWhenThereIsNoTamilOne() {
 		WeekInWords words = WeekInWords.of(new BigDecimal("90"), BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
 				BigDecimal.ZERO, BigDecimal.ZERO,
-				List.of(new Seller("Coaster", new BigDecimal("1.500"), new BigDecimal("90"))), List.of());
+				List.of(new Seller(1L, "Coaster", new BigDecimal("1.500"), new BigDecimal("90"))), List.of());
 		assertThat(words.ta()).endsWith("அதிகம் விற்ற பொருள் Coaster. 1.5 விற்று ₹90 வந்தது.");
 	}
 

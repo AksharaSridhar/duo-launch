@@ -88,6 +88,8 @@ const words = {
     recoveryNone: 'You have no code yet. Without one, a forgotten PIN cannot be changed.', getCode: 'Get a code', getNewCode: 'Get a new code',
     newCodeNote: 'Write this down on paper and keep it safe. If you forget your PIN, this code lets you choose a new one.',
     newCodePrivate: 'It is shown only this once. Never tell it to anyone.', wroteItDown: 'I wrote it down', copiedCode: 'Copied', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    addPhoto: 'Add a photo', changePhoto: 'Change photo', removePhoto: 'Remove photo',
+    photoUnreadable: 'That picture can’t be opened. Please choose another.', photoFailed: 'The product is saved, but not its photo. Tap Save to try again.',
     priceAdvice: 'Price advice',
     adviceNoCost: 'Add what it costs you to make, to get pricing advice.',
     adviceLoss: (loss, aim, profit) => `You lose ${loss} on each one. A price of ${aim} would earn you ${profit} on each.`,
@@ -238,6 +240,8 @@ const words = {
     recoveryNone: 'உங்களிடம் இன்னும் குறியீடு இல்லை. அது இல்லாமல் மறந்த PIN-ஐ மாற்ற முடியாது.', getCode: 'குறியீட்டைப் பெறு', getNewCode: 'புதிய குறியீட்டைப் பெறு',
     newCodeNote: 'இதைக் காகிதத்தில் எழுதிப் பத்திரமாக வைக்கவும். PIN மறந்துவிட்டால், இதை வைத்துப் புதிய PIN-ஐத் தேர்ந்தெடுக்கலாம்.',
     newCodePrivate: 'இது இப்போது ஒருமுறை மட்டுமே காட்டப்படும். யாரிடமும் சொல்லாதீர்கள்.', wroteItDown: 'எழுதிக்கொண்டேன்', copiedCode: 'நகலெடுத்தாச்சு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    addPhoto: 'படம் சேர்க்கவும்', changePhoto: 'படத்தை மாற்று', removePhoto: 'படத்தை நீக்கு',
+    photoUnreadable: 'இந்தப் படத்தைத் திறக்க முடியவில்லை. வேறு படத்தைத் தேர்ந்தெடுங்கள்.', photoFailed: 'பொருள் சேமிக்கப்பட்டது, ஆனால் படம் சேமிக்கப்படவில்லை. மீண்டும் முயல, சேமி என்பதைத் தட்டுங்கள்.',
     priceAdvice: 'விலை ஆலோசனை',
     adviceNoCost: 'விலை ஆலோசனை பெற, இதைச் செய்ய ஆகும் செலவைச் சேர்க்கவும்.',
     adviceLoss: (loss, aim, profit) => `ஒவ்வொன்றிலும் ${loss} நஷ்டம். விலை ${aim} என்றால் ஒவ்வொன்றிலும் ${profit} லாபம் கிடைக்கும்.`,
@@ -594,6 +598,7 @@ function signedOut() {
   week = null;
   for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
   account = null;
+  forgetPhoto();
   products = [];
   advice = new Map();
   entries = [];
@@ -654,6 +659,119 @@ function drawProductForm() {
   $('newProduct').textContent = '+ ' + t('addProduct');
   $('cancelProduct').hidden = !products.length;
   $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
+  const has = newPhoto || editing?.photo && !photoRemoved;
+  $('photoNow').replaceChildren(picture(newPhoto?.url ?? (has ? photoOf(editing) : null)));
+  $('choosePhoto').textContent = t(has ? 'changePhoto' : 'addPhoto');
+  $('removePhoto').hidden = !has;
+}
+
+/** The photo she has chosen but not saved yet, as { blob, url }. */
+let newPhoto = null;
+let photoRemoved = false;
+/** Resolves once the chosen photo is ready, to false if it can't be opened. A big one takes a slow phone a moment. */
+let photoReady = Promise.resolve(true);
+
+const photoOf = product => product.photo ? `/api/products/${product.id}/photo?v=${product.photo}` : null;
+
+const drawings = {
+  parcel: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
+  basket: 'M4 10h16l-2 9H6zM8 10l3-6M16 10l-3-6M10 13v3M14 13v3',
+  money: 'M3 6h18v12H3zM9 9h6M9 11.5h6M9 9h2c3.5 0 3.5 5 0 5H9.5l3.5 2.5'
+};
+
+/** A product's picture, or a plain drawing when there is none. The name is always beside it. */
+function picture(url, drawing = 'parcel') {
+  const drawn = () => element('span', { className: 'picture none', innerHTML:
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${drawings[drawing]}"/></svg>` });
+  if (!url) return drawn();
+  const image = element('img', { className: 'picture', src: url, alt: '', width: 56, height: 56 });
+  image.onerror = () => image.replaceWith(drawn());
+  return image;
+}
+
+/** The picture for something in her records, even if she has renamed the product since. */
+function pictureFor(productId, name) {
+  const product = products.find(candidate => candidate.id === productId) ?? products.find(candidate => candidate.name === name);
+  return picture(product && photoOf(product));
+}
+
+function forgetPhoto() {
+  if (newPhoto) URL.revokeObjectURL(newPhoto.url);
+  newPhoto = null;
+  photoRemoved = false;
+  photoReady = Promise.resolve(true);
+}
+
+/** The middle of the photo as a small square. Drawing it again also leaves out where it was taken. */
+async function smallPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = element('img', { src: url });
+    await image.decode();
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = element('canvas', { width: 480, height: 480 });
+    const draw = canvas.getContext('2d');
+    // Behind a see-through picture, or it would turn black.
+    draw.fillStyle = '#fff';
+    draw.fillRect(0, 0, 480, 480);
+    draw.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, 480, 480);
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', .82));
+    if (!blob) throw new Error('No picture');
+    return { blob, url: URL.createObjectURL(blob) };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+$('choosePhoto').onclick = () => $('photoFile').click();
+$('photoFile').onchange = () => {
+  const [file] = $('photoFile').files;
+  // So that choosing the same one again still counts.
+  $('photoFile').value = '';
+  if (!file) return;
+  notice();
+  const ready = photoReady = smallPhoto(file).then(photo => {
+    // She may have closed the form, or chosen another photo, meanwhile.
+    if (photoReady !== ready) {
+      URL.revokeObjectURL(photo.url);
+      return true;
+    }
+    if (newPhoto) URL.revokeObjectURL(newPhoto.url);
+    newPhoto = photo;
+    photoRemoved = false;
+    drawProductForm();
+    return true;
+  }, error => {
+    console.error(error);
+    if (photoReady !== ready) return true;
+    photoReady = Promise.resolve(true);
+    notice('photoUnreadable');
+    return false;
+  });
+};
+$('removePhoto').onclick = () => {
+  forgetPhoto();
+  photoRemoved = Boolean(editing?.photo);
+  drawProductForm();
+  $('choosePhoto').focus();
+};
+
+async function savePhoto(product) {
+  try {
+    if (newPhoto) {
+      const form = new FormData();
+      form.append('photo', newPhoto.blob, 'photo.jpg');
+      await api(`products/${product.id}/photo`, form);
+    } else if (photoRemoved) {
+      await api(`products/${product.id}/photo`, null, 'DELETE');
+    }
+  } catch (error) {
+    // The product itself is saved, so the next try changes it instead of adding it twice.
+    editing = product;
+    await refresh().catch(console.error);
+    drawProductForm();
+    throw Object.assign(error, error.status !== 401 && { status: 'photo' });
+  }
 }
 
 /** How many are left. Below zero means a batch was never written down, so she is asked to count. */
@@ -750,6 +868,7 @@ function drawProducts() {
   drawProductForm();
   drawBell();
   $('productList').replaceChildren(...products.map(product => element('li', {},
+    picture(photoOf(product)),
     element('div', {},
       element('strong', { textContent: productName(product) }),
       element('small', { className: product.low ? 'low' : '', textContent:
@@ -773,6 +892,7 @@ function drawEntries() {
     const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
     const product = products.find(candidate => candidate.name === entry.itemName);
     return element('li', {},
+      entry.type === 'PURCHASE' ? picture(null, 'basket') : entry.type === 'PAYMENT' ? picture(null, 'money') : pictureFor(entry.productId, entry.itemName),
       element('div', {},
         element('strong', { textContent: product && entry.type !== 'PURCHASE' ? productName(product) : entry.itemName }),
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
@@ -1034,8 +1154,8 @@ function drawOwed() {
     element('div', {}, element('strong', { textContent: entry.customer }),
       element('small', { textContent: `${t('owes')} ${rupees(entry.amount)}` }),
       // What it is for. How much of it each sale is only helps when there are several.
-      ...entry.sales.map(sale => element('small', { textContent:
-        [soldItem(sale), day(sale.date), entry.sales.length > 1 && rupees(sale.owed)].filter(Boolean).join(' · ') }))),
+      ...entry.sales.map(sale => element('div', { className: 'owed-sale' }, pictureFor(sale.productId, sale.item), element('small', { textContent:
+        [soldItem(sale), day(sale.date), entry.sales.length > 1 && rupees(sale.owed)].filter(Boolean).join(' · ') })))),
     element('div', { className: 'buttons' },
       element('button', { type: 'button', textContent: t('remind'), onclick: () => openReminder(entry) }),
       element('button', { type: 'button', textContent: t('gotPaid'), onclick: () => {
@@ -1210,6 +1330,7 @@ function drawWeek() {
   $('weekBest').replaceChildren(...(week.best.length ? week.best.map(seller => {
     const product = products.find(candidate => candidate.name === seller.name);
     return element('li', {},
+      pictureFor(seller.productId, seller.name),
       element('div', {}, element('strong', { textContent: product ? productName(product) : seller.name }),
         element('small', { textContent: `${t('sold')} ${seller.quantity}` })),
       element('span', { className: 'money', textContent: rupees(seller.amount) }));
@@ -1640,6 +1761,7 @@ function editProduct(product) {
   adding = false;
   const form = $('product');
   form.reset();
+  forgetPhoto();
   if (product) for (const key of ['name', 'tamilName', 'price', 'cost', 'stock', 'lowAt']) form.elements[key].value = product[key] ?? '';
   drawProductForm();
   if (product) form.elements.name.focus();
@@ -2368,14 +2490,16 @@ $('cancelProduct').onclick = () => editProduct(null);
 $('product').onsubmit = event => {
   event.preventDefault();
   submit(event.target, async () => {
+    // If the photo can't be opened she is told, and nothing is saved yet.
+    if (!await photoReady) return;
     const product = Object.fromEntries(new FormData(event.target));
     for (const key of ['price', 'cost', 'stock']) product[key] = Number(product[key]);
     product.lowAt = product.lowAt === '' ? null : Number(product.lowAt);
-    await (editing ? api('products/' + editing.id, product, 'PUT') : api('products', product));
+    await savePhoto(await (editing ? api('products/' + editing.id, product, 'PUT') : api('products', product)));
     editProduct(null);
     await refresh();
     notice('saved');
-  }, { 409: 'duplicate' });
+  }, { 409: 'duplicate', photo: 'photoFailed' });
 };
 
 translate();

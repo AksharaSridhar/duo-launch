@@ -55,15 +55,16 @@ public class EntryService {
 	}
 
 	/** A sale not yet paid for in full. Payments clear the oldest sales first. */
-	public record Unpaid(Long id, String item, BigDecimal quantity, String unit, LocalDate date, BigDecimal owed) {
+	public record Unpaid(Long id, Long productId, String item, BigDecimal quantity, String unit, LocalDate date,
+			BigDecimal owed) {
 
 		static Unpaid of(LedgerEntry sale) {
-			return new Unpaid(sale.getId(), sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getEntryDate(),
-					sale.getOwed());
+			return new Unpaid(sale.getId(), sale.getProductId(), sale.getItemName(), sale.getQuantity(), sale.getUnit(),
+					sale.getEntryDate(), sale.getOwed());
 		}
 
 		Unpaid with(BigDecimal amount) {
-			return new Unpaid(id, item, quantity, unit, date, amount);
+			return new Unpaid(id, productId, item, quantity, unit, date, amount);
 		}
 
 	}
@@ -120,7 +121,7 @@ public class EntryService {
 	public record Item(Long productId, String name, BigDecimal quantity, BigDecimal amount, BigDecimal profit) {
 	}
 
-	public record Seller(String name, BigDecimal quantity, BigDecimal amount) {
+	public record Seller(Long productId, String name, BigDecimal quantity, BigDecimal amount) {
 	}
 
 	public List<DraftEntry> understand(Long ownerId, String text) {
@@ -423,8 +424,8 @@ public class EntryService {
 					BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
 							: entry.getUnitCost().multiply(entry.getQuantity());
 					profit = profit.add(entry.getAmount()).subtract(cost);
-					sellers.merge(entry.getItemName(), new Seller(entry.getItemName(), entry.getQuantity(), entry.getAmount()),
-							(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+					sellers.merge(entry.getItemName(), new Seller(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount()),
+							(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
 				}
 				case PURCHASE -> day[1] = day[1].add(entry.getAmount());
 				case PAYMENT -> collected = collected.add(entry.getAmount());
@@ -465,8 +466,8 @@ public class EntryService {
 			}
 			else if (entry.getType() == EntryType.PURCHASE) {
 				bought.merge(entry.getItemName().toLowerCase(),
-						new Seller(entry.getItemName(), BigDecimal.ONE, entry.getAmount()),
-						(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+						new Seller(null, entry.getItemName(), BigDecimal.ONE, entry.getAmount()),
+						(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
 			}
 		}
 		List<Item> items = sold.values().stream().sorted(Comparator.comparing(Item::amount).reversed()).toList();
@@ -510,8 +511,8 @@ public class EntryService {
 						: entry.getUnitCost().multiply(entry.getQuantity());
 				month[0] = month[0].add(entry.getAmount());
 				month[2] = month[2].add(entry.getAmount()).subtract(cost);
-				sellers.merge(entry.getItemName(), new Seller(entry.getItemName(), entry.getQuantity(), entry.getAmount()),
-						(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+				sellers.merge(entry.getItemName(), new Seller(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount()),
+						(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
 			}
 			else if (entry.getType() == EntryType.PURCHASE) {
 				month[1] = month[1].add(entry.getAmount());

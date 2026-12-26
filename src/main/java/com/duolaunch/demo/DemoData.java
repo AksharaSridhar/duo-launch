@@ -7,11 +7,17 @@ import com.duolaunch.entry.EntryService;
 import com.duolaunch.entry.EntryType;
 import com.duolaunch.entry.LedgerEntryRepository;
 import com.duolaunch.product.Product;
+import com.duolaunch.product.ProductPhoto;
+import com.duolaunch.product.ProductPhotoRepository;
 import com.duolaunch.product.ProductRepository;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -42,6 +48,8 @@ class DemoData implements ApplicationRunner {
 
 	private final ProductRepository products;
 
+	private final ProductPhotoRepository photos;
+
 	private final LedgerEntryRepository entries;
 
 	private final EntryService service;
@@ -52,11 +60,12 @@ class DemoData implements ApplicationRunner {
 
 	private final String pin;
 
-	DemoData(AccountRepository accounts, ProductRepository products, LedgerEntryRepository entries,
+	DemoData(AccountRepository accounts, ProductRepository products, ProductPhotoRepository photos, LedgerEntryRepository entries,
 			EntryService service, PasswordEncoder encoder, @Value("${duo.demo.mobile}") String mobile,
 			@Value("${duo.demo.pin}") String pin) {
 		this.accounts = accounts;
 		this.products = products;
+		this.photos = photos;
 		this.entries = entries;
 		this.service = service;
 		this.encoder = encoder;
@@ -67,9 +76,16 @@ class DemoData implements ApplicationRunner {
 	@Override
 	@Transactional
 	public void run(ApplicationArguments args) {
+		// Pictures added to the demo account stay, so real ones can be put in for a video.
+		Map<String, byte[]> pictures = new HashMap<>();
 		accounts.findByMobile(mobile).ifPresent(old -> {
 			entries.deleteAll(entries.findByOwnerIdAndEntryDateBetween(old.getId(), LocalDate.of(2000, 1, 1), LocalDate.of(2100, 1, 1)));
-			products.deleteAll(products.findByOwnerIdOrderByName(old.getId()));
+			List<Product> before = products.findByOwnerIdOrderByName(old.getId());
+			before.forEach(product -> photos.findById(product.getId()).ifPresent(photo -> {
+				pictures.put(product.getName(), photo.getJpeg());
+				photos.delete(photo);
+			}));
+			products.deleteAll(before);
 			accounts.delete(old);
 			accounts.flush();
 		});
@@ -80,6 +96,11 @@ class DemoData implements ApplicationRunner {
 				"chain", product(kavya, "Key chain", "கீ செயின்", 80, 25, 27),
 				"coaster", product(kavya, "Coaster set", "கோஸ்டர் செட்", 250, 200, 3),
 				"cap", product(kavya, "Baby cap", "குழந்தை தொப்பி", 300, 100, 6));
+		ids.forEach((name, id) -> {
+			Product product = products.findById(id).orElseThrow();
+			photos.save(new ProductPhoto(id, pictures.getOrDefault(product.getName(), drawing(name))));
+			product.photoChanged(true);
+		});
 		LocalDate today = LocalDate.now(INDIA);
 		Days history = new Days(ids, today);
 		for (int ago = 120; ago >= 21; ago--) {
@@ -167,6 +188,15 @@ class DemoData implements ApplicationRunner {
 		}
 		log.info("Demo account is ready with {} days of records; its login is set by duo.demo.mobile and duo.demo.pin",
 				history.all.size() + days.all.size());
+	}
+
+	private static byte[] drawing(String name) {
+		try (InputStream file = DemoData.class.getResourceAsStream("/demo/" + name + ".jpg")) {
+			return file.readAllBytes();
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private Long product(Account owner, String name, String tamilName, int price, int cost, int stock) {

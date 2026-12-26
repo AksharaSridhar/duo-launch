@@ -54,6 +54,9 @@ public class Product {
 	@ColumnDefault("3")
 	private BigDecimal lowAt = BigDecimal.valueOf(3);
 
+	/** When its picture was last changed, so that phones fetch the new one. Empty while it has none. */
+	private Long photo;
+
 	protected Product() {
 	}
 
@@ -80,6 +83,14 @@ public class Product {
 
 	public void remindAt(BigDecimal lowAt) {
 		this.lowAt = lowAt;
+	}
+
+	public void photoChanged(boolean hasPhoto) {
+		photo = hasPhoto ? System.currentTimeMillis() : null;
+	}
+
+	public Long getPhoto() {
+		return photo;
 	}
 
 	public Long getId() {
