@@ -79,7 +79,7 @@ final class NumberWords {
 		for (int i = 0; i < tokens.length; i++) {
 			String token = tokens[i];
 			Matcher word = WORD.matcher(token);
-			String core = word.matches() ? word.group(1) : null;
+			String core = word.matches() ? withoutTo(word.group(1)) : null;
 			String after = word.matches() ? (word.group(2) == null ? "" : word.group(2)) + word.group(3) : "";
 			String next = i + 1 < tokens.length ? bare(tokens[i + 1]) : null;
 			Integer value = core == null ? null : VALUES.get(core);
@@ -165,6 +165,12 @@ final class NumberWords {
 			place *= 10;
 		}
 		return value < place;
+	}
+
+	/** "ஆயிரத்துக்கு" (for a thousand) is "ஆயிரம்" with an ending that changes its last letter. */
+	private static String withoutTo(String word) {
+		String number = word.replaceAll("த்து$", "ம்");
+		return VALUES.containsKey(number) || MULTIPLIERS.containsKey(number) ? number : word;
 	}
 
 	private static String flush(long total, long current) {

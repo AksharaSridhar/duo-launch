@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class RuleBasedEntryParserTests {
@@ -141,6 +142,78 @@ class RuleBasedEntryParserTests {
 		DraftEntry devi = only(parse("Devi bought 2 murukku but has not paid"));
 		assertThat(devi.customer()).isEqualTo("Devi");
 		assertThat(devi.owed()).isEqualByComparingTo("60");
+	}
+
+	/** "தேவிக்கு வித்தேன்" names the customer too, not only "தேவி வாங்கினா". */
+	@Test
+	void readsWhoSheSoldTo() {
+		List<Product> shop = List.of(product("Key chain", "கீ செயின்", "80"), product("Crochet bag", "குரோஷே பை", "450"));
+		DraftEntry devi = only(parser
+			.parse("இன்னைக்கு தேவிக்கு நான் 3 key chain வித்தேன். 1 key chain-ஓட விலை வந்து ₹50.", shop));
+		check(devi, EntryType.SALE, "Key chain", "3", null, "150");
+		assertThat(devi.customer()).isEqualTo("தேவி");
+
+		Map<String, String> names = Map.ofEntries(Map.entry("பிரியாவுக்கு", "பிரியா"),
+				Map.entry("ஐஸ்வர்யாக்கு", "ஐஸ்வர்யா"), Map.entry("குமாருக்கு", "குமார்"),
+				Map.entry("ரமேஷுக்கு", "ரமேஷ்"), Map.entry("முருகனுக்கு", "முருகன்"),
+				Map.entry("பானுக்கு", "பானு"), Map.entry("முத்துக்கு", "முத்து"),
+				Map.entry("செல்வத்துக்கு", "செல்வம்"), Map.entry("Devi-க்கு", "Devi"),
+				Map.entry("Priyaவுக்கு", "Priya"), Map.entry("தேவிகிட்ட", "தேவி"),
+				Map.entry("தேவி கிட்ட", "தேவி"), Map.entry("தேவி அக்காவுக்கு", "தேவி அக்கா"),
+				Map.entry("devikku", "Devi"), Map.entry("priyavukku", "Priya"),
+				Map.entry("kumarukku", "Kumar"));
+		names.forEach((said, name) -> {
+			DraftEntry sale = only(parser.parse(said + " 3 key chain வித்தேன்", shop));
+			check(sale, EntryType.SALE, "Key chain", "3", null, "240");
+			assertThat(sale.customer()).as(said).isEqualTo(name);
+			// The name stays out of a product the app doesn't know.
+			assertThat(only(parser.parse(said + " 3 laddu வித்தேன்", shop)).itemName()).as(said).isEqualTo("laddu");
+		});
+		assertThat(only(parser.parse("sold 3 key chains to Devi for ₹150", shop)).customer()).isEqualTo("Devi");
+		assertThat(only(parser.parse("3 key chain தேவிக்கு வித்தேன், இன்னும் ₹100 தரல", shop)).owed())
+			.isEqualByComparingTo("100");
+	}
+
+	/** Three at ₹50 each is ₹150. She paid ₹100, so ₹50 is left. */
+	@Test
+	void keepsTheBalanceWithTheSaleItBelongsTo() {
+		List<Product> shop = List.of(product("Key chain", "கீ செயின்", "80"));
+		for (String said : List.of("தேவி என்கிட்ட 3 key chain ₹50-க்கு வாங்கினா, இன்னும் அவள் ₹50 தரணும்.",
+				"என்கிட்ட தேவி 3 key chain ₹50-க்கு வாங்கினா. மீதி ₹50 கொடுக்கணும்",
+				"தேவிக்கு 3 key chain ₹50-க்கு வித்தேன், இன்னும் ₹50 தர வேண்டும்",
+				"தேவி 3 key chain ₹50-க்கு வாங்கினா, innum ₹50 tharanum",
+				"தேவி bought 3 key chain for ₹50, she still has to pay ₹50")) {
+			DraftEntry sale = only(parser.parse(said, shop));
+			check(sale, EntryType.SALE, "Key chain", "3", null, "150");
+			assertThat(sale.customer()).as(said).isEqualTo("தேவி");
+			assertThat(sale.owed()).as(said).isEqualByComparingTo("50");
+		}
+	}
+
+	@Test
+	void takesAPriceAsEachOnlyWhenItIsTooLowForAll() {
+		List<Product> shop = List.of(product("Key chain", "கீ செயின்", "80"));
+		check(only(parser.parse("sold 3 key chains for ₹200", shop)), EntryType.SALE, "Key chain", "3", null, "200");
+		check(only(parser.parse("sold 3 key chains for ₹80", shop)), EntryType.SALE, "Key chain", "3", null, "240");
+		check(only(parser.parse("sold 1 key chain for ₹50", shop)), EntryType.SALE, "Key chain", "1", null, "50");
+		check(only(parser.parse("sold 3 key chains for total ₹70", shop)), EntryType.SALE, "Key chain", "3", null, "70");
+	}
+
+	@Test
+	void doesNotTakeWhatSheOwesForACustomersBalance() {
+		assertThat(parse("தேவிக்கு 5 முறுக்கு வித்தேன், நான் கடைக்கு ₹50 தரணும்").getFirst().owed()).isNull();
+		assertThat(parse("sold 5 murukku to Devi, I have to pay ₹50 for gas").getFirst().owed()).isNull();
+	}
+
+	@Test
+	void doesNotTakeOtherWordsForACustomer() {
+		for (String said : List.of("10 முறுக்கு விற்றேன்", "முறுக்கு 10 வித்தேன்", "2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன்",
+				"2 குரோஷே பை ₹900-க்கு வித்தேன்", "5 முறுக்கு ஐநூறுக்கு வித்தேன்", "5 முறுக்கு ஆயிரத்துக்கு வித்தேன்",
+				"இன்னைக்கு 5 அதிரசம் வித்தேன்", "அவளுக்கு 5 முறுக்கு வித்தேன்", "sold 5 murukku to her",
+				"sold 5 murukku to a customer", "விளக்கு 5 வித்தேன்", "pathu murukku vithen")) {
+			assertThat(only(parse(said)).customer()).as(said).isNull();
+		}
+		assertThat(only(parse("கொலுசுக்கு ₹1000 செலவாச்சு")).customer()).isNull();
 	}
 
 	@Test

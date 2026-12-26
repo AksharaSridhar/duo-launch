@@ -20,6 +20,8 @@ class NumberWordsTests {
 		assertThat(NumberWords.toDigits("ரெண்டு கிலோ")).isEqualTo("2 கிலோ");
 		assertThat(NumberWords.toDigits("நூத்தி ஐம்பது ரூபாய்")).isEqualTo("150 ரூபாய்");
 		assertThat(NumberWords.toDigits("ஐநூறுக்கு வாங்கினேன்")).isEqualTo("500க்கு வாங்கினேன்");
+		assertThat(NumberWords.toDigits("ஆயிரத்துக்கு வித்தேன்")).isEqualTo("1000க்கு வித்தேன்");
+		assertThat(NumberWords.toDigits("பத்து பை")).isEqualTo("10 பை");
 		assertThat(NumberWords.toDigits("ரெண்டாயிரம் ஐநூறு")).isEqualTo("2500");
 		assertThat(NumberWords.toDigits("இருபத்தி அஞ்சு")).isEqualTo("25");
 		assertThat(NumberWords.toDigits("pathu murukku")).isEqualTo("10 murukku");

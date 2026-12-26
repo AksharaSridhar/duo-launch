@@ -34,6 +34,8 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	private static final Pattern EACH = Pattern.compile("(?<![\\p{L}\\p{M}])(each|apiece|per\\s+\\p{L}+|ஒவ்வொன்றும்)");
 
+	private static final Pattern TOTAL = Pattern.compile("total|altogether|மொத்த|சேர்த்து");
+
 	private static final Pattern FIRST_NUMBER = Pattern.compile(NUMBER);
 
 	private static final Pattern TAMIL = Pattern.compile("\\p{IsTamil}");
@@ -66,7 +68,8 @@ public class RuleBasedEntryParser implements EntryParser {
 			"costing", "cost", "costs", "only", "just", "also", "then", "yet", "நான்", "இன்று", "இன்னிக்கு",
 			"இன்னைக்கு", "அப்புறம்", "ஆனா", "அந்த", "இன்னும்", "அவ", "அவங்க", "அவர்", "தான்", "innaiku", "innaikku",
 			"inniki", "apram", "appuram", "aana", "antha", "innum", "ava", "avanga", "thaan", "naan", "total",
-			"totally", "around", "about", "சுமார்", "மொத்தம்");
+			"totally", "around", "about", "சுமார்", "மொத்தம்", "கிட்ட", "kitta",
+			"அவள்", "அவன்", "இவ", "இவள்", "என்கிட்ட", "எங்கிட்ட", "என்னிடம்", "enkitta", "engitta", "மீதி", "still");
 
 	/** Words that start a correction: "இல்ல இல்ல 6 தான்", "no no, only 6". */
 	private static final Set<String> CORRECTION = Set.of("no", "not", "sorry", "actually", "wait", "இல்ல", "இல்லை",
@@ -75,7 +78,16 @@ public class RuleBasedEntryParser implements EntryParser {
 	/** A customer still has to pay: "₹500 is yet to be given", "இன்னும் ₹400 கொடுக்கல". */
 	private static final Pattern OWED = Pattern.compile("yet to be (?:given|paid)|yet to (?:give|pay)|not (?:given|paid)"
 			+ "|unpaid|pending|balance|\\bowes?\\b|on credit|kudukala|kodukala|tharala|baaki|\\bbaki\\b|kadan"
-			+ "|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்");
+			+ "|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்"
+			+ "|(?:has|have|needs?) to (?:give|pay)|தர[ணன]ும்|(?:கொடுக்க|குடுக்க)[ணன]ும்|(?:தர|கொடுக்க) ?வேண்டு?"
+			+ "|tharanum|k[ou]du?kk?anum");
+
+	/** "நான் ₹50 தரணும்", "I have to pay": what she owes someone, which isn't a customer's balance. */
+	private static final Pattern SHE_OWES = Pattern
+		.compile("(?:^|\\s)(?:i|we|நான்|நாங்க|naan) .*(?:to (?:give|pay)|ணும்|னும்|வேண்டு?|anum)");
+
+	/** "From me", said before the customer's name: "என்கிட்ட தேவி 3 பை வாங்கினா". */
+	private static final Pattern FROM_ME = Pattern.compile("^(?:என்கிட்ட|எங்கிட்ட|என்னிடம்|enkitta|engitta) ");
 
 	/** Someone else buying is a sale for her: "Lakshmi bought", "அவ வாங்கினா". "வாங்கினேன்" is her buying. */
 	private static final Pattern CUSTOMER_BOUGHT = Pattern
@@ -93,6 +105,23 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	private static final Set<String> NOT_A_NAME = Set.of("i", "we", "she", "he", "they", "customer", "someone",
 			"today", "நான்", "நாங்க", "அவ", "அவங்க", "அவர்", "இன்னைக்கு", "இன்னிக்கு", "இன்று");
+
+	/** "Sold 3 bags to Devi". */
+	private static final Pattern SOLD_TO = Pattern.compile("\\bto (\\p{L}[\\p{L}\\p{M}]*)");
+
+	/** The ending that means "to": "தேவிக்கு", "Devi-க்கு", "தேவிகிட்ட", "devikku". */
+	private static final Pattern TO_ENDING = Pattern.compile("-?(?:க்கு|கிட்ட|kitta|k?ku)$");
+
+	/** Said after a name, to show respect: "தேவி அக்காவுக்கு". */
+	private static final Set<String> RESPECT = Set.of("அக்கா", "அம்மா", "ஆன்ட்டி", "மேடம்", "அண்ணா", "அண்ணன்", "akka",
+			"amma", "aunty", "madam", "anna");
+
+	/** Words with the same ending as "தேவிக்கு" that aren't a customer. */
+	private static final Set<String> NOT_SOLD_TO = Set.of("முறுக்கு", "விளக்கு", "சுக்கு", "பாக்கு", "தேக்கு", "சரக்கு",
+			"கணக்கு", "என்கிட்ட", "எங்கிட்ட", "enkitta", "engitta", "எனக்கு", "உனக்கு", "நமக்கு", "எங்களுக்கு", "அவளுக்கு", "அவனுக்கு", "அவருக்கு", "அவங்களுக்கு",
+			"அவர்களுக்கு", "ஒருத்தருக்கு", "ஒருவருக்கு", "யாருக்கு", "நாளைக்கு", "விலைக்கு", "லாபத்துக்கு", "நஷ்டத்துக்கு",
+			"மொத்தத்துக்கு", "வீட்டுக்கு", "கல்யாணத்துக்கு", "பிறந்தநாளுக்கு", "தீபாவளிக்கு", "பொங்கலுக்கு", "murukku",
+			"vilakku", "chukku", "enakku", "avalukku", "avangalukku", "avarukku", "naalaikku", "vilaikku");
 
 	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
@@ -136,7 +165,7 @@ public class RuleBasedEntryParser implements EntryParser {
 				continue;
 			}
 			boolean hasVerb = !typesIn(clause).isEmpty();
-			if (OWED.matcher(clause).find() && !kept.isEmpty() && (!hasVerb || typesIn(clause).equals(List.of(EntryType.SALE)))
+			if (OWED.matcher(clause).find() && !SHE_OWES.matcher(clause).find() && !kept.isEmpty() && (!hasVerb || typesIn(clause).equals(List.of(EntryType.SALE)))
 					&& !CUSTOMER_BOUGHT.matcher(clause).find()) {
 				owedNotes.put(kept.size() - 1, clause);
 				continue;
@@ -176,6 +205,9 @@ public class RuleBasedEntryParser implements EntryParser {
 			String clause = kept.get(i);
 			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
 			String customer = customerIn(clause);
+			if (customer == null && types.get(i) == EntryType.SALE) {
+				customer = soldTo(clause, products);
+			}
 			if (types.get(i) == EntryType.PAYMENT) {
 				// "Lakshmi paid ₹300 for 2 bags" is a sale she was paid for in full.
 				EntryType type = findProduct(clause, products) != null ? EntryType.SALE : EntryType.PAYMENT;
@@ -227,14 +259,16 @@ public class RuleBasedEntryParser implements EntryParser {
 		}
 
 		String unit = null;
-		String customerWord = customer == null ? null : customer.toLowerCase(Locale.ROOT);
+		Set<String> customerWords = customer == null ? Set.of()
+				: Set.of(customer.toLowerCase(Locale.ROOT).split(" "));
 		List<String> itemWords = new ArrayList<>();
 		for (String word : rest.strip().split("\\s+")) {
 			if (UNITS.containsKey(word)) {
 				unit = UNITS.get(word);
 				continue;
 			}
-			if (word.isEmpty() || FILLER.contains(word) || word.equals(customerWord) || findType(word) != null
+			if (word.isEmpty() || FILLER.contains(word) || customerWords.contains(word)
+					|| customerWords.contains(withoutTo(word)) || findType(word) != null
 					|| OWED.matcher(word).find()) {
 				continue;
 			}
@@ -252,6 +286,12 @@ public class RuleBasedEntryParser implements EntryParser {
 			itemName = product.getName();
 			if (type == EntryType.SALE && amount == null && quantity != null) {
 				amount = product.getPrice().multiply(quantity);
+			}
+			// "3 key chains for ₹50" when one costs ₹80: too little for all three, so it is the price of each.
+			else if (type == EntryType.SALE && !each && amount != null && quantity != null
+					&& quantity.compareTo(BigDecimal.ONE) > 0 && amount.compareTo(product.getPrice()) <= 0
+					&& !TOTAL.matcher(clause).find() && !PAID.matcher(clause).find() && !OWED.matcher(clause).find()) {
+				amount = amount.multiply(quantity);
 			}
 		}
 		if (type == EntryType.MADE) {
@@ -358,7 +398,7 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	/** The name before "bought" or "வாங்கினா", when someone else bought from her. */
 	private static String customerIn(String clause) {
-		Matcher match = CUSTOMER_BOUGHT.matcher(clause);
+		Matcher match = CUSTOMER_BOUGHT.matcher(FROM_ME.matcher(clause).replaceFirst(""));
 		if (!match.find() || match.group(1) == null) {
 			return null;
 		}
@@ -367,6 +407,55 @@ public class RuleBasedEntryParser implements EntryParser {
 			return null;
 		}
 		return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+	}
+
+	/** Who she sold to: "தேவிக்கு 3 பை வித்தேன்", "sold 3 bags to Devi". Null when she didn't say. */
+	private static String soldTo(String clause, List<Product> products) {
+		Matcher english = SOLD_TO.matcher(clause);
+		if (english.find() && isName(english.group(1)) && !isProductWord(english.group(1), products)) {
+			return capitalise(english.group(1));
+		}
+		String[] words = clause.split("\\s+");
+		for (int i = 0; i < words.length; i++) {
+			String word = words[i];
+			String name = withoutTo(word);
+			// "தேவி கிட்ட" has the ending as its own word.
+			int at = name.isEmpty() && i > 0 ? i - 1 : i;
+			if (at < i) {
+				name = words[at];
+			}
+			boolean counted = at > 0 && words[at - 1].matches(".*\\d");
+			if (name.equals(word) || name.length() < 2 || counted || NOT_SOLD_TO.contains(word) || !isName(name)
+					|| name.startsWith("ரூபா") || name.startsWith("rup") || name.startsWith("roob")
+					|| isProductWord(word, products) || isProductWord(name, products)) {
+				continue;
+			}
+			if (RESPECT.contains(name) && at > 0 && isName(words[at - 1]) && !isProductWord(words[at - 1], products)) {
+				return capitalise(words[at - 1]) + " " + name;
+			}
+			return capitalise(name);
+		}
+		return null;
+	}
+
+	/** "தேவிக்கு" to "தேவி". Also undoes the sound Tamil adds in between: "பிரியாவுக்கு", "குமாருக்கு", "செல்வத்துக்கு". */
+	private static String withoutTo(String word) {
+		String name = TO_ENDING.matcher(word).replaceFirst("");
+		if (name.equals(word)) {
+			return word;
+		}
+		return name.replaceAll("(?<=[ாேோைa-z])வு$|(?<=a)vu$", "")
+			.replaceAll("(?<=[ரஷஸ])ு$|(?<=[க-ஹ]ன)ு$", "்")
+			.replaceAll("(?<!மு)த்து$", "ம்")
+			.replaceAll("(?<=[rnsh])u$", "");
+	}
+
+	private static boolean isProductWord(String word, List<Product> products) {
+		return products.stream()
+			.flatMap(product -> Stream.of(product.getName(), product.getTamilName()))
+			.filter(name -> name != null)
+			.flatMap(name -> Arrays.stream(normalise(name).split("\\s+")))
+			.anyMatch(word::equals);
 	}
 
 	static List<Problem> findProblems(EntryType type, Product product, String itemName, BigDecimal quantity,
