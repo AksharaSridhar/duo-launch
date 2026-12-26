@@ -440,7 +440,8 @@ class DuoLaunchApplicationTests {
 		}
 		send(new MockHttpSession(), post("/api/entries"), sale(murukku)).andExpect(status().isUnauthorized());
 		for (String url : new String[] { "/app.js", "/style.css", "/logo.svg", "/manifest.json", "/icon-180.png",
-				"/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/welcome.svg", "/hills.svg", "/craft.svg", "/kolam.svg", "/records.svg",
+				"/icon-192.png", "/icon-512.png", "/icon-maskable.png", "/welcome.svg", "/hills.svg", "/craft.svg", "/kolam.svg", "/records.svg", "/schemes.svg", "/week.svg", "/loan.svg",
+				"/scheme-kkt.svg", "/scheme-mudra.svg", "/scheme-pmfme.svg", "/scheme-twees.svg",
 				"/products.svg", "/profile.svg", "/comfortaa.woff2", "/comfortaa-licence.txt" }) {
 			mvc.perform(get(url)).andExpect(status().isOk());
 		}

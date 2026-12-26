@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <!-- A loan for any small business: a little shop with its shutter up, and coins. -->
+  <rect width="160" height="120" fill="#e4dafa"/><path d="M0 98H160V120H0z" fill="#b79be0"/>
+  <rect x="26" y="40" width="84" height="58" fill="#fff"/><rect x="34" y="58" width="42" height="26" fill="#fde9bd"/><rect x="82" y="58" width="20" height="40" fill="#57317f"/>
+  <path d="M34 84H76V90H34z" fill="#6f439f"/><circle cx="43" cy="77" r="6" fill="#d9368b"/><circle cx="55" cy="77" r="6" fill="#2f8f7f"/><circle cx="67" cy="77" r="6" fill="#f2b632"/>
+  <path d="M24 22H112L118 42H18z" fill="#d9368b"/><path d="M41 22H58L57 42H37zM76 22H94L99 42H77z" fill="#fff"/>
+  <path d="M18 42h20a10 9 0 0 1-20 0M58 42h20a10 9 0 0 1-20 0M98 42h20a10 9 0 0 1-20 0" fill="#d9368b"/><path d="M38 42h20a10 9 0 0 1-20 0M78 42h20a10 9 0 0 1-20 0" fill="#f6effd"/>
+  <rect x="112" y="94" width="34" height="8" rx="4" fill="#dc9c1f"/><rect x="114" y="86" width="34" height="8" rx="4" fill="#f2b632"/><rect x="112" y="78" width="34" height="8" rx="4" fill="#dc9c1f"/>
+  <circle cx="130" cy="61" r="15" fill="#f2b632"/><circle cx="130" cy="61" r="11.5" fill="none" stroke="#dc9c1f" stroke-width="2"/><path d="M125 55H135M125 59H135M125 55H128a4 4 0 0 1 0 8H125L132 69" fill="none" stroke="#57317f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

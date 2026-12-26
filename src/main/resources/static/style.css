@@ -27,6 +27,9 @@
   --soft: rgb(250 248 253 / .3);
   --records-sky: linear-gradient(#ece2fb, #fdefe4);
   --products-sky: linear-gradient(#dff2ec, #fdf2da);
+  --schemes-sky: linear-gradient(#dcecfa, #fdf0e0);
+  --week-sky: linear-gradient(#fdeedd, #fbe3ec);
+  --loan-sky: linear-gradient(#e8e2fb, #fbf1dc);
   --profile-sky: linear-gradient(#fce4ee, #ffe9cc);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Tamil MN", "Noto Serif Tamil", "Noto Serif", serif;
 }
@@ -57,6 +60,9 @@
   --soft: rgb(18 10 30 / .5);
   --records-sky: linear-gradient(#170f26, #321b50);
   --products-sky: linear-gradient(#0f1a1f, #1c3f3e);
+  --schemes-sky: linear-gradient(#101629, #1d3a55);
+  --week-sky: linear-gradient(#1f1122, #4a2338);
+  --loan-sky: linear-gradient(#140f28, #33225a);
   --profile-sky: linear-gradient(#1f1024, #55263f);
 }
 
@@ -252,6 +258,9 @@ nav button[aria-current] svg { fill: var(--notice); }
 /* ---- Pages after login ---- */
 /* Each page has its own wallpaper. It stays still at the bottom while the page scrolls over it. */
 [data-view="records"] { --scene: url(records.svg); --sky: var(--records-sky); }
+[data-view="week"] { --scene: url(week.svg); --sky: var(--week-sky); }
+[data-view="loan"] { --scene: url(loan.svg); --sky: var(--loan-sky); }
+[data-view="schemes"] { --scene: url(schemes.svg); --sky: var(--schemes-sky); }
 [data-view="products"] { --scene: url(products.svg); --sky: var(--products-sky); }
 [data-view="profile"] { --scene: url(profile.svg); --sky: var(--profile-sky); }
 body:not([data-view="welcome"])::before {
@@ -393,14 +402,17 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #week .bar small { color: var(--muted); }
 
 /* Government schemes: a few questions, then a card for each scheme. */
-#schemes .bar { margin-bottom: .75rem; }
 #schemeForm h2 { margin: 0; }
 #schemeQuestions { display: grid; gap: .9rem; }
 #schemeForm .actions { justify-content: center; }
 /* The margin keeps the first result clear of the header that stays at the top. */
 #schemeResults { display: grid; gap: .9rem; margin-top: 1rem; scroll-margin-top: 5.5rem; }
 #schemeResults:focus { outline: none; }
+.scheme-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; list-style: none; text-align: center; }
+.scheme-kinds img { display: block; width: 100%; height: auto; margin-bottom: .35rem; border-radius: .8rem; }
+.scheme-kinds span { display: block; font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
 .scheme { padding: 1.15rem; }
+.scheme img { float: right; width: 6.5rem; height: auto; margin: 0 0 .5rem .85rem; border-radius: .8rem; }
 .scheme h3 { margin: .35rem 0 .2rem; }
 .scheme p { margin: .3rem 0; }
 .scheme h4 { margin: .8rem 0 .2rem; font-size: .9rem; }

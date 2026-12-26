@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <!-- Craft work: a clay pot on the wheel, a reel of thread and a needle. -->
+  <rect width="160" height="120" fill="#fde6d3"/><path d="M0 98H160V120H0z" fill="#e8b98f"/>
+  <ellipse cx="66" cy="96" rx="44" ry="8" fill="#6f439f"/><ellipse cx="66" cy="92" rx="44" ry="8" fill="#8f4fc9"/>
+  <path d="M50 34H82L78 44Q100 54 96 72Q92 90 80 92H52Q40 90 36 72Q32 54 54 44z" fill="#c8623a"/><ellipse cx="66" cy="34" rx="17" ry="4.5" fill="#8f3f22"/>
+  <path d="M37 64q7 7 14.5 0t14.5 0t14.5 0t14.5 0" fill="none" stroke="#fde6d3" stroke-width="3.5" stroke-linecap="round"/><path d="M39 78H93" stroke="#f2b632" stroke-width="4"/>
+  <rect x="112" y="58" width="30" height="6" rx="3" fill="#57317f"/><rect x="116" y="64" width="22" height="28" fill="#d9368b"/><path d="M116 70l22 3M116 77l22 3M116 84l22 3" stroke="#f28abb" stroke-width="2.5"/><rect x="112" y="92" width="30" height="6" rx="3" fill="#57317f"/>
+  <path d="M138 80Q152 84 146 60T128 30" fill="none" stroke="#d9368b" stroke-width="2.5" stroke-linecap="round"/><path d="M128 30L112 16" stroke="#6b6478" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

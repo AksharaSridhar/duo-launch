@@ -28,6 +28,7 @@ const words = {
     TWEES: 'Tamil Nadu Women Entrepreneurs Empowerment Scheme (TWEES)',
     TWEESgives: 'For a new business costing up to ₹10 lakh. The government pays 25%, up to ₹2 lakh. You put in 5%, and a bank lends the rest. No security is needed. One person per family.',
     TWEESpapers: 'Aadhaar, ration card, community certificate, project report, price quotation with the seller’s GST number, passport photo, bank passbook',
+    kindCraft: 'Craft work', kindNew: 'New business', kindAny: 'Any small business',
     KKT: 'Kalaignar Kaivinai Thittam (KKT)',
     KKTgives: 'A loan for craft and skilled workers. The government pays 25% of the loan, up to ₹50,000.',
     KKTpapers: 'Aadhaar, project report, welfare board card if you are a member',
@@ -189,6 +190,7 @@ const words = {
     TWEES: 'தமிழ்நாடு மகளிர் தொழில்முனைவோர் திட்டம் (TWEES)',
     TWEESgives: '₹10 லட்சம் வரை செலவாகும் புதிய தொழிலுக்கு. அரசு 25% தரும், அதிகபட்சம் ₹2 லட்சம். நீங்கள் 5% போட வேண்டும்; மீதி வங்கிக் கடன். பிணை தேவையில்லை. ஒரு குடும்பத்தில் ஒருவருக்கு மட்டும்.',
     TWEESpapers: 'ஆதார், ரேஷன் அட்டை, சாதிச் சான்றிதழ், திட்ட அறிக்கை, விற்பனையாளர் GST எண்ணுடன் விலைப்புள்ளி, புகைப்படம், வங்கிக் கணக்குப் புத்தகம்',
+    kindCraft: 'கைவினை', kindNew: 'புதிய தொழில்', kindAny: 'எந்தச் சிறுதொழிலும்',
     KKT: 'கலைஞர் கைவினைத் திட்டம் (KKT)',
     KKTgives: 'கைவினைஞர்களுக்கான கடன். கடனில் 25% அரசு தரும், அதிகபட்சம் ₹50,000.',
     KKTpapers: 'ஆதார், திட்ட அறிக்கை, நலவாரிய உறுப்பினராக இருந்தால் அதன் அட்டை',
@@ -1494,6 +1496,7 @@ function drawSchemes() {
 function drawSchemeResults() {
   $('schemeResults').replaceChildren(...(!schemeMatches ? [] : [
     ...schemeMatches.map(({ scheme, fit, reasons }) => element('article', { className: 'card scheme' },
+      element('img', { src: `scheme-${scheme.toLowerCase()}.svg`, alt: '', width: 160, height: 120 }),
       element('span', { className: `fit ${fit}`, textContent: t(fit) }),
       element('h3', { textContent: t(scheme) }),
       ...(reasons.length ? [element('ul', {}, ...reasons.map(reason => element('li', { textContent: t(reason) })))] : []),
