@@ -88,6 +88,25 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void remindsWhenAProductRunsLow() throws Exception {
+		saveMurukku("12", "10").andExpect(jsonPath("$.low").value(false));
+		send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		mvc.perform(get("/api/products").session(lakshmi)).andExpect(jsonPath("$[0].low").value(false));
+		send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		mvc.perform(get("/api/products").session(lakshmi))
+			.andExpect(jsonPath("$[0].stock").value(10))
+			.andExpect(jsonPath("$[0].low").value(true));
+		saveMurukku("0", "null").andExpect(jsonPath("$.low").value(false));
+		saveMurukku("0", "0").andExpect(jsonPath("$.low").value(true));
+		saveMurukku("5", "-1").andExpect(status().isBadRequest());
+	}
+
+	private ResultActions saveMurukku(String stock, String lowAt) throws Exception {
+		return send(lakshmi, put("/api/products/" + murukku),
+				"{\"name\":\"Murukku\",\"price\":30,\"cost\":18,\"stock\":%s,\"lowAt\":%s}".formatted(stock, lowAt));
+	}
+
+	@Test
 	void oneBadLineSavesNothing() throws Exception {
 		send(lakshmi, post("/api/entries"), """
 				{"lines":[{"type":"SALE","productId":%d,"quantity":10,"amount":300},

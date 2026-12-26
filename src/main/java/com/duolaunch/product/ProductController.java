@@ -39,7 +39,8 @@ public class ProductController {
 	public record ProductRequest(@NotBlank @Size(max = 100) String name, @Size(max = 100) String tamilName,
 			@NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal price,
 			@NotNull @PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal cost,
-			@NotNull @Digits(integer = 8, fraction = 3) BigDecimal stock) {
+			@NotNull @Digits(integer = 8, fraction = 3) BigDecimal stock,
+			@PositiveOrZero @Digits(integer = 8, fraction = 3) BigDecimal lowAt) {
 
 		String cleanName() {
 			return name.strip();
@@ -59,8 +60,10 @@ public class ProductController {
 	@ResponseStatus(HttpStatus.CREATED)
 	Product create(@AuthenticationPrincipal SignedInOwner owner, @Valid @RequestBody ProductRequest request) {
 		requireNameIsFree(owner, request.cleanName(), null);
-		return products.save(new Product(accounts.getReferenceById(owner.id()), request.cleanName(),
-				request.cleanTamilName(), request.price(), request.cost(), request.stock()));
+		Product product = new Product(accounts.getReferenceById(owner.id()), request.cleanName(),
+				request.cleanTamilName(), request.price(), request.cost(), request.stock());
+		product.remindAt(request.lowAt());
+		return products.save(product);
 	}
 
 	@PutMapping("/{id}")
@@ -72,6 +75,7 @@ public class ProductController {
 		requireNameIsFree(owner, request.cleanName(), id);
 		product.update(request.cleanName(), request.cleanTamilName(), request.price(), request.cost(),
 				request.stock());
+		product.remindAt(request.lowAt());
 		return product;
 	}
 

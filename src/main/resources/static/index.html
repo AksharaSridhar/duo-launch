@@ -69,8 +69,23 @@
     <div id="business" hidden>
       <span id="badge" aria-hidden="true"></span>
       <strong id="businessTitle"></strong>
+      <div id="bell">
+        <button type="button" id="bellButton" aria-expanded="false" aria-controls="bellMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>
+          <span id="bellCount" aria-hidden="true" hidden></span>
+        </button>
+        <div id="bellMenu" hidden>
+          <h2 data-t="notifications"></h2>
+          <div id="bellList"></div>
+          <div id="bellActions">
+            <button type="button" id="bellRead" class="plain" data-t="markRead"></button>
+            <button type="button" id="bellClear" class="plain" data-t="clear"></button>
+          </div>
+        </div>
+      </div>
     </div>
     <p id="notice" role="status" hidden></p>
+    <div id="alerts" role="status"></div>
 
     <main id="welcome" hidden>
       <section class="hero">
@@ -316,6 +331,7 @@
           <label><span data-t="cost"></span><input name="cost" type="number" inputmode="decimal" min="0" max="99999999" step="0.01" required></label>
           <label><span data-t="stock"></span><input name="stock" type="number" step="any" required></label>
         </div>
+        <label><span data-t="lowAt"></span><input name="lowAt" type="number" inputmode="decimal" min="0" max="99999999" step="any" value="3"><small data-t="lowAtNote"></small></label>
         <div class="actions">
           <button type="button" id="cancelProduct" data-t="cancel" hidden></button>
           <button class="primary" data-t="save"></button>

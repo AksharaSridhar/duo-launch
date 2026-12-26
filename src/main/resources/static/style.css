@@ -18,6 +18,7 @@
   --loss-text: #b3262a;
   --gold: #c08a1e;
   --notice: #efe6fa;
+  --alert: #ffe3e3;
   --ask: #fdeaf6;
   --ask-edge: #b0237f;
   --shadow: 0 1.25rem 3rem -1.25rem rgb(47 20 80 / .28);
@@ -47,6 +48,7 @@
   --loss-text: #ff8a8b;
   --gold: #e0b04c;
   --notice: #33244a;
+  --alert: #48232e;
   --ask: #45203b;
   --ask-edge: #f07ac4;
   --shadow: 0 1.25rem 3rem -1rem rgb(0 0 0 / .6);
@@ -165,6 +167,37 @@ form.card { display: grid; gap: .9rem; padding: 1.15rem; }
   font-size: .95rem;
   cursor: pointer;
 }
+/* Low stock: one light red message for each product, as wide as the cards, and see-through so the page still shows. */
+#alerts {
+  position: fixed;
+  z-index: 4;
+  top: 4.4rem;
+  left: 50%;
+  display: grid;
+  gap: .4rem;
+  width: min(31.7rem, 100% - 2.3rem);
+  transform: translateX(-50%);
+}
+#notice:not([hidden]) + #alerts { top: 7.7rem; }
+#alerts > * {
+  border: 1px solid var(--loss-text);
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--alert) 65%, transparent);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  /* A soft edge in the same red keeps the words clear of what shows through. */
+  text-shadow: 0 0 2px var(--alert), 0 0 4px var(--alert), 0 0 6px var(--alert), 0 0 9px var(--alert);
+  cursor: pointer;
+}
+#alerts > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .3rem 1rem; border-left-width: .4rem; box-shadow: var(--shadow); }
+#alerts p { display: flex; flex-wrap: wrap; gap: 0 .75rem; min-width: 0; font-size: .95rem; line-height: 1.4; }
+#alerts strong { font-weight: 700; }
+#alerts :is(span, small) { color: var(--loss-text); font-weight: 600; }
+#alerts i { font-style: normal; }
+/* Kept short on a phone, where the longer Tamil words would take three lines. */
+@media (max-width: 30rem) { #alerts i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+#alerts button { flex: none; min-height: 2.4rem; font-size: .88rem; }
+#alerts small { justify-self: center; padding: 0 .75rem; }
 
 /* Kolam: the mask draws the lines, the background gives them the theme's colour. */
 .kolam { height: 1.25rem; background: var(--gold); -webkit-mask: url(kolam.svg) center / 1.25rem repeat-x; mask: url(kolam.svg) center / 1.25rem repeat-x; }
@@ -234,6 +267,24 @@ body:not([data-view="welcome"]) :is(.card, input, select, textarea) { scroll-mar
 #business { display: flex; align-items: center; gap: .65rem; min-height: 2.6rem; margin-bottom: .9rem; }
 #badge { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--gold); border-radius: 50%; background: var(--card); color: var(--accent); font: 700 1rem Comfortaa, var(--serif); }
 #businessTitle { min-width: 0; font: 700 1.25rem/1.3 Comfortaa, var(--serif); overflow-wrap: anywhere; }
+/* The bell sits at the end of her business name. Its number is how many products are running low. */
+#bell { position: relative; flex: none; margin-left: auto; }
+#bellButton { position: relative; display: grid; place-items: center; width: 2.6rem; padding: 0; color: var(--accent); }
+#bellButton svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#bellCount { position: absolute; top: -.3rem; right: -.3rem; min-width: 1.25rem; padding: 0 .3rem; border-radius: 99rem; background: #b3262a; color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.25rem; text-align: center; }
+#bellMenu { position: absolute; z-index: 1; top: calc(100% + .5rem); right: 0; width: min(20rem, calc(100vw - 2.3rem)); max-height: min(24rem, 60vh); overflow-y: auto; padding: .35rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--card); box-shadow: var(--shadow); }
+#bellMenu h2 { padding: .5rem .75rem; font-size: 1rem; }
+#bellMenu p { padding: .25rem .75rem .75rem; color: var(--muted); }
+#bellList button { position: relative; display: block; width: 100%; padding: .5rem .75rem; border: 0; border-radius: .6rem; background: none; text-align: left; }
+#bellList button:hover { background: var(--notice); }
+#bellMenu :is(strong, small) { display: block; line-height: 1.45; }
+#bellList strong { font-weight: 400; }
+#bellList .new { padding-right: 2rem; }
+#bellList .new strong { font-weight: 600; }
+#bellList .new small { color: var(--loss-text); }
+#bellList .new::after { position: absolute; top: 50%; right: .85rem; width: .55rem; height: .55rem; translate: 0 -50%; border-radius: 50%; background: var(--loss-text); content: ""; }
+#bellActions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .35rem; padding: .15rem .5rem 0; border-top: 1px solid var(--line); }
+#bellClear { margin-left: auto; }
 body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem 18rem; }
 #records, #products, #profile { display: grid; gap: 1.15rem; }
 
@@ -251,7 +302,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #week h3.inset { margin: 0; padding: .9rem 1.15rem .25rem; }
 #week .card + .card, #week .tiles + .card { margin-top: 1rem; }
 .chart { padding: 1rem 1.15rem; }
-.bars { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 13rem; }
+.bars { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 13rem; }
 .bars .zero-line { position: absolute; z-index: 1; right: 0; left: 0; height: 1px; background: var(--edge); pointer-events: none; }
 .bars button { position: relative; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: default; }
 .bars button:hover, .bars button:focus-visible { background: var(--line); }
@@ -432,6 +483,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 /* The + and − say the same thing, for anyone who can't tell the colours apart. */
 .list .money.in { color: var(--gain-text); }
 .list .money.out { color: var(--loss-text); }
+.list .low { color: var(--loss-text); font-weight: 600; }
 .list .empty { color: var(--muted); }
 /* The last row of the card, so it is never lost against the wallpaper. */
 #moreEntries:not([hidden]) { display: block; width: 100%; min-height: 3rem; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; background: none; color: var(--accent); font-weight: 600; }
@@ -510,7 +562,10 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
     background: var(--card);
   }
   body:not([data-view="welcome"]) .content { width: 100%; max-width: 44rem; padding: .7rem 2rem 20rem; }
+  #alerts { left: calc(50% + var(--side) / 2); width: min(40rem, 100% - var(--side) - 4rem); }
   #business { padding-right: 5.5rem; }
+  /* From here the page is clear of the buttons in the corner. */
+  @media (min-width: 72rem) { #business { padding-right: 0; } }
   body:not([data-view="welcome"]) .tools { position: absolute; }
   body:not([data-view="welcome"])::before { inset: 0 0 0 var(--side); }
   body:not([data-view="welcome"]) header { min-height: 0; padding: 0; }

@@ -68,7 +68,10 @@ class DemoDataTests {
 			.andExpect(jsonPath("$.months[0].sales").value(org.hamcrest.Matchers.greaterThan(5000.0)))
 			.andExpect(jsonPath("$.toCollect").value(1250));
 		mvc.perform(get("/api/products").session(session))
-			.andExpect(jsonPath("$[?(@.name == 'Coaster set')].stock").value(org.hamcrest.Matchers.contains(2.0)));
+			.andExpect(jsonPath("$[?(@.name == 'Coaster set')].stock").value(org.hamcrest.Matchers.contains(2.0)))
+			// Two things run low, so the reminder shows.
+			.andExpect(jsonPath("$[?(@.low == true)].name")
+				.value(org.hamcrest.Matchers.contains("Baby cap", "Coaster set")));
 	}
 
 }

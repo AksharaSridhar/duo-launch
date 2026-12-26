@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = { "owner_id", "name" }))
@@ -40,6 +41,11 @@ public class Product {
 	@Column(nullable = false, precision = 12, scale = 3)
 	private BigDecimal stock;
 
+	/** She is reminded once this many or fewer are left. Empty means no reminder. Older products get the default. */
+	@Column(precision = 12, scale = 3)
+	@ColumnDefault("3")
+	private BigDecimal lowAt = BigDecimal.valueOf(3);
+
 	protected Product() {
 	}
 
@@ -59,6 +65,10 @@ public class Product {
 
 	public void changeStock(BigDecimal change) {
 		stock = stock.add(change);
+	}
+
+	public void remindAt(BigDecimal lowAt) {
+		this.lowAt = lowAt;
 	}
 
 	public Long getId() {
@@ -83,6 +93,15 @@ public class Product {
 
 	public BigDecimal getStock() {
 		return stock;
+	}
+
+	public BigDecimal getLowAt() {
+		return lowAt;
+	}
+
+	/** Whether it is time to make more. */
+	public boolean isLow() {
+		return lowAt != null && stock.compareTo(lowAt) <= 0;
 	}
 
 }

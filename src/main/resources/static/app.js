@@ -77,6 +77,9 @@ const words = {
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
     showMore: count => `Show ${count} more`, showLess: 'Show less', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
     profitEach: 'Profit on each', checkStock: 'Please count your stock',
+    notifications: 'Notifications', noNotifications: 'Nothing new', markRead: 'Mark as read', clear: 'Clear',
+    runningLow: 'Running low', left: '{n} left', noneLeft: 'None left',
+    lowAt: 'Remind me when this many are left', lowAtNote: 'Leave it empty for no reminder.',
     fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
     metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
@@ -187,6 +190,9 @@ const words = {
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
     showMore: count => `மேலும் ${count} காட்டு`, showLess: 'குறைவாகக் காட்டு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
     profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
+    notifications: 'அறிவிப்புகள்', noNotifications: 'புதிதாக எதுவும் இல்லை', markRead: 'படித்ததாகக் குறி', clear: 'நீக்கு',
+    runningLow: 'கையிருப்பு குறைகிறது', left: '{n} மீதி உள்ளது', noneLeft: 'தீர்ந்துவிட்டது',
+    lowAt: 'இத்தனை மீதி இருக்கும்போது நினைவூட்டு', lowAtNote: 'நினைவூட்டல் வேண்டாம் என்றால் காலியாக விடவும்.',
     fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
     metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
@@ -281,7 +287,30 @@ function notice(key) {
   clearTimeout(noticeTimer);
   $('notice').hidden = !key;
   $('notice').textContent = key ? t(key) : '';
-  if (key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(notice, 3000);
+  lowAlerts([]);
+  if (key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(hideNotice, 3000);
+}
+
+function hideNotice() {
+  $('notice').hidden = true;
+}
+
+let alertTimer;
+
+/** A message of its own for each product running low, below any other notice. Tapping one closes only that one. */
+function lowAlerts(low) {
+  clearTimeout(alertTimer);
+  $('alerts').replaceChildren(...low.slice(0, 3).map(product => {
+    const alert = element('div', { onclick: () => alert.remove() },
+      element('p', {},
+        element('strong', { textContent: productName(product) }),
+        element('span', {}, element('i', { textContent: `${t('runningLow')} · ` }), stockLeft(product))),
+      element('button', { type: 'button', className: 'plain', textContent: t('clear'), onclick: () => markSeen(true, [product]) }));
+    return alert;
+  }));
+  // More than three would cover the page. The bell has them all.
+  if (low.length > 3) $('alerts').append(element('small', { textContent: `+${low.length - 3}` }));
+  if (low.length) alertTimer = setTimeout(lowAlerts, 10000, []);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
@@ -316,10 +345,12 @@ function drawTheme() {
   $('theme').setAttribute('aria-label', $('theme').title);
 }
 
-/** The profile button opens two choices: her profile, or log out. */
-function openMe(open) {
-  $('meMenu').hidden = !open;
-  $('meButton').setAttribute('aria-expanded', open);
+/** Opens the profile choices ('me') or the notifications ('bell') and closes the other. With no name, closes both. */
+function openMenu(name) {
+  for (const menu of ['me', 'bell']) {
+    $(menu + 'Menu').hidden = menu !== name;
+    $(menu + 'Button').setAttribute('aria-expanded', menu === name);
+  }
 }
 
 function show(view) {
@@ -331,7 +362,7 @@ function show(view) {
   document.querySelectorAll('nav button').forEach(button =>
     button.toggleAttribute('aria-current', button.dataset.view === menu));
   $('meButton').toggleAttribute('aria-current', view === 'profile');
-  openMe(false);
+  openMenu();
 }
 
 function translate() {
@@ -469,13 +500,80 @@ function drawProductForm() {
   $('productTitle').textContent = t(editing ? 'editProduct' : 'addProduct');
 }
 
+/** How many are left. Below zero means a batch was never written down, so she is asked to count. */
+function stockLeft({ stock }) {
+  return stock < 0 ? t('checkStock') : stock === 0 ? t('noneLeft') : t('left').replace('{n}', stock);
+}
+
+const lowProducts = () => products.filter(product => product.low).sort((a, b) => a.stock - b.stock);
+
+/**
+ * What she has already read or cleared, kept on this device by product: the stock at that time, and whether it was cleared.
+ * Selling more of it, or running low again after a new batch, makes it new again.
+ */
+let seen = JSON.parse(localStorage.getItem('seenLow') ?? '{}');
+
+function keepSeen() {
+  localStorage.setItem('seenLow', JSON.stringify(seen));
+}
+
+/** Forgets what is no longer low, and follows stock that went up a little, so the next sale counts as new. */
+function updateSeen() {
+  for (const product of products) {
+    if (!product.low) delete seen[product.id];
+    else if (seen[product.id]?.stock < product.stock) seen[product.id].stock = product.stock;
+  }
+  keepSeen();
+}
+
+const isNew = product => !seen[product.id] || product.stock < seen[product.id].stock;
+
+function markSeen(cleared, low = lowProducts()) {
+  for (const { id, stock } of low) seen[id] = { stock, cleared: cleared || !!seen[id]?.cleared && seen[id].stock <= stock };
+  keepSeen();
+  drawBell();
+  $('bellButton').focus({ preventScroll: true });
+}
+
+/** The bell counts what is newly running low, which Java decides. Read ones stay in the list until cleared or restocked. */
+function drawBell() {
+  updateSeen();
+  const low = lowProducts().filter(product => isNew(product) || !seen[product.id].cleared);
+  const count = low.filter(isNew).length;
+  $('bellCount').hidden = !count;
+  $('bellCount').textContent = count;
+  $('bellButton').title = t('notifications');
+  $('bellButton').setAttribute('aria-label', t('notifications') + (count ? `: ${count}` : ''));
+  $('bellActions').hidden = !low.length;
+  $('bellRead').hidden = !count;
+  $('bellList').replaceChildren(...low.map(product => element('button', {
+    type: 'button',
+    className: isNew(product) ? 'new' : '',
+    onclick: () => {
+      notice();
+      show('products');
+      editProduct(product);
+    }
+  },
+    element('strong', { textContent: productName(product) }),
+    element('small', { textContent: `${t('runningLow')} · ${stockLeft(product)}` }))));
+  if (!low.length) $('bellList').append(element('p', { textContent: t('noNotifications') }));
+}
+
+/** What the records just saved left low, to tell her at once. `before` is the products as they were. */
+function justRanLow(before) {
+  return lowProducts().filter(product => product.stock < before.find(({ id }) => id === product.id)?.stock);
+}
+
 function drawProducts() {
   drawProductForm();
+  drawBell();
   $('productList').replaceChildren(...products.map(product => element('li', {},
     element('div', {},
       element('strong', { textContent: productName(product) }),
       element('small', { textContent: `${t('profitEach')}: ${rupees(product.price - product.cost)}` }),
-      element('small', { textContent: `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : ''}` })),
+      element('small', { className: product.low ? 'low' : '', textContent:
+        `${t('stock')}: ${product.stock}${product.stock < 0 ? ' · ' + t('checkStock') : product.low ? ' · ' + t('runningLow') : ''}` })),
     element('button', { type: 'button', textContent: t('edit'), onclick: () => editProduct(product) }))));
   if (!products.length) $('productList').append(element('li', { className: 'empty', textContent: t('noProducts') }));
 }
@@ -1255,7 +1353,7 @@ function editProduct(product) {
   adding = false;
   const form = $('product');
   form.reset();
-  if (product) for (const key of ['name', 'tamilName', 'price', 'cost', 'stock']) form.elements[key].value = product[key] ?? '';
+  if (product) for (const key of ['name', 'tamilName', 'price', 'cost', 'stock', 'lowAt']) form.elements[key].value = product[key] ?? '';
   drawProductForm();
   if (product) form.elements.name.focus();
 }
@@ -1421,12 +1519,14 @@ $('check').onsubmit = event => {
     drafts = [];
     $('text').value = '';
     drawDrafts();
+    const before = products;
     await refresh();
     notice('saved');
+    lowAlerts(justRanLow(before));
   });
 };
 
-$('notice').onclick = () => notice();
+$('notice').onclick = hideNotice;
 $('goSignUp').onclick = () => goToAccess(true);
 $('goLogIn').onclick = () => goToAccess(false);
 
@@ -1456,6 +1556,7 @@ $('access').onsubmit = event => {
     const owner = await api(signingUp ? 'account/signup' : 'account/login', details);
     form.reset();
     await signedIn(owner);
+    lowAlerts(lowProducts().filter(isNew));
   }, { 400: 'weakPin', 401: 'wrongLogin', 409: 'mobileTaken', 429: 'locked' });
 };
 
@@ -1480,19 +1581,27 @@ $('pin').onsubmit = event => {
   }, { 400: 'weakPin', 422: 'wrongPin', 429: 'locked' });
 };
 
-$('meButton').onclick = () => openMe($('meMenu').hidden);
+$('meButton').onclick = () => openMenu($('meMenu').hidden && 'me');
+$('bellButton').onclick = () => {
+  // The pop-ups would cover the list they are about.
+  notice();
+  openMenu($('bellMenu').hidden && 'bell');
+};
 $('goProfile').onclick = () => { notice(); show('profile'); };
-// A tap anywhere else, or Escape, closes the two choices.
-document.addEventListener('click', event => { if (!$('me').contains(event.target)) openMe(false); });
+$('bellRead').onclick = () => markSeen(false);
+$('bellClear').onclick = () => markSeen(true);
+// A tap anywhere else, or Escape, closes them.
+document.addEventListener('click', event => { if (!event.target.closest('#me, #bell')) openMenu(); });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || $('meMenu').hidden) return;
-  openMe(false);
-  $('meButton').focus();
+  const open = ['me', 'bell'].find(menu => !$(menu + 'Menu').hidden);
+  if (event.key !== 'Escape' || !open) return;
+  openMenu();
+  $(open + 'Button').focus();
 });
 
 // Logging out clears anything she hasn't saved, so ask first.
 $('logout').onclick = () => {
-  openMe(false);
+  openMenu();
   $('leave').showModal();
   $('leave').querySelector('form').focus();
 };
@@ -1518,6 +1627,7 @@ $('product').onsubmit = event => {
   submit(event.target, async () => {
     const product = Object.fromEntries(new FormData(event.target));
     for (const key of ['price', 'cost', 'stock']) product[key] = Number(product[key]);
+    product.lowAt = product.lowAt === '' ? null : Number(product.lowAt);
     await (editing ? api('products/' + editing.id, product, 'PUT') : api('products', product));
     editProduct(null);
     await refresh();

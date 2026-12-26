@@ -8,6 +8,7 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 - Switch between Tamil and English, and between light and dark mode.
 - Add products with a selling price, a cost and stock.
 - Type or say what happened in Tamil or English, check what the app understood, then save it.
+- Get a notification when a product runs low: a message at login and right after the sale, and a bell on every page that counts them. "Mark as read" and "Clear" are kept on that device, until more are sold. Each product has its own number, 3 unless she changes it.
 - See today's sales and spending, recent records and stock.
 
 GenAI, weekly summaries, scheme matching and loan applications are not built yet.

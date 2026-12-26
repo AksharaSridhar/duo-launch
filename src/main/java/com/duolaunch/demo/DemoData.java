@@ -75,8 +75,8 @@ class DemoData implements ApplicationRunner {
 		});
 		Account kavya = accounts.saveAndFlush(new Account(mobile, "Kavya", "Kavya Crochet", encoder.encode(pin)));
 		Map<String, Long> ids = Map.of(
-				"bag", product(kavya, "Crochet bag", "குரோஷே பை", 450, 150, 6),
-				"chain", product(kavya, "Key chain", "கீ செயின்", 80, 25, 15),
+				"bag", product(kavya, "Crochet bag", "குரோஷே பை", 450, 150, 11),
+				"chain", product(kavya, "Key chain", "கீ செயின்", 80, 25, 27),
 				"coaster", product(kavya, "Coaster set", "கோஸ்டர் செட்", 250, 90, 3),
 				"cap", product(kavya, "Baby cap", "குழந்தை தொப்பி", 300, 100, 6));
 		LocalDate today = LocalDate.now(INDIA);
