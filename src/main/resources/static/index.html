@@ -216,7 +216,7 @@
         <img class="watermark print-only" src="logo.svg" alt="">
         <div class="letterhead print-only">
           <img src="logo.svg" alt="" width="48" height="48">
-          <div><strong>Duo Launch</strong><small data-t="letterheadLine"></small></div>
+          <strong>Duo Launch</strong>
         </div>
         <div class="who">
           <h2 data-t="loanTitle"></h2>
@@ -248,6 +248,29 @@
         <button type="button" id="loanPrint" class="primary" data-t="print"></button>
         <button type="button" id="loanShare" data-t="share" hidden></button>
         <button type="button" id="loanCopy" data-t="copy"></button>
+      </div>
+    </main>
+
+    <main id="bill" hidden>
+      <div class="bar no-print"><button type="button" id="billBack" class="plain" data-t="back"></button></div>
+      <article class="card report">
+        <img class="watermark" src="logo.svg" alt="">
+        <div class="letterhead">
+          <img src="logo.svg" alt="" width="48" height="48">
+          <strong>Duo Launch</strong>
+        </div>
+        <div class="bill-head">
+          <div><h2 id="billFrom"></h2><small id="billContact"></small></div>
+          <strong data-t="bill"></strong>
+        </div>
+        <dl id="billWho"></dl>
+        <div class="scroll"><table id="billTable"></table></div>
+        <p class="thanks" data-t="billThanks"></p>
+        <p class="honest" data-t="billNote"></p>
+      </article>
+      <div class="send bill-send no-print">
+        <button type="button" id="billShare" class="primary" data-t="share"></button>
+        <button type="button" id="billPrint" data-t="print"></button>
       </div>
     </main>
 

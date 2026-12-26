@@ -74,6 +74,10 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
 
+## Bills
+
+Each sale in Recent records has a "View bill" button. The bill carries her business name and mobile number, what was bought, the total, what is paid and what is still to pay. Everything the same named customer bought that day goes on one bill, and later payments lower what is still to pay. "Share" sends it as a picture, to WhatsApp or any other app, and a browser that can't share pictures saves it instead. "Print or save PDF" prints it. Both carry the same Duo Launch letterhead and faint logo as the loan summary. It is a simple bill, not a GST tax invoice, and says so.
+
 ## Loan summary
 
 At the top of This week, "Summary for a bank or loan" opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.

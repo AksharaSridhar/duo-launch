@@ -49,7 +49,15 @@ public class EntryService {
 	}
 
 	/** A sale not yet paid for in full. Payments clear the oldest sales first. */
-	public record Unpaid(String item, LocalDate date, BigDecimal owed) {
+	public record Unpaid(Long id, String item, LocalDate date, BigDecimal owed) {
+	}
+
+	/** What a customer bought in a day. Due is what is left after every payment so far, and paid is the rest. */
+	public record Bill(Long number, LocalDate date, String customer, List<BillLine> lines, BigDecimal total,
+			BigDecimal paid, BigDecimal due) {
+	}
+
+	public record BillLine(String item, BigDecimal quantity, String unit, BigDecimal amount) {
 	}
 
 	/**
@@ -117,11 +125,11 @@ public class EntryService {
 				case PAYMENT -> payment(owner, line, date, originalText, balances);
 				case SALE, MADE -> stockEntry(owner, line, date, originalText, !history);
 			};
+			saved.add(entries.save(entry));
 			if (entry.getOwed() != null && entry.getCustomer() != null) {
 				balances.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
-					.owe(new Unpaid(entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
+					.owe(new Unpaid(entry.getId(), entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
 			}
-			saved.add(entries.save(entry));
 		}
 		return saved;
 	}
@@ -139,6 +147,38 @@ public class EntryService {
 			.toList();
 	}
 
+	/** Sales to the same named customer on the same day share a bill, numbered after the first of them. */
+	public Bill bill(Long ownerId, Long entryId) {
+		LedgerEntry chosen = entries.findByIdAndOwnerId(entryId, ownerId)
+			.filter(entry -> entry.getType() == EntryType.SALE)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		String customer = chosen.getCustomer();
+		List<LedgerEntry> sales = customer == null ? List.of(chosen)
+				: entries.findByOwnerIdAndEntryDateBetween(ownerId, chosen.getEntryDate(), chosen.getEntryDate())
+					.stream()
+					.filter(entry -> entry.getType() == EntryType.SALE && entry.getCustomer() != null
+							&& key(entry.getCustomer()).equals(key(customer)))
+					.sorted(Comparator.comparing(LedgerEntry::getId))
+					.toList();
+		BigDecimal due;
+		if (customer == null) {
+			due = chosen.getOwed() == null ? BigDecimal.ZERO : chosen.getOwed();
+		}
+		else {
+			List<Long> ids = sales.stream().map(LedgerEntry::getId).toList();
+			due = balances(ownerId).get(key(customer)).open.stream()
+				.filter(unpaid -> ids.contains(unpaid.id()))
+				.map(Unpaid::owed)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		}
+		BigDecimal total = sales.stream().map(LedgerEntry::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+		return new Bill(sales.getFirst().getId(), chosen.getEntryDate(), customer,
+				sales.stream()
+					.map(sale -> new BillLine(sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getAmount()))
+					.toList(),
+				total, total.subtract(due), due);
+	}
+
 	/** What each customer owes: what she didn't pay for sales, less what she paid since. Names match ignoring case. */
 	private Map<String, Balance> balances(Long ownerId) {
 		Map<String, Balance> balances = new LinkedHashMap<>();
@@ -147,7 +187,7 @@ public class EntryService {
 					name -> new Balance(entry.getCustomer()));
 			balance.name = entry.getCustomer();
 			if (entry.getType() == EntryType.SALE && entry.getOwed() != null) {
-				balance.owe(new Unpaid(entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
+				balance.owe(new Unpaid(entry.getId(), entry.getItemName(), entry.getEntryDate(), entry.getOwed()));
 			}
 			else if (entry.getType() == EntryType.PAYMENT) {
 				balance.add(entry.getAmount().negate());
@@ -189,7 +229,8 @@ public class EntryService {
 					open.removeFirst();
 				}
 				else {
-					open.set(0, new Unpaid(oldest.item(), oldest.date(), oldest.owed().subtract(paid)));
+					open.set(0, new Unpaid(oldest.id(), oldest.item(), oldest.date(),
+							oldest.owed().subtract(paid)));
 					paid = BigDecimal.ZERO;
 				}
 			}

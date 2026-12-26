@@ -9,6 +9,10 @@ const words = {
     owedFrom: 'from earlier sales', sold: 'sold', leftOver: 'Left after spending', loss: 'Spent more than sold',
     leftOverHelp: 'Sales less everything spent', result: 'Left', dailyResult: 'Each day: sales less spending', salesToday: 'Sales today', spentToday: 'Spent today',
     whatHappened: 'What did you sell, make or buy today?',
+    bill: 'Bill', viewBill: 'View bill', billNumber: 'Bill no.', billDate: 'Date', billTo: 'To', itemCol: 'Item', quantityCol: 'Qty', priceCol: 'Price',
+    amountCol: 'Amount', billPaid: 'Paid', billDue: 'Still to pay', billAllPaid: 'Paid in full', billThanks: 'Thank you!',
+    billSaved: 'The bill is saved as a picture in your downloads.',
+    billNote: 'This is a simple bill, not a GST tax invoice. Made with Duo Launch.',
     schemesButton: 'Government schemes for you', schemesHelp: 'Answer 7 questions to see loans and subsidies that may fit',
     schemesPrivate: 'Your answers are only used to find schemes. They are not saved.', schemesFind: 'Find schemes',
     askAge: 'Your age', age18: '18 to 35', age36: '36 to 55', age56: '56 or above', askHome: 'Do you live in Tamil Nadu, with a family ration card?',
@@ -56,7 +60,6 @@ const words = {
     bringUdyam: 'Udyam registration (free at udyamregistration.gov.in)',
     bringPhotos: 'Photos of what you make, and a few bills or orders', print: 'Print or save PDF',
     copiedSummary: 'Copied. Paste it into WhatsApp or an email.',
-    letterheadLine: 'Business records for small businesses run by women · Tamil and English',
     example: 'Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300',
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
     SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
@@ -112,6 +115,10 @@ const words = {
     leftOver: 'செலவு போக மீதி', loss: 'விற்றதை விட செலவு அதிகம்', leftOverHelp: 'விற்பனையில் எல்லா செலவையும் கழித்தது',
     result: 'மீதி', dailyResult: 'ஒவ்வொரு நாளும்: விற்பனை கழித்து செலவு', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
+    bill: 'ரசீது', viewBill: 'ரசீதைப் பார்', billNumber: 'ரசீது எண்', billDate: 'தேதி', billTo: 'வாங்கியவர்', itemCol: 'பொருள்', quantityCol: 'அளவு', priceCol: 'விலை',
+    amountCol: 'தொகை', billPaid: 'கொடுத்தது', billDue: 'தர வேண்டியது', billAllPaid: 'முழுவதும் கொடுத்தாச்சு', billThanks: 'நன்றி!',
+    billSaved: 'ரசீது படமாக downloads-இல் சேமிக்கப்பட்டது.',
+    billNote: 'இது எளிய ரசீது; GST வரி விலைப்பட்டியல் அல்ல. Duo Launch-இல் தயாரித்தது.',
     schemesButton: 'உங்களுக்கான அரசுத் திட்டங்கள்', schemesHelp: '7 கேள்விகளுக்குப் பதில் சொல்லி, பொருந்தும் கடன், மானியத்தைப் பாருங்கள்',
     schemesPrivate: 'திட்டங்களைக் கண்டுபிடிக்க மட்டுமே உங்கள் பதில்கள் பயன்படும். அவை சேமிக்கப்படாது.', schemesFind: 'திட்டங்களைக் காட்டு',
     askAge: 'உங்கள் வயது', age18: '18 முதல் 35 வரை', age36: '36 முதல் 55 வரை', age56: '56 அல்லது அதற்கு மேல்', askHome: 'குடும்ப அட்டையுடன் தமிழ்நாட்டில் வசிக்கிறீர்களா?',
@@ -159,7 +166,6 @@ const words = {
     bringUdyam: 'Udyam பதிவு (udyamregistration.gov.in-ல் இலவசம்)',
     bringPhotos: 'நீங்கள் செய்யும் பொருட்களின் படங்கள், சில ரசீதுகள் அல்லது ஆர்டர்கள்', print: 'அச்சிடு / PDF',
     copiedSummary: 'நகலெடுத்தாச்சு. WhatsApp-லோ email-லோ ஒட்டுங்கள்.',
-    letterheadLine: 'பெண்கள் நடத்தும் சிறுதொழில்களுக்கான கணக்கு · தமிழ், ஆங்கிலம்',
     example: '2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்',
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
     SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
@@ -269,7 +275,7 @@ function notice(key) {
   clearTimeout(noticeTimer);
   $('notice').hidden = !key;
   $('notice').textContent = key ? t(key) : '';
-  if (key === 'saved' || key === 'copied' || key === 'copiedSummary') noticeTimer = setTimeout(notice, 3000);
+  if (key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(notice, 3000);
 }
 
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
@@ -307,10 +313,11 @@ function drawTheme() {
 function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
-  for (const name of ['welcome', 'records', 'week', 'loan', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
-  // The loan summary and the schemes open from This week, so that stays marked in the menu.
+  for (const name of ['welcome', 'records', 'week', 'loan', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
+  // Pages opened from another page keep that one marked in the menu.
+  const menu = { loan: 'week', schemes: 'week', bill: 'records' }[view] ?? view;
   document.querySelectorAll('nav button').forEach(button =>
-    button.toggleAttribute('aria-current', button.dataset.view === (['loan', 'schemes'].includes(view) ? 'week' : view)));
+    button.toggleAttribute('aria-current', button.dataset.view === menu));
 }
 
 function translate() {
@@ -329,6 +336,7 @@ function translate() {
   drawOwed();
   drawWeek();
   drawLoan();
+  drawBill();
   drawSchemes();
   drawDrafts();
 }
@@ -397,6 +405,7 @@ function signedOut() {
   allEntries = false;
   drafts = [];
   summary = null;
+  bill = billImage = null;
   schemeAnswers = {};
   schemeMatches = null;
   drawSchemes();
@@ -459,7 +468,9 @@ function drawEntries() {
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
         entry.type !== 'PAYMENT' && (entry.customer || entry.owed) ? element('small', { textContent: [entry.customer,
           entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : ''),
-      element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }));
+      element('div', { className: 'amount' },
+        element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }),
+        entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) }) : ''));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
   const more = entries.length - entriesShown;
@@ -982,6 +993,205 @@ $('loanShare').onclick = async () => {
   } catch (error) {
     if (error.name !== 'AbortError') console.error(error);
   }
+};
+
+let bill = null;
+let billImage = null;
+
+async function openBill(id) {
+  notice();
+  try {
+    bill = await api(`entries/${id}/bill`);
+  } catch (error) {
+    console.error(error);
+    return notice('failed');
+  }
+  drawBill();
+  show('bill');
+}
+
+/** Each thing sold, named in the language on screen, with the price of one. */
+function billLines() {
+  return bill.lines.map(line => {
+    const product = products.find(candidate => candidate.name === line.item);
+    return { ...line, name: product ? productName(product) : line.item, price: line.amount / line.quantity,
+      count: [line.quantity, line.unit && (t(line.unit) || line.unit)].filter(part => part != null && part !== '').join(' ') };
+  });
+}
+
+function drawBill() {
+  if (!bill || !account) return;
+  const fact = (label, value) => [element('dt', { textContent: label }), element('dd', { textContent: value })];
+  $('billFrom').textContent = account.businessName;
+  $('billContact').textContent = `${account.name} · ${account.mobile}`;
+  $('billWho').replaceChildren(...fact(t('billNumber'), bill.number), ...fact(t('billDate'), fullDay(bill.date)),
+    ...(bill.customer ? fact(t('billTo'), bill.customer) : []));
+  const sum = (label, amount, className = '') => element('tr', { className },
+    element('td', { colSpan: 3, textContent: label }), element('td', { textContent: amount }));
+  $('billTable').replaceChildren(
+    element('thead', {}, element('tr', {}, ...['itemCol', 'quantityCol', 'priceCol', 'amountCol']
+      .map(key => element('th', { scope: 'col', textContent: t(key) })))),
+    element('tbody', {}, ...billLines().map(line => element('tr', {},
+      ...[line.name, line.count, rupees(line.price), rupees(line.amount)].map(text => element('td', { textContent: text }))))),
+    element('tfoot', {}, sum(t('total'), rupees(bill.total)),
+      ...(bill.due ? [sum(t('billPaid'), rupees(bill.paid)), sum(t('billDue'), rupees(bill.due), 'due')]
+        : [sum(t('billAllPaid'), '✓')])));
+  // Ready before she taps Share: iPhones only open the share sheet straight after a tap.
+  prepareBillImage();
+}
+
+const letterheadReady = Promise.all([
+  new Promise(resolve => {
+    const logo = new Image(200, 200);
+    logo.onload = () => resolve(logo);
+    logo.onerror = () => resolve(null);
+    logo.src = 'logo.svg';
+  }),
+  document.fonts.load('700 48px Comfortaa').catch(() => {})]);
+
+let billDrawing = 0;
+
+async function prepareBillImage() {
+  const drawing = ++billDrawing;
+  billImage = null;
+  const [logo] = await letterheadReady;
+  // Another bill or language was chosen meanwhile, or she logged out.
+  if (drawing !== billDrawing || !bill || !account) return;
+  const picture = document.createElement('canvas');
+  paintBill(picture, logo);
+  const name = `bill-${bill.number}.png`;
+  picture.toBlob(blob => {
+    if (blob && bill && drawing === billDrawing) billImage = new File([blob], name, { type: 'image/png' });
+  }, 'image/png');
+}
+
+/** The bill as a picture, always dark on white so it reads well in any chat. */
+function paintBill(canvas, logo) {
+  const width = 1080, left = 72, right = width - left;
+  const context = canvas.getContext('2d');
+  const sans = (size, weight = 400) => `${weight} ${size}px system-ui, "Tamil Sangam MN", "Noto Sans Tamil", sans-serif`;
+  const serif = size => `600 ${size}px ${getComputedStyle(document.documentElement).getPropertyValue('--serif')}`;
+  const ink = '#24163a', muted = '#555', purple = '#5f2a91';
+
+  const paint = () => {
+    const text = (words, x, y, font, colour = ink, align = 'left') => {
+      Object.assign(context, { font, fillStyle: colour, textAlign: align });
+      context.fillText(words, x, y);
+    };
+    /** Breaks long words and lines to fit, and returns where the last line sits. */
+    const wrapped = (words, x, y, room, step, font, colour, align) => {
+      context.font = font;
+      const fits = line => context.measureText(line).width <= room;
+      const lines = [''];
+      for (const word of words.split(' ')) {
+        const longer = `${lines.at(-1)} ${word}`.trim();
+        if (fits(longer)) { lines[lines.length - 1] = longer; continue; }
+        if (lines.at(-1)) lines.push('');
+        // Whole letters, so a Tamil vowel sign never parts from its letter.
+        for (const { segment } of new Intl.Segmenter(language).segment(word)) {
+          if (!fits(lines.at(-1) + segment)) lines.push('');
+          lines[lines.length - 1] += segment;
+        }
+      }
+      lines.forEach((line, i) => text(line, x, y + i * step, font, colour, align));
+      return y + (lines.length - 1) * step;
+    };
+    const rule = (y, colour = '#ddd', height = 2) => {
+      context.fillStyle = colour;
+      context.fillRect(left, y, right - left, height);
+    };
+
+    // The same letterhead as the loan summary.
+    if (logo) context.drawImage(logo, left, 56, 104, 104);
+    const nameAt = logo ? left + 130 : left;
+    text('Duo Launch', nameAt, 126, '700 50px Comfortaa, system-ui, sans-serif', purple);
+    let y = 184;
+    rule(y, purple, 5);
+
+    y += 92;
+    text(t('bill'), right, y, sans(44, 600), purple, 'right');
+    y = wrapped(account.businessName, left, y, right - left - context.measureText(t('bill')).width - 48, 64, serif(54));
+    y = wrapped(`${account.name} · ${account.mobile}`, left, y + 54, right - left, 44, sans(32), muted);
+    rule(y += 34);
+
+    const facts = [[t('billNumber'), String(bill.number)], [t('billDate'), fullDay(bill.date)],
+      ...(bill.customer ? [[t('billTo'), bill.customer]] : [])];
+    context.font = sans(34);
+    const factsAt = left + Math.max(...facts.map(([label]) => context.measureText(label).width)) + 36;
+    y += 18;
+    for (const [label, value] of facts) {
+      text(label, left, y += 52, sans(34), muted);
+      y = wrapped(value, factsAt, y, right - factsAt, 46, sans(34));
+    }
+
+    const quantityAt = 640, priceAt = 810;
+    y += 92;
+    text(t('itemCol'), left, y, sans(34, 600));
+    text(t('quantityCol'), quantityAt, y, sans(34, 600), ink, 'right');
+    text(t('priceCol'), priceAt, y, sans(34, 600), ink, 'right');
+    text(t('amountCol'), right, y, sans(34, 600), ink, 'right');
+    rule(y += 26);
+    for (const line of billLines()) {
+      y += 54;
+      text(rupees(line.price), priceAt, y, sans(34), ink, 'right');
+      text(rupees(line.amount), right, y, sans(34), ink, 'right');
+      text(line.count, quantityAt, y, sans(34), ink, 'right');
+      const room = quantityAt - left - context.measureText(line.count).width - 30;
+      y = wrapped(line.name, left, y, room, 46, sans(34));
+      rule(y += 26);
+    }
+
+    const sum = (label, amount, size = 36) => {
+      text(label, left, y += size + 26, sans(size, 600));
+      text(amount, right, y, sans(size, 600), ink, 'right');
+    };
+    sum(t('total'), rupees(bill.total));
+    if (bill.due) {
+      sum(t('billPaid'), rupees(bill.paid));
+      rule(y += 26);
+      sum(t('billDue'), rupees(bill.due), 44);
+    } else {
+      sum(t('billAllPaid'), '✓');
+    }
+    text(t('billThanks'), width / 2, y += 110, sans(38, 600), ink, 'center');
+    y = wrapped(t('billNote'), width / 2, y + 54, right - left, 40, sans(28), muted, 'center');
+    return Math.ceil(y + 72);
+  };
+
+  // Once to find how tall it is, then again on a sheet of that height.
+  canvas.width = width;
+  canvas.height = paint();
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  if (logo) {
+    const size = 520;
+    context.globalAlpha = .045;
+    context.drawImage(logo, (width - size) / 2, (canvas.height + 190 - size) / 2, size, size);
+    context.globalAlpha = 1;
+  }
+  paint();
+}
+
+$('billBack').onclick = () => show('records');
+$('billPrint').onclick = () => print();
+$('billShare').onclick = async () => {
+  if (!billImage) return notice('failed');
+  if (navigator.canShare?.({ files: [billImage] })) {
+    try {
+      await navigator.share({ files: [billImage] });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error(error);
+        notice('failed');
+      }
+    }
+    return;
+  }
+  // A browser that can't share pictures saves it instead, for her to attach.
+  const link = element('a', { href: URL.createObjectURL(billImage), download: billImage.name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  notice('billSaved');
 };
 
 /** A day as yyyy-mm-dd in her own time zone, offset from today. */

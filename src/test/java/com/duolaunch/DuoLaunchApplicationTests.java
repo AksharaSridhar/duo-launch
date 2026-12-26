@@ -177,6 +177,43 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void billsEverythingACustomerBoughtThatDay() throws Exception {
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":1,"amount":30,"customer":"Devi","owed":30,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":3,"amount":90,"customer":"Devi","owed":50},
+				{"type":"SALE","productId":%1$d,"quantity":2,"amount":60,"customer":"devi "},
+				{"type":"SALE","productId":%1$d,"quantity":4,"amount":120,"customer":"Priya"},
+				{"type":"SALE","productId":%1$d,"quantity":5,"amount":150},
+				{"type":"PURCHASE","itemName":"Oil","amount":100}]}""".formatted(murukku, today.minusDays(3)))
+			.andExpect(status().isCreated());
+		var saved = entries.findAll().stream().sorted(java.util.Comparator.comparing(entry -> entry.getId())).toList();
+		String devi = "/api/entries/" + saved.get(2).getId() + "/bill";
+		mvc.perform(get(devi).session(lakshmi))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.number").value(saved.get(1).getId()))
+			.andExpect(jsonPath("$.lines.length()").value(2))
+			.andExpect(jsonPath("$.total").value(150))
+			.andExpect(jsonPath("$.paid").value(100))
+			.andExpect(jsonPath("$.due").value(50));
+
+		// Her payment clears the older sale first; what is left of it comes off this bill.
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"PAYMENT","customer":"Devi","amount":50}]}""").andExpect(status().isCreated());
+		mvc.perform(get(devi).session(lakshmi))
+			.andExpect(jsonPath("$.paid").value(120))
+			.andExpect(jsonPath("$.due").value(30));
+
+		mvc.perform(get("/api/entries/" + saved.get(4).getId() + "/bill").session(lakshmi))
+			.andExpect(jsonPath("$.lines.length()").value(1))
+			.andExpect(jsonPath("$.total").value(150))
+			.andExpect(jsonPath("$.due").value(0));
+		mvc.perform(get("/api/entries/" + saved.get(5).getId() + "/bill").session(lakshmi))
+			.andExpect(status().isNotFound());
+		mvc.perform(get(devi).session(signUp("9123456780"))).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void findsSchemesOnlyForSomeoneLoggedInWithEveryAnswer() throws Exception {
 		String answers = """
 				{"age":40,"livesInTamilNadu":true,"running":true,"work":"CROCHET","fiveYears":true,"hadSubsidy":false,"need":"UPTO_3L"}""";

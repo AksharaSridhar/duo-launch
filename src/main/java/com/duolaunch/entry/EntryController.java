@@ -17,6 +17,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -82,6 +83,12 @@ public class EntryController {
 	EntryService.Summary summary(@AuthenticationPrincipal SignedInOwner owner,
 			@RequestParam(defaultValue = "3") @Min(1) @Max(12) int months) {
 		return service.summary(owner.id(), months);
+	}
+
+	/** A bill for this sale, with anything else the same customer bought that day. */
+	@GetMapping("/{id}/bill")
+	EntryService.Bill bill(@AuthenticationPrincipal SignedInOwner owner, @PathVariable Long id) {
+		return service.bill(owner.id(), id);
 	}
 
 	@GetMapping("/today")

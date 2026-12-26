@@ -14,6 +14,8 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 	/** Every sale with a named customer and every payment, oldest first, to work out who owes what. */
 	List<LedgerEntry> findByOwnerIdAndCustomerIsNotNullOrderById(Long ownerId);
 
+	Optional<LedgerEntry> findByIdAndOwnerId(Long id, Long ownerId);
+
 	List<LedgerEntry> findByOwnerIdAndEntryDateBetween(Long ownerId, LocalDate from, LocalDate to);
 
 	Optional<LedgerEntry> findFirstByOwnerIdOrderByEntryDateAsc(Long ownerId);
