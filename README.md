@@ -4,7 +4,7 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 
 ## Working now
 
-- Create an account with a mobile number and a 6-digit PIN, log in, and change your details or PIN.
+- Create an account with a mobile number and a 6-digit PIN, log in, and change your details or PIN. The profile button on every page opens Profile and Log out.
 - Switch between Tamil and English, and between light and dark mode.
 - Add products with a selling price, a cost and stock.
 - Type or say what happened in Tamil or English, check what the app understood, then save it.
@@ -57,6 +57,7 @@ The script makes a certificate signed by this computer, in `~/.config/duo-launch
 
 - Each owner can only see and change her own products and records.
 - PINs are stored as BCrypt hashes. Five wrong PINs in a row lock the account for 15 minutes.
+- The browser remembers the last mobile number that logged in, so next time only the PIN is needed. "Use another number" forgets it. The PIN is never kept.
 - Mobile numbers are not verified yet, and there is no way to reset a forgotten PIN.
 - Before putting the app online, serve it over HTTPS, verify numbers by SMS and limit login attempts per device.
 

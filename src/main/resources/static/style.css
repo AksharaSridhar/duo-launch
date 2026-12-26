@@ -93,14 +93,14 @@ button:hover { border-color: var(--edge); }
 a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: .3rem 1.35rem;
   border: 1px solid var(--main); border-radius: 99rem; background: var(--main); color: #fff; font-size: .94rem; font-weight: 600;
   text-decoration: none; }
-dialog#remind { width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; color: var(--ink); }
-dialog#remind::backdrop { background: rgb(20 10 35 / .55); }
-dialog#remind form { display: grid; gap: .85rem; padding: 1.15rem; }
-dialog#remind h2 { margin: 0; }
+dialog { width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; color: var(--ink); }
+dialog::backdrop { background: rgb(20 10 35 / .55); }
+dialog form { display: grid; gap: .85rem; padding: 1.15rem; }
+dialog h2 { margin: 0; }
 .choice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .choice > span { margin-right: .25rem; color: var(--muted); font-size: .88rem; }
 .choice button[aria-pressed="true"] { border-color: var(--main); background: var(--main); color: #fff; }
-dialog#remind form:focus { outline: none; }
+dialog form:focus { outline: none; }
 /* WhatsApp, Share and Copy side by side, all the same size. */
 .send { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: .5rem; }
 .send > * { min-width: 0; padding-inline: .5rem; white-space: nowrap; }
@@ -212,6 +212,24 @@ body:not([data-view="welcome"])::before {
 /* The logo, theme and language stay in reach while she scrolls. */
 body:not([data-view="welcome"]) .side { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid var(--line); background: var(--card); }
 body:not([data-view="welcome"]) .tools { position: fixed; }
+/* Profile and Log out: behind a round button in the top corner on a phone, and the last line of the side bar on a wide screen. */
+#me svg { flex: none; width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#meButton { color: var(--muted); }
+#meButton:is([aria-current], [aria-expanded="true"]) { color: var(--accent); }
+#meButton[aria-current] svg { fill: var(--notice); }
+#meMenu { position: absolute; z-index: 1; display: grid; gap: .2rem; min-width: 11rem; padding: .35rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--card); box-shadow: var(--shadow); }
+#meMenu button { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: .3rem .75rem; border: 0; border-radius: .6rem; background: none; white-space: nowrap; }
+#meMenu button:hover { background: var(--notice); }
+@media (max-width: 55.99rem) {
+  #me { position: absolute; top: .7rem; right: 1.15rem; }
+  #meButton { display: grid; place-items: center; width: 2.6rem; padding: 0; }
+  #meButton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #meMenu { top: calc(100% + .5rem); right: 0; }
+  body:not([data-view="welcome"]) .tools { right: 4.15rem; }
+  body:not([data-view="welcome"]) header { padding-right: 10.4rem; }
+}
+/* The narrowest phones have room for the logo but not the name beside three buttons. */
+@media (max-width: 22rem) { body:not([data-view="welcome"]) h1 { display: none; } }
 body:not([data-view="welcome"]) :is(.card, input, select, textarea) { scroll-margin-top: 5rem; }
 #business { display: flex; align-items: center; gap: .65rem; min-height: 2.6rem; margin-bottom: .9rem; }
 #badge { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--gold); border-radius: 50%; background: var(--card); color: var(--accent); font: 700 1rem Comfortaa, var(--serif); }
@@ -463,6 +481,8 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
 #access img { width: 3rem; height: 3rem; }
 #access h2 { font-size: 1.45rem; }
 #signUpOnly { display: grid; gap: .9rem; }
+#knownMobile { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 .75rem; }
+#knownMobile span { display: block; color: var(--muted); font-size: .88rem; }
 #access .actions { justify-content: space-between; }
 #access small { padding-top: .9rem; border-top: 1px solid var(--line); }
 
@@ -496,8 +516,12 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
   body:not([data-view="welcome"]) header { min-height: 0; padding: 0; }
 
   nav { position: static; flex-direction: column; justify-content: flex-start; gap: .2rem; margin: 2rem 0; padding: 0; border: 0; }
-  nav button { position: relative; display: flex; flex: none; align-items: center; justify-content: flex-start; gap: .75rem; min-height: 2.6rem; padding: .3rem .75rem; border-radius: .6rem; font-size: .95rem; }
-  nav button[aria-current] { background: var(--notice); }
+  nav button, #meButton { position: relative; display: flex; flex: none; align-items: center; justify-content: flex-start; gap: .75rem; min-height: 2.6rem; padding: .3rem .75rem; border-radius: .6rem; font-size: .95rem; }
+  nav button[aria-current], #meButton[aria-current] { background: var(--notice); }
+  #me { position: relative; margin-top: auto; }
+  #meButton { width: 100%; border: 0; background: none; }
+  #meButton[aria-current] { font-weight: 600; }
+  #meMenu { bottom: calc(100% + .4rem); left: 0; }
 
   /* The arrow sits on the edge of the side bar that it opens and closes. */
   body:not([data-view="welcome"]) #collapse { position: absolute; top: 1.7rem; right: -1rem; display: grid; place-items: center; width: 2rem; min-height: 2rem; padding: 0; color: var(--accent); }
@@ -521,8 +545,8 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
   }
 
   /* Collapsed: names stay readable to screen readers, but only the icons show. */
-  [data-menu="collapsed"] body:not([data-view="welcome"]) :is(h1, nav span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-menu="collapsed"] body:not([data-view="welcome"]) header, [data-menu="collapsed"] nav button { justify-content: center; }
+  [data-menu="collapsed"] body:not([data-view="welcome"]) :is(h1, nav span, #meButton span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-menu="collapsed"] body:not([data-view="welcome"]) header, [data-menu="collapsed"] :is(nav button, #meButton) { justify-content: center; }
 }
 
 /* Front page on a wide screen: everything in one view, with the login on the right and one wallpaper behind it all. */

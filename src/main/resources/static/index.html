@@ -36,11 +36,24 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>
         <span data-t="products"></span>
       </button>
-      <button type="button" data-view="profile">
+    </nav>
+
+    <div id="me" hidden>
+      <button type="button" id="meButton" aria-expanded="false" aria-controls="meMenu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5 8-5s7 1 8 5"/></svg>
         <span data-t="profile"></span>
       </button>
-    </nav>
+      <div id="meMenu" hidden>
+        <button type="button" id="goProfile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5 8-5s7 1 8 5"/></svg>
+          <span data-t="profile"></span>
+        </button>
+        <button type="button" id="logout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg>
+          <span data-t="logout"></span>
+        </button>
+      </div>
+    </div>
 
     <button type="button" id="collapse">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg>
@@ -96,7 +109,11 @@
             <label><span data-t="yourName"></span><input name="name" maxlength="100" autocomplete="name" required></label>
             <label><span data-t="businessName"></span><input name="businessName" maxlength="100" autocomplete="organization" required></label>
           </div>
-          <label><span data-t="mobile"></span><input name="mobile" type="tel" maxlength="20" autocomplete="username"></label>
+          <div id="knownMobile" hidden>
+            <div><span data-t="mobile"></span><strong id="knownNumber"></strong></div>
+            <button type="button" id="otherMobile" class="plain" data-t="otherMobile"></button>
+          </div>
+          <label id="mobileField"><span data-t="mobile"></span><input name="mobile" type="tel" maxlength="20" autocomplete="username"></label>
           <label><span id="pinLabel"></span><input name="pin" type="password" inputmode="numeric" maxlength="6"></label>
           <div class="actions">
             <button type="button" id="switchAccess" class="plain"></button>
@@ -310,7 +327,6 @@
     <main id="profile" hidden>
       <div class="bar">
         <h2 data-t="profile"></h2>
-        <button type="button" id="logout" data-t="logout"></button>
       </div>
       <form id="details" class="card">
         <h3 data-t="yourDetails"></h3>
@@ -329,6 +345,17 @@
       </form>
     </main>
   </div>
+
+  <dialog id="leave" class="card" aria-labelledby="leaveTitle">
+    <form method="dialog" tabindex="-1">
+      <h2 id="leaveTitle" data-t="leaveTitle"></h2>
+      <p data-t="leaveNote"></p>
+      <div class="actions">
+        <button value="stay" data-t="cancel"></button>
+        <button value="leave" class="primary" data-t="logout"></button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

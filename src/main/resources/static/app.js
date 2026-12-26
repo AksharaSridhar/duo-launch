@@ -82,9 +82,10 @@ const words = {
     metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
     profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'I am new here',
     haveAccount: 'I have an account', yourName: 'Your name', businessName: 'Business name',
-    mobile: 'Mobile number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
+    mobile: 'Mobile number', otherMobile: 'Use another number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
     private: 'Other owners cannot see your records. Never tell anyone your PIN.', yourDetails: 'Your details',
     changePin: 'Change PIN', currentPin: 'Current PIN', newPin: 'New 6-digit PIN', logout: 'Log out',
+    leaveTitle: 'Log out?', leaveNote: 'Anything you have not saved will be lost.',
     badMobile: 'Enter a 10-digit mobile number.', badPin: 'The PIN must be 6 numbers.',
     weakPin: 'That PIN is easy to guess. Choose another.', wrongLogin: 'The mobile number or PIN is wrong.',
     wrongPin: 'The current PIN is wrong.', locked: 'Too many wrong PINs. Try again in 15 minutes.',
@@ -191,9 +192,10 @@ const words = {
     metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
     profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'நான் புதியவர்',
     haveAccount: 'கணக்கு உள்ளது', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
-    mobile: 'மொபைல் எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
+    mobile: 'மொபைல் எண்', otherMobile: 'வேறு எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
     private: 'மற்ற உரிமையாளர்கள் உங்கள் பதிவுகளைப் பார்க்க முடியாது. PIN-ஐ யாரிடமும் சொல்லாதீர்கள்.', yourDetails: 'உங்கள் விவரங்கள்',
     changePin: 'PIN-ஐ மாற்று', currentPin: 'இப்போதைய PIN', newPin: 'புதிய 6 இலக்க PIN', logout: 'வெளியேறு',
+    leaveTitle: 'வெளியேறவா?', leaveNote: 'நீங்கள் சேமிக்காதவை அழிந்துவிடும்.',
     badMobile: '10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.', badPin: 'PIN 6 எண்களாக இருக்க வேண்டும்.',
     weakPin: 'இந்த PIN-ஐ எளிதில் ஊகிக்கலாம். வேறொன்றைத் தேர்ந்தெடுக்கவும்.', wrongLogin: 'மொபைல் எண் அல்லது PIN தவறு.',
     wrongPin: 'இப்போதைய PIN தவறு.', locked: 'பலமுறை தவறான PIN. 15 நிமிடங்கள் கழித்து முயலவும்.',
@@ -314,6 +316,12 @@ function drawTheme() {
   $('theme').setAttribute('aria-label', $('theme').title);
 }
 
+/** The profile button opens two choices: her profile, or log out. */
+function openMe(open) {
+  $('meMenu').hidden = !open;
+  $('meButton').setAttribute('aria-expanded', open);
+}
+
 function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
@@ -322,6 +330,8 @@ function show(view) {
   const menu = { loan: 'week', schemes: 'week', bill: 'records' }[view] ?? view;
   document.querySelectorAll('nav button').forEach(button =>
     button.toggleAttribute('aria-current', button.dataset.view === menu));
+  $('meButton').toggleAttribute('aria-current', view === 'profile');
+  openMe(false);
 }
 
 function translate() {
@@ -352,7 +362,7 @@ function drawMenu() {
   $('collapse').dataset.hint = hint;
   $('collapse').setAttribute('aria-label', hint);
   $('collapse').setAttribute('aria-expanded', open);
-  document.querySelectorAll('nav button').forEach(button =>
+  document.querySelectorAll('nav button, #meButton').forEach(button =>
     button.dataset.hint = open ? '' : t(button.querySelector('[data-t]').dataset.t));
 }
 
@@ -360,6 +370,13 @@ function drawAccess() {
   const form = $('access');
   $('signUpOnly').hidden = !signingUp;
   for (const name of ['name', 'businessName']) form.elements[name].disabled = !signingUp;
+  // A number that logged in here before is shown, not asked for again. The PIN is never kept.
+  const known = signingUp ? null : localStorage.getItem('mobile');
+  if (known) form.elements.mobile.value = known;
+  else if (!$('knownMobile').hidden) form.elements.mobile.value = '';
+  $('knownMobile').hidden = !known;
+  $('mobileField').hidden = Boolean(known);
+  $('knownNumber').textContent = known ?? '';
   form.elements.pin.autocomplete = signingUp ? 'new-password' : 'current-password';
   $('accessTitle').textContent = $('accessButton').textContent = t(signingUp ? 'signUp' : 'logIn');
   $('pinLabel').textContent = t(signingUp ? 'pinSignUp' : 'pinLogIn');
@@ -380,7 +397,7 @@ function goToAccess(asNew) {
   signingUp = asNew;
   drawAccess();
   $('enter').scrollIntoView();
-  $('access').elements[asNew ? 'name' : 'mobile'].focus({ preventScroll: true });
+  $('access').elements[asNew ? 'name' : localStorage.getItem('mobile') ? 'pin' : 'mobile'].focus({ preventScroll: true });
 }
 
 function fillProfile() {
@@ -392,14 +409,15 @@ function fillProfile() {
 
 async function signedIn(details) {
   account = details;
+  localStorage.setItem('mobile', account.mobile);
   fillProfile();
   await refresh();
-  document.querySelector('nav').hidden = false;
+  document.querySelector('nav').hidden = $('me').hidden = false;
   show(products.length ? 'records' : 'products');
   api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(drawMic);
 }
 
-/** Clears everything from the page, so the next person on this phone sees none of it. */
+/** Clears everything from the page, so the next person on this phone sees none of it. Only her mobile number stays, for the next login. */
 function signedOut() {
   stopRecording(false);
   voiceReady = false;
@@ -420,7 +438,7 @@ function signedOut() {
   editProduct(null);
   drawBusiness();
   translate();
-  document.querySelector('nav').hidden = true;
+  document.querySelector('nav').hidden = $('me').hidden = true;
   show('welcome');
 }
 
@@ -1419,6 +1437,15 @@ $('switchAccess').onclick = () => {
   drawAccess();
 };
 
+/** Forgets the number kept on this device, so someone else can log in. */
+$('otherMobile').onclick = () => {
+  localStorage.removeItem('mobile');
+  $('access').elements.pin.value = '';
+  notice();
+  drawAccess();
+  $('access').elements.mobile.focus();
+};
+
 $('access').onsubmit = event => {
   event.preventDefault();
   const form = event.target;
@@ -1453,10 +1480,29 @@ $('pin').onsubmit = event => {
   }, { 400: 'weakPin', 422: 'wrongPin', 429: 'locked' });
 };
 
-$('logout').onclick = () => submit($('profile'), async () => {
-  await api('account/logout', null, 'POST');
-  signedOut();
+$('meButton').onclick = () => openMe($('meMenu').hidden);
+$('goProfile').onclick = () => { notice(); show('profile'); };
+// A tap anywhere else, or Escape, closes the two choices.
+document.addEventListener('click', event => { if (!$('me').contains(event.target)) openMe(false); });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || $('meMenu').hidden) return;
+  openMe(false);
+  $('meButton').focus();
 });
+
+// Logging out clears anything she hasn't saved, so ask first.
+$('logout').onclick = () => {
+  openMe(false);
+  $('leave').showModal();
+  $('leave').querySelector('form').focus();
+};
+$('leave').querySelector('form').onsubmit = event => {
+  if (event.submitter?.value !== 'leave') return;
+  submit(document.querySelector('.side'), async () => {
+    await api('account/logout', null, 'POST');
+    signedOut();
+  });
+};
 
 $('cancel').onclick = () => { drafts = []; notice(); drawDrafts(); };
 $('newProduct').onclick = () => {
