@@ -24,13 +24,7 @@
   --shadow: 0 1.25rem 3rem -1.25rem rgb(47 20 80 / .28);
   --sky: linear-gradient(#e9dbfa, #fae6f1 55%, #ffecd6);
   --veil: rgb(250 248 253 / .18);
-  --soft: rgb(250 248 253 / .3);
-  --records-sky: linear-gradient(#ece2fb, #fdefe4);
-  --products-sky: linear-gradient(#dff2ec, #fdf2da);
-  --schemes-sky: linear-gradient(#dcecfa, #fdf0e0);
-  --week-sky: linear-gradient(#fdeedd, #fbe3ec);
-  --loan-sky: linear-gradient(#e8e2fb, #fbf1dc);
-  --profile-sky: linear-gradient(#fce4ee, #ffe9cc);
+  --page-sky: linear-gradient(165deg, #e6d8fb, #f8e6f4 55%, #ffeddc);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Tamil MN", "Noto Serif Tamil", "Noto Serif", serif;
 }
 
@@ -57,13 +51,7 @@
   --shadow: 0 1.25rem 3rem -1rem rgb(0 0 0 / .6);
   --sky: linear-gradient(#140b24, #2c1747 60%, #4d2555);
   --veil: rgb(18 10 30 / .42);
-  --soft: rgb(18 10 30 / .5);
-  --records-sky: linear-gradient(#170f26, #321b50);
-  --products-sky: linear-gradient(#0f1a1f, #1c3f3e);
-  --schemes-sky: linear-gradient(#101629, #1d3a55);
-  --week-sky: linear-gradient(#1f1122, #4a2338);
-  --loan-sky: linear-gradient(#140f28, #33225a);
-  --profile-sky: linear-gradient(#1f1024, #55263f);
+  --page-sky: linear-gradient(165deg, #120a20, #35195c 58%, #6b2a63);
 }
 
 * { box-sizing: border-box; }
@@ -256,18 +244,12 @@ nav svg { flex: none; width: 1.35rem; fill: none; stroke: currentColor; stroke-w
 nav button[aria-current] svg { fill: var(--notice); }
 
 /* ---- Pages after login ---- */
-/* Each page has its own wallpaper. It stays still at the bottom while the page scrolls over it. */
-[data-view="records"] { --scene: url(records.svg); --sky: var(--records-sky); }
-[data-view="week"] { --scene: url(week.svg); --sky: var(--week-sky); }
-[data-view="loan"] { --scene: url(loan.svg); --sky: var(--loan-sky); }
-[data-view="schemes"] { --scene: url(schemes.svg); --sky: var(--schemes-sky); }
-[data-view="products"] { --scene: url(products.svg); --sky: var(--products-sky); }
-[data-view="profile"] { --scene: url(profile.svg); --sky: var(--profile-sky); }
+/* Every page has the same ombre behind it, which stays still while the page scrolls. */
 body:not([data-view="welcome"])::before {
   position: fixed;
   z-index: -1;
   inset: 0 0 calc(3.5rem + env(safe-area-inset-bottom));
-  background: linear-gradient(var(--soft), var(--soft)), var(--scene, none) center bottom / max(100%, 46rem) auto no-repeat, var(--sky);
+  background: var(--page-sky);
   content: "";
 }
 /* The logo, theme and language stay in reach while she scrolls. */
@@ -313,7 +295,7 @@ body:not([data-view="welcome"]) :is(.card, input, select, textarea) { scroll-mar
 #bellList .new::after { position: absolute; top: 50%; right: .85rem; width: .55rem; height: .55rem; translate: 0 -50%; border-radius: 50%; background: var(--loss-text); content: ""; }
 #bellActions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .35rem; padding: .15rem .5rem 0; border-top: 1px solid var(--line); }
 #bellClear { margin-left: auto; }
-body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem 18rem; }
+body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; padding: .9rem 1.15rem 11rem; }
 #records, #products, #profile { display: grid; gap: 1.15rem; }
 
 /* ---- First tips, and adding the app to the home screen ---- */
@@ -520,7 +502,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
   .report .who { margin-bottom: .7rem; }
   body > .side, body > .tools, .content > :not(#loan, #bill), .no-print { display: none !important; }
   body:not([data-view="welcome"]) { display: block; }
-  /* No wallpaper on paper; only the letterhead and the faint logo. */
+  /* No background on paper; only the letterhead and the faint logo. */
   body::before, body::after { display: none !important; }
   html, body { background: #fff !important; }
   body:not([data-view="welcome"]) .content { width: auto; max-width: none; margin: 0; padding: 0; }
@@ -664,7 +646,7 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
     border-bottom: 0;
     background: var(--card);
   }
-  body:not([data-view="welcome"]) .content { width: 100%; max-width: 44rem; padding: .7rem 2rem 20rem; }
+  body:not([data-view="welcome"]) .content { width: 100%; max-width: 44rem; padding: .7rem 2rem 6rem; }
   #alerts { left: calc(50% + var(--side) / 2); width: min(40rem, 100% - var(--side) - 4rem); }
   #business { padding-right: 5.5rem; }
   /* From here the page is clear of the buttons in the corner. */
