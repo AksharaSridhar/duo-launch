@@ -88,6 +88,11 @@ final class NumberWords {
 					&& (MULTIPLIERS.containsKey(next) || next.startsWith("dozen"))) {
 				value = 1;
 			}
+			// "Hundred pending" is 100. "2 hundred" is left for the digit before it.
+			if (multiplier != null && !inNumber && (i == 0 || !tokens[i - 1].matches("₹?[\\d.]+"))) {
+				value = multiplier;
+				multiplier = null;
+			}
 			// "two hundred and fifty": the "and" belongs to the number.
 			if (inNumber && core != null && core.equals("and") && current % 100 == 0 && next != null
 					&& VALUES.containsKey(next) && VALUES.get(next) < 100 && after.isEmpty()) {

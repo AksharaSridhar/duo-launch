@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Duration;
 import java.time.Instant;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 public class Account {
@@ -36,6 +37,16 @@ public class Account {
 	private int wrongPins;
 
 	private Instant lockedUntil;
+
+	/** Lets her choose a new PIN if she forgets it. Hashed like the PIN. Empty until she has one. */
+	private String recoveryHash;
+
+	/** Counted apart from PINs, so she can still use her code after locking herself out with wrong ones. */
+	@Column(nullable = false)
+	@ColumnDefault("0")
+	private int wrongCodes;
+
+	private Instant codeLockedUntil;
 
 	@Column(nullable = false)
 	private Instant createdAt;
@@ -74,6 +85,28 @@ public class Account {
 			wrongPins = 0;
 			lockedUntil = now.plus(LOCK_TIME);
 		}
+	}
+
+	void useRecoveryCode(String recoveryHash) {
+		this.recoveryHash = recoveryHash;
+		wrongCodes = 0;
+		codeLockedUntil = null;
+	}
+
+	boolean isCodeLocked(Instant now) {
+		return codeLockedUntil != null && now.isBefore(codeLockedUntil);
+	}
+
+	void codeWasWrong(Instant now) {
+		wrongCodes++;
+		if (wrongCodes >= ATTEMPTS_ALLOWED) {
+			wrongCodes = 0;
+			codeLockedUntil = now.plus(LOCK_TIME);
+		}
+	}
+
+	String getRecoveryHash() {
+		return recoveryHash;
 	}
 
 	public Long getId() {

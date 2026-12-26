@@ -12,6 +12,8 @@ class NumberWordsTests {
 		assertThat(NumberWords.toDigits("two hundred and fifty rupees")).isEqualTo("250 rupees");
 		assertThat(NumberWords.toDigits("five thousand two hundred")).isEqualTo("5200");
 		assertThat(NumberWords.toDigits("twenty five bags")).isEqualTo("25 bags");
+		assertThat(NumberWords.toDigits("hundred pending")).isEqualTo("100 pending");
+		assertThat(NumberWords.toDigits("hundred and fifty rupees")).isEqualTo("150 rupees");
 		assertThat(NumberWords.toDigits("a hundred rupees")).isEqualTo("100 rupees");
 	}
 

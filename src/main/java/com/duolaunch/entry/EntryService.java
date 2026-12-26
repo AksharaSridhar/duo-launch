@@ -11,11 +11,10 @@ import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -109,7 +108,17 @@ public class EntryService {
 	}
 
 	public List<DraftEntry> understand(Long ownerId, String text) {
-		return parser.parse(text, products.findByOwnerIdOrderByName(ownerId));
+		List<DraftEntry> drafts = parser.parse(text, products.findByOwnerIdOrderByName(ownerId));
+		if (drafts.stream().noneMatch(draft -> draft.type() == EntryType.PAYMENT && draft.customer() != null)) {
+			return drafts;
+		}
+		// She may say "Devi" for someone her records call "தேவி".
+		Balances balances = balances(ownerId);
+		return drafts.stream().map(draft -> {
+			Balance payer = draft.type() == EntryType.PAYMENT && draft.customer() != null ? balances.of(draft.customer())
+					: null;
+			return payer == null ? draft : draft.from(payer.name);
+		}).toList();
 	}
 
 	/** Saves every line or none of them. */
@@ -130,7 +139,7 @@ public class EntryService {
 			boolean history) {
 		Account owner = accounts.getReferenceById(ownerId);
 		LocalDate today = LocalDate.now(INDIA);
-		Map<String, Balance> balances = balances(ownerId);
+		Balances balances = balances(ownerId);
 		List<LedgerEntry> saved = new ArrayList<>();
 		for (EntryController.Line line : lines) {
 			LocalDate date = line.entryDate() == null ? today : line.entryDate();
@@ -141,25 +150,73 @@ public class EntryService {
 				case PAYMENT -> payment(owner, line, date, originalText, balances);
 				case SALE, MADE -> stockEntry(owner, line, date, originalText, !history);
 			};
+			if (history) {
+				entry.leaveStockAlone();
+			}
 			saved.add(entries.save(entry));
-			if (entry.getOwed() != null && entry.getCustomer() != null) {
-				balances.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
-					.owe(Unpaid.of(entry));
+			// A payment has already been taken off, when it was checked.
+			if (entry.getCustomer() != null && entry.getType() == EntryType.SALE) {
+				balances.record(entry);
 			}
 		}
 		return saved;
 	}
 
+	/** Takes the old line off her stock and puts the corrected one on. It keeps its place among her records. */
+	@Transactional
+	public LedgerEntry correct(Long ownerId, Long entryId, EntryController.Line line) {
+		LedgerEntry entry = find(ownerId, entryId);
+		require((line.type() == EntryType.PAYMENT) == (entry.getType() == EntryType.PAYMENT),
+				"A payment can't become something else");
+		LocalDate today = LocalDate.now(INDIA);
+		LocalDate date = line.entryDate() == null ? entry.getEntryDate() : line.entryDate();
+		require(date.equals(entry.getEntryDate()) || !date.isAfter(today) && !date.isBefore(today.minusDays(31)),
+				"Choose a day in the last month");
+		Account owner = accounts.getReferenceById(ownerId);
+		LedgerEntry corrected = switch (line.type()) {
+			case PURCHASE -> purchase(owner, line, date, null);
+			case PAYMENT -> payment(owner, line, date, null, balances(ownerId, entryId));
+			case SALE, MADE -> stockEntry(owner, line, date, null, entry.isCountedInStock());
+		};
+		entry.undoStock();
+		entry.correct(corrected);
+		requirePaymentsStillFit(ownerId);
+		return entry;
+	}
+
+	@Transactional
+	public void delete(Long ownerId, Long entryId) {
+		LedgerEntry entry = find(ownerId, entryId);
+		entry.undoStock();
+		entries.delete(entry);
+		requirePaymentsStillFit(ownerId);
+	}
+
+	private LedgerEntry find(Long ownerId, Long entryId) {
+		return entries.findByIdAndOwnerId(entryId, ownerId)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	}
+
+	/** Refuses a change that would leave a customer having paid more than they owed at the time. */
+	private void requirePaymentsStillFit(Long ownerId) {
+		Balances balances = new Balances();
+		for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
+			balances.record(entry);
+			if (balances.of(entry.getCustomer()).amount.signum() < 0) {
+				throw new ResponseStatusException(HttpStatus.CONFLICT,
+						entry.getCustomer() + " has already paid towards this. Correct that payment first");
+			}
+		}
+	}
+
 	/** Her latest records, each payment with the sales it went towards. */
-	public List<LedgerEntry> recent(Long ownerId) {
-		List<LedgerEntry> recent = entries.findTop20ByOwnerIdOrderByIdDesc(ownerId);
+	public List<LedgerEntry> recent(Long ownerId, int limit) {
+		List<LedgerEntry> recent = entries.findByOwnerIdOrderByIdDesc(ownerId, Limit.of(limit));
 		if (recent.stream().anyMatch(entry -> entry.getType() == EntryType.PAYMENT)) {
-			Map<Long, List<Unpaid>> cleared = new HashMap<>();
-			Map<String, Balance> balances = new HashMap<>();
+			Map<Long, List<Unpaid>> cleared = new LinkedHashMap<>();
+			Balances balances = new Balances();
 			for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
-				cleared.put(entry.getId(), balances
-					.computeIfAbsent(key(entry.getCustomer()), name -> new Balance(entry.getCustomer()))
-					.record(entry));
+				cleared.put(entry.getId(), balances.record(entry));
 			}
 			recent.stream()
 				.filter(entry -> entry.getType() == EntryType.PAYMENT)
@@ -169,7 +226,7 @@ public class EntryService {
 	}
 
 	public List<Owed> owed(Long ownerId) {
-		return balances(ownerId).values()
+		return balances(ownerId).byCustomer.values()
 			.stream()
 			.filter(balance -> balance.amount.signum() > 0)
 			.sorted(Comparator.comparing((Balance balance) -> balance.amount).reversed())
@@ -183,11 +240,12 @@ public class EntryService {
 			.filter(entry -> entry.getType() == EntryType.SALE)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		String customer = chosen.getCustomer();
+		Balances balances = balances(ownerId);
 		List<LedgerEntry> sales = customer == null ? List.of(chosen)
 				: entries.findByOwnerIdAndEntryDateBetween(ownerId, chosen.getEntryDate(), chosen.getEntryDate())
 					.stream()
 					.filter(entry -> entry.getType() == EntryType.SALE && entry.getCustomer() != null
-							&& key(entry.getCustomer()).equals(key(customer)))
+							&& balances.of(entry.getCustomer()) == balances.of(customer))
 					.sorted(Comparator.comparing(LedgerEntry::getId))
 					.toList();
 		BigDecimal due;
@@ -196,7 +254,7 @@ public class EntryService {
 		}
 		else {
 			List<Long> ids = sales.stream().map(LedgerEntry::getId).toList();
-			due = balances(ownerId).get(key(customer)).open.stream()
+			due = balances.of(customer).open.stream()
 				.filter(unpaid -> ids.contains(unpaid.id()))
 				.map(Unpaid::owed)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -214,31 +272,54 @@ public class EntryService {
 		LedgerEntry payment = entries.findByIdAndOwnerId(entryId, ownerId)
 			.filter(entry -> entry.getType() == EntryType.PAYMENT)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-		Balance balance = new Balance(payment.getCustomer());
+		Balances balances = new Balances();
 		List<Unpaid> cleared = List.of();
 		for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
-			if (entry.getId() <= entryId && key(entry.getCustomer()).equals(key(payment.getCustomer()))) {
-				cleared = balance.record(entry);
+			if (entry.getId() <= entryId) {
+				// The last one is the payment itself.
+				cleared = balances.record(entry);
 			}
 		}
 		return new Receipt(payment.getId(), payment.getEntryDate(), payment.getCustomer(), cleared, payment.getAmount(),
-				balance.amount);
+				balances.of(payment.getCustomer()).amount);
 	}
 
-	/** What each customer owes: what she didn't pay for sales, less what she paid since. Names match ignoring case. */
-	private Map<String, Balance> balances(Long ownerId) {
-		Map<String, Balance> balances = new LinkedHashMap<>();
+	/** What each customer owes: what she didn't pay for sales, less what she paid since. */
+	private Balances balances(Long ownerId) {
+		return balances(ownerId, null);
+	}
+
+	/** The same, as if one record had never been made. */
+	private Balances balances(Long ownerId, Long without) {
+		Balances balances = new Balances();
 		for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
-			Balance balance = balances.computeIfAbsent(key(entry.getCustomer()),
-					name -> new Balance(entry.getCustomer()));
-			balance.name = entry.getCustomer();
-			balance.record(entry);
+			if (!entry.getId().equals(without)) {
+				balances.record(entry);
+			}
 		}
 		return balances;
 	}
 
-	private static String key(String customer) {
-		return customer.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+	/** Every customer's balance, however their name was written. Records go in oldest first. */
+	private static final class Balances {
+
+		private final CustomerNames names = new CustomerNames();
+
+		private final Map<String, Balance> byCustomer = new LinkedHashMap<>();
+
+		/** Empty when no such customer is in her records. */
+		Balance of(String customer) {
+			return byCustomer.get(names.key(customer));
+		}
+
+		/** Adds a sale or takes off a payment, and returns what a payment cleared. */
+		List<Unpaid> record(LedgerEntry entry) {
+			Balance balance = byCustomer.computeIfAbsent(names.key(entry.getCustomer()),
+					name -> new Balance(entry.getCustomer()));
+			balance.name = entry.getCustomer();
+			return balance.record(entry);
+		}
+
 	}
 
 	private static final class Balance {
@@ -289,11 +370,11 @@ public class EntryService {
 	}
 
 	private static LedgerEntry payment(Account owner, EntryController.Line line, LocalDate date, String originalText,
-			Map<String, Balance> balances) {
+			Balances balances) {
 		require(line.customer() != null && !line.customer().isBlank(), "Say who paid");
 		require(line.amount() != null && line.amount().signum() > 0, "Enter the amount paid");
 		String customer = line.customer().strip();
-		Balance balance = balances.get(key(customer));
+		Balance balance = balances.of(customer);
 		require(balance != null && balance.amount.signum() > 0, customer + " doesn't owe you anything");
 		require(line.amount().compareTo(balance.amount) <= 0, customer + " only owes ₹" + balance.amount.toPlainString());
 		balance.pay(line.amount());

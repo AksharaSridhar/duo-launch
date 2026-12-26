@@ -76,11 +76,39 @@ public class RuleBasedEntryParser implements EntryParser {
 			"illa", "illai");
 
 	/** A customer still has to pay: "₹500 is yet to be given", "இன்னும் ₹400 கொடுக்கல". */
-	private static final Pattern OWED = Pattern.compile("yet to be (?:given|paid)|yet to (?:give|pay)|not (?:given|paid)"
-			+ "|unpaid|pending|balance|\\bowes?\\b|on credit|kudukala|kodukala|tharala|baaki|\\bbaki\\b|kadan"
+	private static final String OWES = "yet to be (?:given|paid)|yet to (?:give|pay)|not (?:given|paid)"
+			+ "|unpaid|pending|balance|\\bdue\\b|remaining|\\bowes?\\b|on credit|kudukala|kodukala|tharala|baaki|\\bbaki\\b|kadan"
 			+ "|கொடுக்கல|குடுக்கல|தரல|கொடுக்கவில்லை|தரவில்லை|பாக்கி|கடன்"
 			+ "|(?:has|have|needs?) to (?:give|pay)|தர[ணன]ும்|(?:கொடுக்க|குடுக்க)[ணன]ும்|(?:தர|கொடுக்க) ?வேண்டு?"
-			+ "|tharanum|k[ou]du?kk?anum");
+			+ "|tharanum|k[ou]du?kk?anum";
+
+	private static final Pattern OWED = Pattern.compile(OWES);
+
+	private static final String RUPEES = "(?:\\s*(?:rupees?|rs|bucks|ரூபாய்?|ரூ|rooba\\S*|ruba\\S*)(?![\\p{L}\\p{M}]))?";
+
+	/**
+	 * How much is still owed, said right beside the words for it, with or without ₹: "100 pending", "she owes me 100",
+	 * "இன்னும் 100 தரல". "Not paid for 3 bags" is no amount, and in "for ₹300 on credit" the 300 is the price.
+	 */
+	private static final Pattern OWED_AMOUNT = Pattern.compile("(?<![\\d.₹])(?<!\\b(?:for|at) )(?<!\\b(?:for|at) ₹)₹?\\s*"
+			+ NUMBER + RUPEES + "(?:\\s+(?:is|are|still|yet|more|she|he|they|இன்னும்|அவ|அவள்|அவங்க|மீதி|innum|ava|avanga))*\\s+(?:"
+			+ OWES + ")|(?:" + OWES + ")\\S*(?:\\s+(?:is|of|me|us|still|only|about|இன்னும்|innum))*\\s*₹?\\s*" + NUMBER + RUPEES
+			+ "(?=\\s*$|\\s+(?:more|still|only|from|for|to|yet|now|later|tomorrow|next|by|on|தான்|நாளைக்கு|இருக்கு|irukku)(?![\\p{L}\\p{M}]))");
+
+	private static final String SHE = "(?:(?:but|she|he|they|has|already|only|அவ|அவள்|அவங்க|ava|avanga)\\s+)*";
+
+	/** Part of the sale just said, paid already: "she paid 200", "200 paid", "200 கொடுத்தா". Names nobody and nothing else. */
+	private static final Pattern PART_PAID = Pattern.compile("^" + SHE + "(?:paid|gave)\\s+(?:me\\s+)?(?:only\\s+)?₹?\\s*" + NUMBER
+			+ RUPEES + "(?:\\s+(?:only|now|already))?$|^" + SHE + "₹?\\s*" + NUMBER + RUPEES
+			+ "\\s+(?:தான்\\s+)?(?:(?:is\\s+|was\\s+)?paid|கொடுத்தா\\S*|குடுத்தா\\S*|தந்தா\\S*|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*)$");
+
+	/** Small words left hanging once what is owed has been cut off the end: "… to Devi but she still". */
+	private static final Pattern LOOSE_END = Pattern
+		.compile("(?:\\s+(?:but|and|with|she|he|they|still|has|have|ஆனா|இன்னும்|அவ|அவள்|அவங்க|மீதி|innum|aana|ava|avanga))+$");
+
+	/** "Sold 3 bags for 250": money, as nothing is counted after it. "For 5 kg" stays a count. */
+	private static final Pattern BARE_PRICE = Pattern
+		.compile("(?<=\\bfor )(\\d+(?:\\.\\d+)?)(?=\\s*(?:$|[,;!?\\n]|\\.(?!\\d))|\\s+₹?\\d|\\s+(?:and|but|to|each|total|only|with|on credit)\\b)");
 
 	/** "நான் ₹50 தரணும்", "I have to pay": what she owes someone, which isn't a customer's balance. */
 	private static final Pattern SHE_OWES = Pattern
@@ -141,16 +169,19 @@ public class RuleBasedEntryParser implements EntryParser {
 	public List<DraftEntry> parse(String text, List<Product> products) {
 		String clean = NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
 			.replaceAll("(?<=\\d),(?=\\d)", ""));
+		clean = BARE_PRICE.matcher(clean).replaceAll("₹$1");
 		List<String> clauses = Arrays.stream(
 				clean.split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
 			.map(String::strip)
 			.filter(clause -> !clause.isEmpty())
+			.flatMap(RuleBasedEntryParser::splitOffOwed)
 			.toList();
 
 		// Fold notes into the line they belong to: corrections, a price for one, and money still owed.
 		List<String> kept = new ArrayList<>();
 		List<Integer> keptDaysAgo = new ArrayList<>();
 		Map<Integer, String> owedNotes = new java.util.HashMap<>();
+		Map<Integer, BigDecimal> partPaid = new java.util.HashMap<>();
 		boolean correcting = false;
 		int daysAgo = 0;
 		for (String said : clauses) {
@@ -164,11 +195,20 @@ public class RuleBasedEntryParser implements EntryParser {
 			if (rest.isEmpty()) {
 				continue;
 			}
-			boolean hasVerb = !typesIn(clause).isEmpty();
-			if (OWED.matcher(clause).find() && !SHE_OWES.matcher(clause).find() && !kept.isEmpty() && (!hasVerb || typesIn(clause).equals(List.of(EntryType.SALE)))
-					&& !CUSTOMER_BOUGHT.matcher(clause).find()) {
-				owedNotes.put(kept.size() - 1, clause);
+			Matcher part = PART_PAID.matcher(clause);
+			if (!kept.isEmpty() && part.find() && typesIn(kept.getLast()).contains(EntryType.SALE)) {
+				partPaid.put(kept.size() - 1, new BigDecimal(amountOf(part)));
 				continue;
+			}
+			boolean hasVerb = !typesIn(clause).isEmpty();
+			if (OWED.matcher(clause).find() && !SHE_OWES.matcher(clause).find() && !kept.isEmpty()
+					&& !CUSTOMER_BOUGHT.matcher(clause).find()) {
+				// "Not paid" has a verb in it, but says nothing new was bought.
+				List<EntryType> others = typesIn(OWED.matcher(clause).replaceAll(" "));
+				if (others.isEmpty() || others.equals(List.of(EntryType.SALE))) {
+					owedNotes.put(kept.size() - 1, clause);
+					continue;
+				}
 			}
 			String afterCorrection = withoutCorrection(rest);
 			if (afterCorrection.length() < rest.length()) {
@@ -218,15 +258,27 @@ public class RuleBasedEntryParser implements EntryParser {
 			if (typesIn(clause).containsAll(List.of(EntryType.MADE, EntryType.SALE))) {
 				DraftEntry sold = read(clause, EntryType.SALE, products, customer, date);
 				drafts.add(read(clause, EntryType.MADE, products, null, date));
-				drafts.add(withOwed(sold, owedNotes.get(i)));
+				drafts.add(withOwed(sold, owedNotes.get(i), partPaid.get(i)));
 			}
 			else {
 				// "Devi bought 2 murukku but hasn't paid" is the sale and the note in one.
 				String note = owedNotes.getOrDefault(i, OWED.matcher(clause).find() ? clause : null);
-				drafts.add(withOwed(read(clause, types.get(i), products, customer, date), note));
+				drafts.add(withOwed(read(clause, types.get(i), products, customer, date), note, partPaid.get(i)));
 			}
 		}
 		return drafts;
+	}
+
+	/** "Sold 3 bags for 300 to Devi 100 pending" is the sale, then what is owed for it. */
+	private static Stream<String> splitOffOwed(String clause) {
+		Matcher owed = OWED_AMOUNT.matcher(clause);
+		if (SHE_OWES.matcher(clause).find() || !owed.find() || owed.start() == 0) {
+			return Stream.of(clause);
+		}
+		String sale = LOOSE_END.matcher(clause.substring(0, owed.start()).stripTrailing()).replaceFirst("");
+		// Without a sale before it, "Devi still owes 100" is one thought.
+		return typesIn(sale).contains(EntryType.SALE) ? Stream.of(sale, clause.substring(owed.start()).strip())
+				: Stream.of(clause);
 	}
 
 	private DraftEntry read(String clause, EntryType type, List<Product> products, String customer, LocalDate date) {
@@ -308,14 +360,21 @@ public class RuleBasedEntryParser implements EntryParser {
 				findProblems(type, product, itemName, quantity, amount, customer));
 	}
 
-	/** Adds what the customer still owes. Without an amount, she owes the whole sale. */
-	private static DraftEntry withOwed(DraftEntry draft, String note) {
-		if (note == null || draft.type() != EntryType.SALE) {
+	/** Adds what the customer still owes. Without an amount, she owes all she hasn't paid. */
+	private static DraftEntry withOwed(DraftEntry draft, String note, BigDecimal paid) {
+		if (note == null && paid == null || draft.type() != EntryType.SALE) {
 			return draft;
 		}
-		Matcher amountMatch = AMOUNT.matcher(note);
-		BigDecimal owed = amountMatch.find() ? new BigDecimal(amountOf(amountMatch)) : draft.amount();
-		BigDecimal amount = draft.amount() != null ? draft.amount() : owed;
+		BigDecimal owed = note == null ? null : owedIn(note);
+		BigDecimal amount = draft.amount();
+		if (amount == null && owed != null) {
+			amount = paid == null ? owed : owed.add(paid);
+		}
+		if (owed == null && amount != null) {
+			owed = paid == null ? amount : amount.subtract(paid);
+			// Paid in full, or more than this sale: nothing is left to pay.
+			owed = owed.signum() > 0 ? owed : null;
+		}
 		if (owed != null && amount != null && owed.compareTo(amount) > 0) {
 			owed = amount;
 		}
@@ -325,6 +384,15 @@ public class RuleBasedEntryParser implements EntryParser {
 		}
 		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
 				draft.customer(), owed, draft.entryDate(), problems);
+	}
+
+	private static BigDecimal owedIn(String note) {
+		Matcher beside = OWED_AMOUNT.matcher(note);
+		if (beside.find()) {
+			return new BigDecimal(amountOf(beside));
+		}
+		Matcher anywhere = AMOUNT.matcher(note);
+		return anywhere.find() ? new BigDecimal(amountOf(anywhere)) : null;
 	}
 
 	/** Puts the corrected number (and amount, if she gave one) into the line she corrected. */

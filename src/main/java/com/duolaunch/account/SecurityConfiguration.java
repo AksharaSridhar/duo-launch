@@ -25,7 +25,8 @@ class SecurityConfiguration {
 				.requestMatchers(HttpMethod.GET, "/", "/index.html", "/style.css", "/app.js", "/*.svg",
 						"/comfortaa.woff2", "/comfortaa-licence.txt")
 				.permitAll()
-				.requestMatchers(HttpMethod.POST, "/api/account/signup", "/api/account/login")
+				.requestMatchers(HttpMethod.POST, "/api/account/signup", "/api/account/login",
+						"/api/account/reset")
 				.permitAll()
 				.anyRequest()
 				.authenticated())

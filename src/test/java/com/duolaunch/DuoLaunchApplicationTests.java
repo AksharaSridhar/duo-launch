@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -15,6 +16,7 @@ import com.duolaunch.account.AccountRepository;
 import com.duolaunch.entry.LedgerEntryRepository;
 import com.duolaunch.product.Product;
 import com.duolaunch.product.ProductRepository;
+import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -84,7 +86,9 @@ class DuoLaunchApplicationTests {
 		mvc.perform(get("/api/entries/today").session(lakshmi))
 			.andExpect(jsonPath("$.sales").value(300))
 			.andExpect(jsonPath("$.spending").value(120));
-		mvc.perform(get("/api/entries").session(lakshmi)).andExpect(jsonPath("$.length()").value(3));
+		mvc.perform(get("/api/entries").session(lakshmi)).andExpect(jsonPath("$.length()").value(3))
+			.andExpect(jsonPath("$[0].productId").isEmpty())
+			.andExpect(jsonPath("$[1].productId").value(murukku));
 	}
 
 	@Test
@@ -455,6 +459,169 @@ class DuoLaunchApplicationTests {
 			.andExpect(status().isNoContent());
 		logIn(new MockHttpSession(), "9876543210", PIN).andExpect(status().isUnauthorized());
 		logIn(new MockHttpSession(), "9876543210", "739164").andExpect(status().isOk());
+	}
+
+	@Test
+	void correctsASavedRecord() throws Exception {
+		long id = saveOne("{\"type\":\"SALE\",\"productId\":%d,\"quantity\":10,\"amount\":300}".formatted(murukku));
+		assertStock("15");
+		// Her cost has gone up since, but this sale was made at the old one.
+		send(lakshmi, put("/api/products/" + murukku), "{\"name\":\"Murukku\",\"price\":30,\"cost\":20,\"stock\":15}")
+			.andExpect(status().isOk());
+		send(lakshmi, put("/api/entries/" + id),
+				"{\"type\":\"SALE\",\"productId\":%d,\"quantity\":6,\"amount\":180}".formatted(murukku))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(id))
+			.andExpect(jsonPath("$.unitCost").value(18));
+		assertStock("19");
+		mvc.perform(get("/api/entries/today").session(lakshmi)).andExpect(jsonPath("$.sales").value(180));
+
+		// It was a batch she made, not a sale.
+		send(lakshmi, put("/api/entries/" + id),
+				"{\"type\":\"MADE\",\"productId\":%d,\"quantity\":6}".formatted(murukku)).andExpect(status().isOk());
+		assertStock("31");
+		mvc.perform(get("/api/entries/today").session(lakshmi)).andExpect(jsonPath("$.sales").value(0));
+
+		send(lakshmi, put("/api/entries/" + id), "{\"type\":\"MADE\",\"productId\":%d}".formatted(murukku))
+			.andExpect(status().isBadRequest());
+		send(lakshmi, put("/api/entries/" + id), "{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":5}")
+			.andExpect(status().isBadRequest());
+		assertStock("31");
+	}
+
+	@Test
+	void deletesASavedRecord() throws Exception {
+		long id = saveOne("{\"type\":\"SALE\",\"productId\":%d,\"quantity\":10,\"amount\":300}".formatted(murukku));
+		MockHttpSession meena = signUp("9123456780");
+		send(meena, delete("/api/entries/" + id), "").andExpect(status().isNotFound());
+		send(meena, put("/api/entries/" + id), "{\"type\":\"PURCHASE\",\"itemName\":\"x\",\"amount\":1}")
+			.andExpect(status().isNotFound());
+		assertStock("15");
+		send(lakshmi, delete("/api/entries/" + id), "").andExpect(status().isNoContent());
+		assertStock("25");
+		assertThat(entries.count()).isZero();
+	}
+
+	@Test
+	void keepsPaymentsRightWhenASaleChanges() throws Exception {
+		String owing = "{\"type\":\"SALE\",\"productId\":%d,\"quantity\":5,\"amount\":150,\"customer\":\"Devi\",\"owed\":%d}";
+		long sale = saveOne(owing.formatted(murukku, 100));
+		long payment = saveOne("{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":60}");
+
+		// Devi has paid 60 towards this, so it can't go, or be for less than that.
+		send(lakshmi, delete("/api/entries/" + sale), "").andExpect(status().isConflict());
+		send(lakshmi, put("/api/entries/" + sale), owing.formatted(murukku, 50)).andExpect(status().isConflict());
+		assertStock("20");
+		send(lakshmi, put("/api/entries/" + sale), owing.formatted(murukku, 80)).andExpect(status().isOk());
+		mvc.perform(get("/api/entries/owed").session(lakshmi)).andExpect(jsonPath("$[0].amount").value(20));
+
+		send(lakshmi, put("/api/entries/" + payment), "{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":81}")
+			.andExpect(status().isBadRequest());
+		send(lakshmi, put("/api/entries/" + payment), "{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":80}")
+			.andExpect(status().isOk());
+		mvc.perform(get("/api/entries/owed").session(lakshmi)).andExpect(jsonPath("$.length()").value(0));
+
+		send(lakshmi, delete("/api/entries/" + payment), "").andExpect(status().isNoContent());
+		send(lakshmi, delete("/api/entries/" + sale), "").andExpect(status().isNoContent());
+		assertStock("25");
+	}
+
+	@Test
+	void showsOlderRecords() throws Exception {
+		for (int i = 0; i < 25; i++) {
+			send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		}
+		mvc.perform(get("/api/entries").session(lakshmi)).andExpect(jsonPath("$.length()").value(20));
+		mvc.perform(get("/api/entries?limit=41").session(lakshmi)).andExpect(jsonPath("$.length()").value(25));
+		mvc.perform(get("/api/entries?limit=0").session(lakshmi)).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void knowsACustomerInEitherAlphabet() throws Exception {
+		saveOne("""
+				{"type":"SALE","productId":%d,"quantity":5,"amount":150,"customer":"Devi","owed":100}""".formatted(murukku));
+		saveOne("""
+				{"type":"SALE","productId":%d,"quantity":1,"amount":30,"customer":"தேவி","owed":30}""".formatted(murukku));
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].customer").value("தேவி"))
+			.andExpect(jsonPath("$[0].amount").value(130));
+		// She types the other spelling, and the payment is offered under the name in her records.
+		send(lakshmi, post("/api/entries/understand"), "{\"text\":\"Devi paid 130\"}")
+			.andExpect(jsonPath("$[0].type").value("PAYMENT"))
+			.andExpect(jsonPath("$[0].customer").value("தேவி"));
+		long payment = saveOne("{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":130}");
+		mvc.perform(get("/api/entries/" + payment + "/receipt").session(lakshmi))
+			.andExpect(jsonPath("$.lines.length()").value(2))
+			.andExpect(jsonPath("$.due").value(0));
+	}
+
+	private long saveOne(String line) throws Exception {
+		String saved = send(lakshmi, post("/api/entries"), "{\"lines\":[" + line + "]}").andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		return ((Number) JsonPath.read(saved, "$[0].id")).longValue();
+	}
+
+	@Test
+	void resetsAForgottenPin() throws Exception {
+		String signedUp = signUpWith("9123456781", PIN).andExpect(jsonPath("$.hasRecoveryCode").value(true))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		String code = JsonPath.read(signedUp, "$.recoveryCode");
+		assertThat(code).matches("[0-9]{12}");
+		// Shown once, then never again.
+		mvc.perform(get("/api/account").session(lakshmi)).andExpect(jsonPath("$.recoveryCode").doesNotExist());
+
+		// Locked out by wrong PINs, the code still works, with the spaces it is shown with.
+		for (int i = 0; i < 5; i++) {
+			logIn(new MockHttpSession(), "9123456781", "000001");
+		}
+		reset("9123456781", code, "123456").andExpect(status().isBadRequest());
+		reset("9123456781", "000000000000", "739164").andExpect(status().isUnauthorized());
+		reset("9000000000", code, "739164").andExpect(status().isUnauthorized());
+		String after = reset("9123456781", code.substring(0, 4) + " " + code.substring(4), "739164")
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		logIn(new MockHttpSession(), "9123456781", PIN).andExpect(status().isUnauthorized());
+		logIn(new MockHttpSession(), "9123456781", "739164").andExpect(status().isOk());
+		// Each code works once.
+		reset("9123456781", code, "482915").andExpect(status().isUnauthorized());
+		reset("9123456781", JsonPath.read(after, "$.recoveryCode"), "482915").andExpect(status().isOk());
+	}
+
+	@Test
+	void locksAfterFiveWrongRecoveryCodes() throws Exception {
+		for (int i = 0; i < 4; i++) {
+			reset("9876543210", "000000000000", "739164").andExpect(status().isUnauthorized());
+		}
+		reset("9876543210", "000000000000", "739164").andExpect(status().isTooManyRequests());
+		// Someone guessing codes can't keep her from logging in.
+		logIn(new MockHttpSession(), "9876543210", PIN).andExpect(status().isOk());
+	}
+
+	@Test
+	void givesANewRecoveryCodeOnlyForHerPin() throws Exception {
+		send(new MockHttpSession(), post("/api/account/recovery-code"), "{\"pin\":\"" + PIN + "\"}")
+			.andExpect(status().isUnauthorized());
+		send(lakshmi, post("/api/account/recovery-code"), "{\"pin\":\"000001\"}")
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.recoveryCode").doesNotExist());
+		String given = send(lakshmi, post("/api/account/recovery-code"), "{\"pin\":\"" + PIN + "\"}")
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		reset("9876543210", JsonPath.read(given, "$.recoveryCode"), "739164").andExpect(status().isOk());
+	}
+
+	private ResultActions reset(String mobile, String code, String newPin) throws Exception {
+		return send(new MockHttpSession(), post("/api/account/reset"),
+				"{\"mobile\":\"%s\",\"code\":\"%s\",\"newPin\":\"%s\"}".formatted(mobile, code, newPin));
 	}
 
 	private MockHttpSession signUp(String mobile) throws Exception {

@@ -75,7 +75,19 @@ const words = {
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
-    showMore: count => `Show ${count} more`, showLess: 'Show less', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
+    showMore: count => `Show ${count} more`, showOlder: 'Show older records', showLess: 'Show less',
+    changeRecord: 'Change this record', deleteRecord: 'Delete', keepRecord: 'Keep it', deleted: 'Deleted',
+    deleteNote: 'Delete this record? Your totals, stock and money owed will change as if it was never written.',
+    paidAlready: 'This customer has already paid towards this sale. Change or delete that payment first.',
+    checkPaid: 'That is more than this customer owed.',
+    forgotPin: 'Forgot PIN?', newPinTitle: 'Choose a new PIN', rememberPin: 'I remember my PIN', codeLabel: 'Recovery code (12 numbers)',
+    codeHelp: 'The code you wrote down when you made your account or took a new one in Profile.',
+    badCode: 'The recovery code is 12 numbers.', wrongCode: 'The mobile number or recovery code is wrong.',
+    lockedCode: 'Too many wrong codes. Try again in 15 minutes.',
+    recoveryCode: 'Recovery code', recoveryHas: 'You have a code. If you lost it, get a new one and the old one stops working.',
+    recoveryNone: 'You have no code yet. Without one, a forgotten PIN cannot be changed.', getCode: 'Get a code', getNewCode: 'Get a new code',
+    newCodeNote: 'Write this down on paper and keep it safe. If you forget your PIN, this code lets you choose a new one.',
+    newCodePrivate: 'It is shown only this once. Never tell it to anyone.', wroteItDown: 'I wrote it down', copiedCode: 'Copied', noEntries: 'No records yet', noProducts: 'Add the things you sell, with the price and cost of each one.',
     profitEach: 'Profit on each', checkStock: 'Please count your stock',
     notifications: 'Notifications', noNotifications: 'Nothing new', markRead: 'Mark as read', clear: 'Clear',
     runningLow: 'Running low', left: '{n} left', noneLeft: 'None left',
@@ -188,7 +200,19 @@ const words = {
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
-    showMore: count => `மேலும் ${count} காட்டு`, showLess: 'குறைவாகக் காட்டு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
+    showMore: count => `மேலும் ${count} காட்டு`, showOlder: 'பழைய பதிவுகளைக் காட்டு', showLess: 'குறைவாகக் காட்டு',
+    changeRecord: 'பதிவை மாற்றவும்', deleteRecord: 'நீக்கு', keepRecord: 'இருக்கட்டும்', deleted: 'நீக்கப்பட்டது',
+    deleteNote: 'இந்தப் பதிவை நீக்கவா? இது எழுதப்படாதது போலவே மொத்தம், கையிருப்பு, வர வேண்டிய பணம் மாறும்.',
+    paidAlready: 'இந்த விற்பனைக்கு இவர் ஏற்கனவே பணம் கொடுத்திருக்கிறார். முதலில் அந்தப் பணப் பதிவை மாற்றவும் அல்லது நீக்கவும்.',
+    checkPaid: 'இவர் தர வேண்டியதை விட இது அதிகம்.',
+    forgotPin: 'PIN மறந்துவிட்டதா?', newPinTitle: 'புதிய PIN', rememberPin: 'PIN நினைவிருக்கிறது', codeLabel: 'மீட்புக் குறியீடு (12 எண்கள்)',
+    codeHelp: 'கணக்கைத் தொடங்கும்போதோ சுயவிவரத்தில் புதிதாகப் பெற்றபோதோ நீங்கள் எழுதி வைத்த குறியீடு.',
+    badCode: 'மீட்புக் குறியீடு 12 எண்கள் கொண்டது.', wrongCode: 'மொபைல் எண் அல்லது மீட்புக் குறியீடு தவறு.',
+    lockedCode: 'பலமுறை தவறான குறியீடு. 15 நிமிடங்கள் கழித்து முயலவும்.',
+    recoveryCode: 'மீட்புக் குறியீடு', recoveryHas: 'உங்களிடம் குறியீடு உள்ளது. தொலைந்துவிட்டால் புதியதைப் பெறுங்கள்; பழையது இனி வேலை செய்யாது.',
+    recoveryNone: 'உங்களிடம் இன்னும் குறியீடு இல்லை. அது இல்லாமல் மறந்த PIN-ஐ மாற்ற முடியாது.', getCode: 'குறியீட்டைப் பெறு', getNewCode: 'புதிய குறியீட்டைப் பெறு',
+    newCodeNote: 'இதைக் காகிதத்தில் எழுதிப் பத்திரமாக வைக்கவும். PIN மறந்துவிட்டால், இதை வைத்துப் புதிய PIN-ஐத் தேர்ந்தெடுக்கலாம்.',
+    newCodePrivate: 'இது இப்போது ஒருமுறை மட்டுமே காட்டப்படும். யாரிடமும் சொல்லாதீர்கள்.', wroteItDown: 'எழுதிக்கொண்டேன்', copiedCode: 'நகலெடுத்தாச்சு', noEntries: 'இன்னும் பதிவுகள் இல்லை', noProducts: 'நீங்கள் விற்கும் பொருட்களை, ஒவ்வொன்றின் விலை மற்றும் செலவுடன் சேர்க்கவும்.',
     profitEach: 'ஒன்றுக்கு லாபம்', checkStock: 'கையிருப்பை எண்ணிப் பார்க்கவும்',
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிதாக எதுவும் இல்லை', markRead: 'படித்ததாகக் குறி', clear: 'நீக்கு',
     runningLow: 'கையிருப்பு குறைகிறது', left: '{n} மீதி உள்ளது', noneLeft: 'தீர்ந்துவிட்டது',
@@ -236,7 +260,11 @@ let products = [];
 let entries = [];
 /** How many recent records show before she asks for the rest. */
 const entriesShown = 5;
+/** How many are fetched at a time. */
+const entriesPage = 20;
 let allEntries = false;
+let entriesWanted = entriesPage;
+let olderEntries = false;
 let owed = [];
 let week = null;
 let drafts = [];
@@ -245,6 +273,8 @@ let editing = null;
 let adding = false;
 let account = null;
 let signingUp = false;
+/** Choosing a new PIN with her recovery code. */
+let resetting = false;
 
 // Voice: 'idle', 'recording' while she speaks, or 'writing' while the words come back.
 let voiceReady = false;
@@ -285,10 +315,14 @@ let noticeTimer;
 /** Good news leaves by itself. Anything she must act on stays until she taps it or tries again. */
 function notice(key) {
   clearTimeout(noticeTimer);
-  $('notice').hidden = !key;
+  // A window for correcting a record would cover the message, so it goes in there.
+  const inside = $('change').open;
+  $('notice').hidden = !key || inside;
   $('notice').textContent = key ? t(key) : '';
   lowAlerts([]);
-  if (key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(hideNotice, 3000);
+  $('changeProblem').hidden = !key || !inside;
+  $('changeProblem').textContent = $('notice').textContent;
+  if (key === 'deleted' || key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(hideNotice, 3000);
 }
 
 function hideNotice() {
@@ -384,6 +418,7 @@ function translate() {
   drawBill();
   drawSchemes();
   drawDrafts();
+  drawRecovery();
 }
 
 /** The arrow says what it does in a hint. Collapsed, the icons lose their words, so they get hints too. */
@@ -409,9 +444,13 @@ function drawAccess() {
   $('mobileField').hidden = Boolean(known);
   $('knownNumber').textContent = known ?? '';
   form.elements.pin.autocomplete = signingUp ? 'new-password' : 'current-password';
-  $('accessTitle').textContent = $('accessButton').textContent = t(signingUp ? 'signUp' : 'logIn');
-  $('pinLabel').textContent = t(signingUp ? 'pinSignUp' : 'pinLogIn');
-  $('switchAccess').textContent = t(signingUp ? 'haveAccount' : 'newHere');
+  if (resetting) form.elements.pin.autocomplete = 'new-password';
+  $('codeField').hidden = !resetting;
+  $('forgotPin').hidden = signingUp || resetting;
+  $('accessTitle').textContent = t(resetting ? 'newPinTitle' : signingUp ? 'signUp' : 'logIn');
+  $('accessButton').textContent = t(resetting ? 'save' : signingUp ? 'signUp' : 'logIn');
+  $('pinLabel').textContent = t(resetting ? 'newPin' : signingUp ? 'pinSignUp' : 'pinLogIn');
+  $('switchAccess').textContent = t(resetting ? 'rememberPin' : signingUp ? 'haveAccount' : 'newHere');
 }
 
 /** Her business name heads every page once she is logged in. */
@@ -426,6 +465,7 @@ function drawBusiness() {
 /** Brings the login or sign-up form into view, ready to type in. */
 function goToAccess(asNew) {
   signingUp = asNew;
+  resetting = false;
   drawAccess();
   $('enter').scrollIntoView();
   $('access').elements[asNew ? 'name' : localStorage.getItem('mobile') ? 'pin' : 'mobile'].focus({ preventScroll: true });
@@ -436,10 +476,37 @@ function fillProfile() {
   $('details').elements.name.value = account.name;
   $('details').elements.businessName.value = account.businessName;
   $('myMobile').textContent = account.mobile;
+  drawRecovery();
 }
 
+function drawRecovery() {
+  $('recoveryStatus').textContent = t(account?.hasRecoveryCode ? 'recoveryHas' : 'recoveryNone');
+  $('recoveryButton').textContent = t(account?.hasRecoveryCode ? 'getNewCode' : 'getCode');
+}
+
+/** Shows a new code once, in fours so it is easy to copy onto paper. It is not kept on the page. */
+function showNewCode(code) {
+  $('codeDigits').textContent = code.match(/.{4}/g).join(' ');
+  $('newCode').showModal();
+  $('newCode').querySelector('form').focus();
+}
+
+$('newCode').onclose = () => $('codeDigits').textContent = '';
+$('copyCode').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('codeDigits').textContent);
+    $('copyCode').textContent = t('copiedCode');
+    setTimeout(() => $('copyCode').textContent = t('copy'), 2000);
+  } catch (error) {
+    // She can still write it down.
+    console.error(error);
+  }
+};
+
 async function signedIn(details) {
-  account = details;
+  // The code is only for showing now, so it isn't kept with the rest.
+  const { recoveryCode, ...kept } = details;
+  account = kept;
   localStorage.setItem('mobile', account.mobile);
   fillProfile();
   await refresh();
@@ -456,6 +523,10 @@ function signedOut() {
   products = [];
   entries = [];
   allEntries = false;
+  entriesWanted = entriesPage;
+  olderEntries = false;
+  changing = null;
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
   drafts = [];
   summary = null;
   bill = billImage = null;
@@ -463,7 +534,7 @@ function signedOut() {
   schemeMatches = null;
   drawSchemes();
   originalText = '';
-  signingUp = false;
+  signingUp = resetting = false;
   document.querySelectorAll('form').forEach(form => form.reset());
   for (const id of ['sales', 'spending', 'myMobile']) $(id).textContent = '';
   editProduct(null);
@@ -475,11 +546,19 @@ function signedOut() {
 
 const isPin = value => /^[0-9]{6}$/.test(value);
 
+/** One more than she sees, to know whether there are older ones. */
+const loadEntries = () => api(`entries?limit=${entriesWanted + 1}`);
+
+function keepEntries(list) {
+  olderEntries = list.length > entriesWanted;
+  entries = list.slice(0, entriesWanted);
+}
+
 async function refresh() {
-  const [productList, entryList, today, owedList, weekData] = await Promise.all([api('products'), api('entries'),
+  const [productList, entryList, today, owedList, weekData] = await Promise.all([api('products'), loadEntries(),
     api('entries/today'), api('entries/owed'), api('entries/week')]);
   products = productList;
-  entries = entryList;
+  keepEntries(entryList);
   owed = owedList;
   week = weekData;
   drawOwed();
@@ -598,21 +677,100 @@ function drawEntries() {
         entry.paidFor?.length ? element('small', { textContent: `${t('paidForCol')}: ${entry.paidFor.map(soldItem).join(', ')}` }) : ''),
       element('div', { className: 'amount' },
         element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }),
-        entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) })
-          : entry.type === 'PAYMENT' ? element('button', { type: 'button', className: 'plain', textContent: t('viewReceipt'), onclick: () => openBill(entry.id, 'receipt') }) : ''));
+        element('div', { className: 'links' },
+          entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) })
+            : entry.type === 'PAYMENT' ? element('button', { type: 'button', className: 'plain', textContent: t('viewReceipt'), onclick: () => openBill(entry.id, 'receipt') }) : '',
+          element('button', { type: 'button', className: 'plain', textContent: t('edit'), onclick: () => openChange(entry) }))));
   }));
   if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
   const more = entries.length - entriesShown;
-  $('moreEntries').hidden = more <= 0;
-  $('moreEntries').textContent = allEntries ? t('showLess') : t('showMore')(more);
-  $('moreEntries').setAttribute('aria-expanded', allEntries);
+  $('moreEntries').hidden = allEntries ? !olderEntries : more <= 0;
+  $('moreEntries').textContent = allEntries ? t('showOlder') : t('showMore')(more);
+  $('fewerEntries').hidden = !allEntries || more <= 0;
 }
 
-$('moreEntries').onclick = () => {
-  allEntries = !allEntries;
+$('moreEntries').onclick = async () => {
+  if (!allEntries) {
+    allEntries = true;
+    return drawEntries();
+  }
+  $('moreEntries').disabled = true;
+  entriesWanted += entriesPage;
+  try {
+    keepEntries(await loadEntries());
+    drawEntries();
+  } catch (error) {
+    entriesWanted -= entriesPage;
+    console.error(error);
+    notice('failed');
+  } finally {
+    $('moreEntries').disabled = false;
+  }
+};
+$('fewerEntries').onclick = () => {
+  allEntries = false;
+  entriesWanted = entriesPage;
+  olderEntries ||= entries.length > entriesPage;
+  entries = entries.slice(0, entriesPage);
   drawEntries();
   // The list just got shorter above the button, so bring her back to it.
-  if (!allEntries) $('moreEntries').scrollIntoView({ block: 'center' });
+  $('moreEntries').scrollIntoView({ block: 'center' });
+};
+
+/** The saved record she is correcting, as a line she can edit, with its id. */
+let changing = null;
+
+function openChange(entry) {
+  notice();
+  const product = products.find(candidate => candidate.name === entry.itemName);
+  changing = { ...entry, saved: true, problems: [], productId: entry.type === 'PURCHASE' ? null : entry.productId ?? product?.id ?? null };
+  changing.amountTyped = changing.amount != null && !(product && changing.amount === product.price * changing.quantity);
+  $('changeTitle').textContent = t('changeRecord');
+  askDelete(false);
+  drawChange();
+  $('change').showModal();
+  $('change').querySelector('form').focus();
+}
+
+function drawChange() {
+  if (changing) $('changeLine').replaceChildren(draftLine(changing, drawChange));
+}
+
+/** Deleting can't be undone, so it asks once more, in the same window. */
+function askDelete(asking) {
+  $('changeLine').hidden = $('changeActions').hidden = asking;
+  $('deleteSure').hidden = !asking;
+}
+
+/** Saves or deletes, then shows what it changed. */
+function finishChange(action, done) {
+  submit($('change').querySelector('form'), async () => {
+    await action();
+    $('change').close();
+    const before = products;
+    await refresh();
+    notice(done);
+    lowAlerts(justRanLow(before));
+  }, { 400: changing.type === 'PAYMENT' ? 'checkPaid' : 'failed', 409: changing.type === 'PAYMENT' ? 'checkPaid' : 'paidAlready' });
+}
+
+$('change').onclose = () => { changing = null; };
+$('cancelChange').onclick = () => { $('change').close(); notice(); };
+$('deleteEntry').onclick = () => { notice(); askDelete(true); };
+$('keepEntry').onclick = () => { notice(); askDelete(false); };
+$('deleteNow').onclick = () => {
+  const { id } = changing;
+  finishChange(() => api(`entries/${id}`, null, 'DELETE'), 'deleted');
+};
+$('change').querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  if (!isComplete(changing)) {
+    drawChange();
+    return notice('fillIn');
+  }
+  const { id } = changing;
+  const line = toLine(changing);
+  finishChange(() => api(`entries/${id}`, line, 'PUT'), 'saved');
 };
 
 function field(label, control) {
@@ -653,82 +811,100 @@ function select(value, prompt, options, onchange) {
 function drawDrafts() {
   $('check').hidden = !drafts.length;
   $('message').hidden = !!drafts.length;
-  $('lines').replaceChildren(...drafts.map(draft => {
-    const type = select(draft.type, t('chooseType'), ['SALE', 'PURCHASE', 'MADE', 'PAYMENT'].map(key => [key, t(key)]), event => {
-      draft.type = event.target.value || null;
-      suggestAmount(draft);
-      drawDrafts();
-    });
-    const heading = element('div', { className: 'row' }, field(t('kind'), type));
-    const line = element('div', { className: 'line' }, heading);
-    type.setAttribute('aria-label', t('chooseType'));
-    if (!draft.type) type.classList.add('ask');
+  $('lines').replaceChildren(...drafts.map(draft => draftLine(draft, drawDrafts)));
+}
 
-    if (draft.type === 'PAYMENT') {
-      // Only someone who owes her can pay, so she picks from them. The name she said may be in another script.
-      const known = owed.find(entry => owedBy(draft.customer) && entry.customer.toLowerCase().trim().replace(/\s+/g, ' ')
-        === draft.customer.toLowerCase().trim().replace(/\s+/g, ' '));
-      if (!known && draft.customer) draft.heard = draft.customer;
-      const payer = select(known?.customer ?? (owed.length === 1 && draft.heard ? owed[0].customer : null), t('chooseCustomer'),
-        owed.map(entry => [entry.customer, entry.customer]), event => {
-          draft.customer = event.target.value || null;
-          drawDrafts();
-        });
-      draft.customer = payer.value || null;
-      payer.classList.toggle('ask', !draft.customer);
-      heading.append(field(draft.heard && !known ? `${t('whoPaid')} “${draft.heard}”` : t('whoPaid'), payer));
-      draft.amountInput = numberInput(draft, 'amount', 0);
-      draft.amountInput.classList.toggle('ask', !(draft.amount > 0) || draft.amount > owedBy(draft.customer));
-      // What they owe sits by the amount, where she needs it, so the name box stays short enough for a phone.
-      const owes = owedBy(draft.customer);
-      line.append(element('div', { className: 'row' },
-        field(owes ? `${t('amount')} · ${t('owes')} ${rupees(owes)}` : t('amount'), draft.amountInput)), dateRow(draft),
-        removeButton(draft));
-      return line;
-    }
+/** The boxes for one line, new or already saved. `redraw` runs when a choice changes which boxes it needs. */
+function draftLine(draft, redraw) {
+  // A saved payment stays a payment from the same customer. If that was wrong, she deletes it.
+  const paid = draft.saved && draft.type === 'PAYMENT';
+  const kinds = paid ? ['PAYMENT'] : draft.saved ? ['SALE', 'PURCHASE', 'MADE'] : ['SALE', 'PURCHASE', 'MADE', 'PAYMENT'];
+  const type = select(draft.type, t('chooseType'), kinds.map(key => [key, t(key)]), event => {
+    draft.type = event.target.value || null;
+    suggestAmount(draft);
+    redraw();
+  });
+  type.disabled = paid;
+  const heading = element('div', { className: 'row' }, field(t('kind'), type));
+  const line = element('div', { className: 'line' }, heading);
+  type.setAttribute('aria-label', t('chooseType'));
+  if (!draft.type) type.classList.add('ask');
 
-    if (draft.type === 'PURCHASE') {
-      const item = element('input', { value: draft.itemName ?? '', maxLength: 200, oninput: event => {
-        draft.itemName = event.target.value;
-        event.target.classList.remove('ask');
-      } });
-      item.classList.toggle('ask', !draft.itemName?.trim());
-      heading.append(field(t('item'), item));
-    } else {
-      const product = select(draft.productId, t('chooseProduct'), products.map(p => [p.id, productName(p)]), event => {
-        draft.productId = Number(event.target.value) || null;
-        suggestAmount(draft);
-        drawDrafts();
-      });
-      product.classList.toggle('ask', !draft.productId);
-      const heard = !draft.productId && draft.itemName ? `${t('product')}: “${draft.itemName}”` : t('product');
-      heading.append(field(heard, product));
-    }
-
-    const quantity = numberInput(draft, 'quantity', 0);
-    quantity.classList.toggle('ask', draft.type !== 'PURCHASE' && !draft.quantity);
-    const row = element('div', { className: 'row' }, field(t('quantity') + (draft.unit ? ` (${t(draft.unit) || draft.unit})` : ''), quantity));
-    draft.amountInput = null;
-    if (draft.type !== 'MADE') {
-      draft.amountInput = numberInput(draft, 'amount', 0);
-      draft.amountInput.classList.toggle('ask', draft.amount == null);
-      row.append(field(t('amount'), draft.amountInput));
-    }
-    line.append(row);
-    if (draft.type === 'SALE') {
-      const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
-        oninput: event => { draft.customer = event.target.value; } });
-      const owed = numberInput(draft, 'owed', 0);
-      owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
-      line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
-    }
-    line.append(dateRow(draft), removeButton(draft));
+  if (paid) {
+    heading.append(field(t('whoPaid'), element('input', { value: draft.customer, disabled: true })));
+    draft.amountInput = numberInput(draft, 'amount', 0);
+    draft.amountInput.classList.toggle('ask', !(draft.amount > 0));
+    line.append(element('div', { className: 'row' }, field(t('amount'), draft.amountInput)), dateRow(draft));
     return line;
-  }));
+  }
+
+  if (draft.type === 'PAYMENT') {
+    // Only someone who owes her can pay, so she picks from them. The name she said may be in another script.
+    const known = owed.find(entry => owedBy(draft.customer) && entry.customer.toLowerCase().trim().replace(/\s+/g, ' ')
+      === draft.customer.toLowerCase().trim().replace(/\s+/g, ' '));
+    if (!known && draft.customer) draft.heard = draft.customer;
+    const payer = select(known?.customer ?? (owed.length === 1 && draft.heard ? owed[0].customer : null), t('chooseCustomer'),
+      owed.map(entry => [entry.customer, entry.customer]), event => {
+        draft.customer = event.target.value || null;
+        redraw();
+      });
+    draft.customer = payer.value || null;
+    payer.classList.toggle('ask', !draft.customer);
+    heading.append(field(draft.heard && !known ? `${t('whoPaid')} “${draft.heard}”` : t('whoPaid'), payer));
+    draft.amountInput = numberInput(draft, 'amount', 0);
+    draft.amountInput.classList.toggle('ask', !(draft.amount > 0) || draft.amount > owedBy(draft.customer));
+    // What they owe sits by the amount, where she needs it, so the name box stays short enough for a phone.
+    const owes = owedBy(draft.customer);
+    line.append(element('div', { className: 'row' },
+      field(owes ? `${t('amount')} · ${t('owes')} ${rupees(owes)}` : t('amount'), draft.amountInput)), dateRow(draft),
+      removeButton(draft));
+    return line;
+  }
+
+  if (draft.type === 'PURCHASE') {
+    const item = element('input', { value: draft.itemName ?? '', maxLength: 200, oninput: event => {
+      draft.itemName = event.target.value;
+      event.target.classList.remove('ask');
+    } });
+    item.classList.toggle('ask', !draft.itemName?.trim());
+    heading.append(field(t('item'), item));
+  } else {
+    const product = select(draft.productId, t('chooseProduct'), products.map(p => [p.id, productName(p)]), event => {
+      draft.productId = Number(event.target.value) || null;
+      suggestAmount(draft);
+      redraw();
+    });
+    product.classList.toggle('ask', !draft.productId);
+    const heard = !draft.productId && draft.itemName ? `${t('product')}: “${draft.itemName}”` : t('product');
+    heading.append(field(heard, product));
+  }
+
+  const quantity = numberInput(draft, 'quantity', 0);
+  quantity.classList.toggle('ask', draft.type !== 'PURCHASE' && !draft.quantity);
+  const row = element('div', { className: 'row' }, field(t('quantity') + (draft.unit ? ` (${t(draft.unit) || draft.unit})` : ''), quantity));
+  draft.amountInput = null;
+  if (draft.type !== 'MADE') {
+    draft.amountInput = numberInput(draft, 'amount', 0);
+    draft.amountInput.classList.toggle('ask', draft.amount == null);
+    row.append(field(t('amount'), draft.amountInput));
+  }
+  line.append(row);
+  if (draft.type === 'SALE') {
+    const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
+      oninput: event => { draft.customer = event.target.value; } });
+    const owed = numberInput(draft, 'owed', 0);
+    owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
+    line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
+  }
+  line.append(dateRow(draft));
+  if (!draft.saved) line.append(removeButton(draft));
+  return line;
 }
 
 function dateRow(draft) {
-  const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0), min: isoDay(-31),
+  const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0),
+    // An old record may keep its own day.
+    min: draft.saved && draft.entryDate < isoDay(-31) ? draft.entryDate : isoDay(-31),
     required: true, onchange: event => { draft.entryDate = event.target.value || null; } });
   return element('div', { className: 'row' }, field(t('date'), date));
 }
@@ -1341,6 +1517,7 @@ function isoDay(offset) {
 }
 
 function isComplete(draft) {
+  if (draft.saved && draft.type === 'PAYMENT') return draft.amount > 0;
   if (draft.type === 'PAYMENT') return !!draft.customer?.trim() && draft.amount > 0 && draft.amount <= owedBy(draft.customer);
   if (!draft.type || draft.quantity != null && !(draft.quantity > 0)) return false;
   if (draft.type !== 'MADE' && !(draft.amount != null && draft.amount >= 0)) return false;
@@ -1495,6 +1672,18 @@ async function sendVoice(audio) {
   drawMic();
 }
 
+/** Just what the server needs from a line, without boxes that don't belong to its kind. */
+const toLine = ({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({
+  type, unit,
+  itemName: type === 'PAYMENT' ? null : itemName,
+  quantity: type === 'PAYMENT' ? null : quantity,
+  productId: type === 'PURCHASE' || type === 'PAYMENT' ? null : productId,
+  amount: type === 'MADE' ? null : amount,
+  customer: type === 'SALE' || type === 'PAYMENT' ? customer?.trim() || null : null,
+  owed: type === 'SALE' && owed > 0 ? owed : null,
+  entryDate: entryDate || null
+});
+
 $('check').onsubmit = event => {
   event.preventDefault();
   if (!drafts.every(isComplete)) {
@@ -1505,16 +1694,7 @@ $('check').onsubmit = event => {
     return;
   }
   submit(event.target, async () => {
-    const lines = drafts.map(({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({
-      type, unit,
-      itemName: type === 'PAYMENT' ? null : itemName,
-      quantity: type === 'PAYMENT' ? null : quantity,
-      productId: type === 'PURCHASE' || type === 'PAYMENT' ? null : productId,
-      amount: type === 'MADE' ? null : amount,
-      customer: type === 'SALE' || type === 'PAYMENT' ? customer?.trim() || null : null,
-      owed: type === 'SALE' && owed > 0 ? owed : null,
-      entryDate: entryDate || null
-    }));
+    const lines = drafts.map(toLine);
     await api('entries', { originalText, lines });
     drafts = [];
     $('text').value = '';
@@ -1531,10 +1711,20 @@ $('goSignUp').onclick = () => goToAccess(true);
 $('goLogIn').onclick = () => goToAccess(false);
 
 $('switchAccess').onclick = () => {
-  signingUp = !signingUp;
+  // From choosing a new PIN, this goes back to logging in.
+  signingUp = !signingUp && !resetting;
+  resetting = false;
+  $('access').elements.pin.value = $('access').elements.code.value = '';
+  notice();
+  drawAccess();
+};
+
+$('forgotPin').onclick = () => {
+  resetting = true;
   $('access').elements.pin.value = '';
   notice();
   drawAccess();
+  $('access').elements[localStorage.getItem('mobile') ? 'code' : 'mobile'].focus();
 };
 
 /** Forgets the number kept on this device, so someone else can log in. */
@@ -1551,13 +1741,19 @@ $('access').onsubmit = event => {
   const form = event.target;
   const details = Object.fromEntries(new FormData(form));
   if (!/^(\+?91|0)?[6-9][0-9]{9}$/.test(details.mobile.replace(/[\s()-]/g, ''))) return notice('badMobile');
+  if (resetting && details.code.replace(/\D/g, '').length !== 12) return notice('badCode');
   if (!isPin(details.pin)) return notice('badPin');
   submit(form, async () => {
-    const owner = await api(signingUp ? 'account/signup' : 'account/login', details);
+    const owner = resetting
+      ? await api('account/reset', { mobile: details.mobile, code: details.code, newPin: details.pin })
+      : await api(signingUp ? 'account/signup' : 'account/login', details);
+    resetting = false;
     form.reset();
+    // Before anything else can fail: this is the only time she sees it.
+    if (owner.recoveryCode) showNewCode(owner.recoveryCode);
     await signedIn(owner);
     lowAlerts(lowProducts().filter(isNew));
-  }, { 400: 'weakPin', 401: 'wrongLogin', 409: 'mobileTaken', 429: 'locked' });
+  }, { 400: 'weakPin', 401: resetting ? 'wrongCode' : 'wrongLogin', 409: 'mobileTaken', 429: resetting ? 'lockedCode' : 'locked' });
 };
 
 $('details').onsubmit = event => {
@@ -1579,6 +1775,20 @@ $('pin').onsubmit = event => {
     form.reset();
     notice('saved');
   }, { 400: 'weakPin', 422: 'wrongPin', 429: 'locked' });
+};
+
+$('recovery').onsubmit = event => {
+  event.preventDefault();
+  const form = event.target;
+  const { pin } = Object.fromEntries(new FormData(form));
+  if (!isPin(pin)) return notice('badPin');
+  submit(form, async () => {
+    const { recoveryCode, ...kept } = await api('account/recovery-code', { pin });
+    account = kept;
+    form.reset();
+    drawRecovery();
+    showNewCode(recoveryCode);
+  }, { 422: 'wrongPin', 429: 'locked' });
 };
 
 $('meButton').onclick = () => openMenu($('meMenu').hidden && 'me');

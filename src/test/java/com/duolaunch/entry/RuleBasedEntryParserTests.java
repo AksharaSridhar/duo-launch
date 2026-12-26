@@ -190,6 +190,65 @@ class RuleBasedEntryParserTests {
 		}
 	}
 
+	/** People leave out "₹" and "rupees", so a number beside "pending" is money too. */
+	@Test
+	void readsWhatIsOwedWithoutARupeeSign() {
+		List<Product> shop = List.of(product("Crochet bag", "குரோஷே பை", "100"));
+		for (String said : List.of("sold 3 bags for 250 to Devi, 100 pending", "sold 3 bags for 250 to Devi 100 pending",
+				"sold 3 bags for 250 to Devi and 100 is pending", "sold 3 bags for ₹250 to Devi, ₹100 pending",
+				"sold 3 bags for ₹250 to Devi ₹100 pending", "sold 3 bags to Devi for 250, pending 100",
+				"sold 3 bags to Devi for 250, balance 100", "sold 3 bags to Devi for 250 with balance 100",
+				"sold 3 bags to Devi for 250, she still owes me 100", "sold 3 bags to Devi for 250 but she owes 100",
+				"sold 3 bags to Devi for 250, 100 not paid", "sold 3 bags to Devi for 250, 100 due",
+				"sold 3 bags to Devi for 250, 100 rupees yet to be paid", "sold 3 bags to Devi for 250, she has to pay 100 more",
+				"sold 3 bags to Devi for 250, hundred pending", "Devi bought 3 bags for 250, 100 pending",
+				"Devi bought 3 bags for 250 100 baaki", "Devi 3 bags 250 rupees-ku vaanginaa, innum 100 tharala",
+				"Deviக்கு 3 குரோஷே பை 250 ரூபாய்க்கு வித்தேன், இன்னும் 100 தரல",
+				"Deviக்கு 3 குரோஷே பை 250 ரூபாய்க்கு வித்தேன், 100 பாக்கி",
+				"Deviக்கு 3 குரோஷே பை 250 ரூபாய்க்கு வித்தேன், பாக்கி 100",
+				"Deviக்கு 3 குரோஷே பை 250 ரூபாய்க்கு வித்தேன் இன்னும் 100 ரூபாய் கொடுக்கல")) {
+			List<DraftEntry> drafts = parser.parse(said, shop);
+			assertThat(drafts).as(said).hasSize(1);
+			DraftEntry sale = drafts.getFirst();
+			assertThat(sale.type()).as(said).isEqualTo(EntryType.SALE);
+			assertThat(sale.quantity()).as(said).isEqualByComparingTo("3");
+			assertThat(sale.amount()).as(said).isEqualByComparingTo("250");
+			assertThat(sale.owed()).as(said).isEqualByComparingTo("100");
+			assertThat(sale.customer()).as(said).isEqualTo("Devi");
+		}
+	}
+
+	/** "She paid 200" right after a sale is part of that sale, not her own spending. */
+	@Test
+	void takesWhatWasPaidOffTheSaleJustSaid() {
+		List<Product> shop = List.of(product("Crochet bag", "குரோஷே பை", "100"));
+		for (String said : List.of("sold 3 bags to Devi for 300, she paid 200, 100 pending",
+				"sold 3 bags to Devi for 300, 200 paid, 100 pending", "sold 3 bags to Devi for 300, she paid only 200",
+				"sold 3 bags to Devi for 300 and she paid ₹200", "sold 3 bags to Devi for 300, paid 200, balance pending",
+				"Deviக்கு 3 குரோஷே பை வித்தேன், 200 கொடுத்தா, 100 பாக்கி", "Deviக்கு 3 குரோஷே பை வித்தேன், 200 ரூபாய் தான் கொடுத்தா")) {
+			List<DraftEntry> drafts = parser.parse(said, shop);
+			assertThat(drafts).as(said).hasSize(1);
+			assertThat(drafts.getFirst().amount()).as(said).isEqualByComparingTo("300");
+			assertThat(drafts.getFirst().owed()).as(said).isEqualByComparingTo("100");
+		}
+		assertThat(only(parser.parse("sold 3 bags to Devi for 300, she paid 300", shop)).owed()).isNull();
+		assertThat(parser.parse("sold 3 bags for 300, paid 200 for gas", shop)).extracting(DraftEntry::type)
+			.containsExactly(EntryType.SALE, EntryType.PURCHASE);
+	}
+
+	@Test
+	void doesNotTakeACountOrThePriceForWhatIsOwed() {
+		List<Product> shop = List.of(product("Crochet bag", "குரோஷே பை", "100"));
+		for (String said : List.of("sold 3 bags to Devi for 250, not paid for 3 bags", "sold 3 bags to Devi for 250 on credit",
+				"sold 3 bags to Devi for 250, all pending", "Devi bought 3 bags for ₹250 but has not paid")) {
+			DraftEntry sale = only(parser.parse(said, shop));
+			assertThat(sale.amount()).as(said).isEqualByComparingTo("250");
+			assertThat(sale.owed()).as(said).isEqualByComparingTo("250");
+		}
+		check(only(parser.parse("sold 3 bags for 250", shop)), EntryType.SALE, "Crochet bag", "3", null, "250");
+		assertThat(only(parser.parse("sold 3 bags for 250", shop)).owed()).isNull();
+	}
+
 	@Test
 	void takesAPriceAsEachOnlyWhenItIsTooLowForAll() {
 		List<Product> shop = List.of(product("Key chain", "கீ செயின்", "80"));

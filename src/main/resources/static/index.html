@@ -129,7 +129,9 @@
             <button type="button" id="otherMobile" class="plain" data-t="otherMobile"></button>
           </div>
           <label id="mobileField"><span data-t="mobile"></span><input name="mobile" type="tel" maxlength="20" autocomplete="username"></label>
+          <label id="codeField" hidden><span data-t="codeLabel"></span><input name="code" inputmode="numeric" maxlength="20" autocomplete="off"><small data-t="codeHelp"></small></label>
           <label><span id="pinLabel"></span><input name="pin" type="password" inputmode="numeric" maxlength="6"></label>
+          <button type="button" id="forgotPin" class="plain" data-t="forgotPin"></button>
           <div class="actions">
             <button type="button" id="switchAccess" class="plain"></button>
             <button class="primary" id="accessButton"></button>
@@ -174,8 +176,31 @@
       <h2 data-t="recent"></h2>
       <div class="card">
         <ul id="entries" class="list"></ul>
-        <button type="button" id="moreEntries" aria-controls="entries" hidden></button>
+        <div id="entriesActions">
+          <button type="button" id="moreEntries" aria-controls="entries" hidden></button>
+          <button type="button" id="fewerEntries" aria-controls="entries" data-t="showLess" hidden></button>
+        </div>
       </div>
+
+      <dialog id="change" class="card" aria-labelledby="changeTitle">
+        <form method="dialog" tabindex="-1" novalidate>
+          <h2 id="changeTitle" data-t="changeRecord"></h2>
+          <div id="changeLine"></div>
+          <p id="changeProblem" role="alert" hidden></p>
+          <div id="changeActions" class="actions">
+            <button type="button" id="deleteEntry" class="plain" data-t="deleteRecord"></button>
+            <button type="button" id="cancelChange" data-t="cancel"></button>
+            <button class="primary" data-t="save"></button>
+          </div>
+          <div id="deleteSure" hidden>
+            <p data-t="deleteNote"></p>
+            <div class="actions">
+              <button type="button" id="keepEntry" data-t="keepRecord"></button>
+              <button type="button" id="deleteNow" class="danger" data-t="deleteRecord"></button>
+            </div>
+          </div>
+        </form>
+      </dialog>
 
       <dialog id="remind" class="card" aria-labelledby="remindTitle">
         <form method="dialog" tabindex="-1">
@@ -359,8 +384,28 @@
         </div>
         <div class="actions"><button class="primary" data-t="changePin"></button></div>
       </form>
+      <form id="recovery" class="card">
+        <h3 data-t="recoveryCode"></h3>
+        <p id="recoveryStatus"></p>
+        <label><span data-t="currentPin"></span><input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+        <div class="actions"><button class="primary" id="recoveryButton"></button></div>
+      </form>
     </main>
   </div>
+
+  <!-- Shown once, whenever she is given a new code. -->
+  <dialog id="newCode" class="card" aria-labelledby="newCodeTitle">
+    <form method="dialog" tabindex="-1">
+      <h2 id="newCodeTitle" data-t="recoveryCode"></h2>
+      <p data-t="newCodeNote"></p>
+      <output id="codeDigits"></output>
+      <small data-t="newCodePrivate"></small>
+      <div class="actions">
+        <button type="button" id="copyCode" data-t="copy"></button>
+        <button class="primary" data-t="wroteItDown"></button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="leave" class="card" aria-labelledby="leaveTitle">
     <form method="dialog" tabindex="-1">

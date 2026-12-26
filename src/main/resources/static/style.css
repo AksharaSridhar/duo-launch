@@ -418,6 +418,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .list .amount { flex: none; text-align: right; }
 .list .amount .money { display: block; }
 .list .amount button { min-height: 2.4rem; margin: 0 0 -.5rem; padding-inline: 1rem 0; }
+.links { display: flex; justify-content: flex-end; }
 
 /* The Duo Launch letterhead, with the logo once, faintly, behind the figures. Not fixed to the page: iPhones print
    fixed things badly on later pages. The loan summary has them only on paper, a bill on screen too. */
@@ -486,7 +487,19 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .list .low { color: var(--loss-text); font-weight: 600; }
 .list .empty { color: var(--muted); }
 /* The last row of the card, so it is never lost against the wallpaper. */
-#moreEntries:not([hidden]) { display: block; width: 100%; min-height: 3rem; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; background: none; color: var(--accent); font-weight: 600; }
+#entriesActions { display: flex; }
+#entriesActions button { flex: 1; min-height: 3rem; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; background: none; color: var(--accent); font-weight: 600; }
+
+/* Correcting or deleting a saved record. */
+#change .line { margin: 0; padding: 0; border: 0; }
+#deleteEntry { margin-right: auto; color: var(--loss-text); }
+#deleteSure { display: grid; gap: .85rem; }
+#changeProblem { padding: .6rem .85rem; border: 1px solid var(--loss-text); border-radius: .6rem; background: var(--alert); font-size: .95rem; }
+button.danger { padding-inline: 1.35rem; border-color: #b3262a; background: #b3262a; color: #fff; font-weight: 600; }
+
+#forgotPin { justify-self: start; min-height: 2rem; margin-top: -.4rem; }
+#access #codeField small { display: block; margin: .3rem 0 0; padding: 0; border: 0; }
+#codeDigits { padding: .85rem; border: 1px dashed var(--gold); border-radius: .8rem; background: var(--field); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-align: center; }
 .list button { flex: none; min-height: 2.4rem; padding-inline: .85rem; font-size: .88rem; }
 
 .line { display: grid; gap: .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }

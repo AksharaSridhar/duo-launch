@@ -1,7 +1,9 @@
 package com.duolaunch.account;
 
+import com.duolaunch.account.AccountService.CodeResult;
 import com.duolaunch.account.AccountService.LoginResult;
 import com.duolaunch.account.AccountService.PinCheck;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -54,11 +56,24 @@ public class AccountController {
 			@NotNull @Pattern(regexp = SIX_DIGITS) String newPin) {
 	}
 
-	/** Everything about an account that may leave the server. */
-	record AccountView(String mobile, String name, String businessName) {
+	record Reset(@NotBlank @Size(max = 20) String mobile, @NotBlank @Size(max = 30) String code,
+			@NotNull @Pattern(regexp = SIX_DIGITS) String newPin) {
+	}
+
+	record PinOnly(@NotNull @Pattern(regexp = SIX_DIGITS) String pin) {
+	}
+
+	/** Everything about an account that may leave the server. The recovery code is only here when it is new. */
+	record AccountView(String mobile, String name, String businessName, boolean hasRecoveryCode,
+			@JsonInclude(JsonInclude.Include.NON_NULL) String recoveryCode) {
 
 		static AccountView of(Account account) {
-			return new AccountView(account.getMobile(), account.getName(), account.getBusinessName());
+			return of(account, null);
+		}
+
+		static AccountView of(Account account, String recoveryCode) {
+			return new AccountView(account.getMobile(), account.getName(), account.getBusinessName(),
+					account.getRecoveryHash() != null, recoveryCode);
 		}
 	}
 
@@ -70,9 +85,25 @@ public class AccountController {
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	AccountView signUp(@Valid @RequestBody SignUp form, HttpServletRequest request, HttpServletResponse response) {
-		Account account = service.signUp(form.mobile(), form.name(), form.businessName(), form.pin());
-		startSession(account, request, response);
-		return AccountView.of(account);
+		CodeResult result = service.signUp(form.mobile(), form.name(), form.businessName(), form.pin());
+		startSession(result.account(), request, response);
+		return AccountView.of(result.account(), result.recoveryCode());
+	}
+
+	/** For a forgotten PIN: her recovery code and a new PIN log her in. */
+	@PostMapping("/reset")
+	AccountView reset(@Valid @RequestBody Reset form, HttpServletRequest request, HttpServletResponse response) {
+		CodeResult result = service.resetPin(form.mobile(), form.code(), form.newPin());
+		requireRight(result.check(), HttpStatus.UNAUTHORIZED);
+		startSession(result.account(), request, response);
+		return AccountView.of(result.account(), result.recoveryCode());
+	}
+
+	@PostMapping("/recovery-code")
+	AccountView newRecoveryCode(@AuthenticationPrincipal SignedInOwner owner, @Valid @RequestBody PinOnly form) {
+		CodeResult result = service.newRecoveryCode(owner.id(), form.pin());
+		requireRight(result.check(), HttpStatus.UNPROCESSABLE_CONTENT);
+		return AccountView.of(result.account(), result.recoveryCode());
 	}
 
 	@PostMapping("/login")

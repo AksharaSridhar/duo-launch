@@ -4,12 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> {
 
-	List<LedgerEntry> findTop20ByOwnerIdOrderByIdDesc(Long ownerId);
+	List<LedgerEntry> findByOwnerIdOrderByIdDesc(Long ownerId, Limit limit);
 
 	/** Every sale with a named customer and every payment, oldest first, to work out who owes what. */
 	List<LedgerEntry> findByOwnerIdAndCustomerIsNotNullOrderById(Long ownerId);

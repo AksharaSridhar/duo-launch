@@ -1,5 +1,6 @@
 package com.duolaunch.account;
 
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -14,6 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class AccountService {
 
 	private static final Pattern INDIAN_MOBILE = Pattern.compile("[6-9]\\d{9}");
+
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final AccountRepository accounts;
 
@@ -36,7 +39,11 @@ public class AccountService {
 	record LoginResult(PinCheck check, Account account) {
 	}
 
-	Account signUp(String mobile, String name, String businessName, String pin) {
+	/** The code is only ever given here, to be shown once. */
+	record CodeResult(PinCheck check, Account account, String recoveryCode) {
+	}
+
+	CodeResult signUp(String mobile, String name, String businessName, String pin) {
 		String number = cleanMobile(mobile);
 		if (!INDIAN_MOBILE.matcher(number).matches()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a 10-digit Indian mobile number");
@@ -46,7 +53,9 @@ public class AccountService {
 			throw mobileTaken();
 		}
 		try {
-			return accounts.saveAndFlush(new Account(number, name.strip(), businessName.strip(), encoder.encode(pin)));
+			Account account = new Account(number, name.strip(), businessName.strip(), encoder.encode(pin));
+			String code = newRecoveryCode(account);
+			return new CodeResult(PinCheck.RIGHT, accounts.saveAndFlush(account), code);
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw mobileTaken();
@@ -72,6 +81,48 @@ public class AccountService {
 			get(id).changePin(encoder.encode(newPin));
 		}
 		return check;
+	}
+
+	/** Needs her PIN, so someone holding her phone can't take a code and use it later. The old code stops working. */
+	@Transactional
+	CodeResult newRecoveryCode(Long id, String pin) {
+		PinCheck check = checkPin(id, pin);
+		Account account = get(id);
+		return new CodeResult(check, account, check == PinCheck.RIGHT ? newRecoveryCode(account) : null);
+	}
+
+	/** Swaps a forgotten PIN for a new one. Each code works once, so she gets another. */
+	@Transactional
+	CodeResult resetPin(String mobile, String code, String newPin) {
+		requireStrongPin(newPin);
+		String digits = code.replaceAll("\\D", "");
+		Optional<Account> found = accounts.findByMobile(cleanMobile(mobile))
+			.flatMap(account -> accounts.lockById(account.getId()));
+		// Takes as long and says the same whether or not the number has an account or a code.
+		boolean right = encoder.matches(digits,
+				found.map(Account::getRecoveryHash).orElse(unusedHash));
+		if (found.isEmpty()) {
+			return new CodeResult(PinCheck.WRONG, null, null);
+		}
+		Account account = found.get();
+		Instant now = Instant.now();
+		if (account.isCodeLocked(now)) {
+			return new CodeResult(PinCheck.LOCKED, null, null);
+		}
+		if (!right) {
+			account.codeWasWrong(now);
+			return new CodeResult(account.isCodeLocked(now) ? PinCheck.LOCKED : PinCheck.WRONG, null, null);
+		}
+		account.changePin(encoder.encode(newPin));
+		account.pinWasRight();
+		return new CodeResult(PinCheck.RIGHT, account, newRecoveryCode(account));
+	}
+
+	/** Twelve digits: easy to write down and type in any language, and far too many to guess five at a time. */
+	private String newRecoveryCode(Account account) {
+		String code = "%012d".formatted(RANDOM.nextLong(1_000_000_000_000L));
+		account.useRecoveryCode(encoder.encode(code));
+		return code;
 	}
 
 	@Transactional

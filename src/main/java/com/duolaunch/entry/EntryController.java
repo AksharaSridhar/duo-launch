@@ -16,9 +16,11 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -61,9 +63,24 @@ public class EntryController {
 		return service.confirm(owner.id(), confirmation.originalText(), confirmation.lines());
 	}
 
+	/** Her latest records, newest first. Asking for more brings older ones. */
 	@GetMapping
-	List<LedgerEntry> recent(@AuthenticationPrincipal SignedInOwner owner) {
-		return service.recent(owner.id());
+	List<LedgerEntry> recent(@AuthenticationPrincipal SignedInOwner owner,
+			@RequestParam(defaultValue = "20") @Min(1) @Max(10000) int limit) {
+		return service.recent(owner.id(), limit);
+	}
+
+	/** Corrects a saved record. Stock, totals and balances follow. */
+	@PutMapping("/{id}")
+	LedgerEntry correct(@AuthenticationPrincipal SignedInOwner owner, @PathVariable Long id,
+			@Valid @RequestBody Line line) {
+		return service.correct(owner.id(), id, line);
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@AuthenticationPrincipal SignedInOwner owner, @PathVariable Long id) {
+		service.delete(owner.id(), id);
 	}
 
 	/** Customers who still owe her money, most first. */

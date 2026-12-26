@@ -16,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Transient;
+import org.hibernate.annotations.ColumnDefault;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -71,6 +72,11 @@ public class LedgerEntry {
 	@Column(precision = 12, scale = 2)
 	private BigDecimal owed;
 
+	/** False for history added without touching today's stock, so correcting it leaves the stock alone too. */
+	@Column(nullable = false)
+	@ColumnDefault("true")
+	private boolean countedInStock = true;
+
 	/** Exactly what she said or typed. */
 	@Column(length = 1000)
 	private String originalText;
@@ -99,6 +105,38 @@ public class LedgerEntry {
 		this.originalText = originalText;
 	}
 
+	/** Takes everything from the corrected line except who owns it and what she first said. */
+	void correct(LedgerEntry corrected) {
+		// Its cost on the day it was sold still stands, unless it was really another product.
+		boolean sameSale = type == EntryType.SALE && corrected.type == EntryType.SALE
+				&& product.getId().equals(corrected.product.getId());
+		unitCost = sameSale ? unitCost : corrected.unitCost;
+		type = corrected.type;
+		product = corrected.product;
+		itemName = corrected.itemName;
+		quantity = corrected.quantity;
+		unit = corrected.unit;
+		amount = corrected.amount;
+		customer = corrected.customer;
+		owed = corrected.owed;
+		entryDate = corrected.entryDate;
+	}
+
+	void leaveStockAlone() {
+		countedInStock = false;
+	}
+
+	/** Puts the stock back to how it was without this record. */
+	void undoStock() {
+		if (countedInStock && product != null) {
+			product.changeStock(type == EntryType.SALE ? quantity : quantity.negate());
+		}
+	}
+
+	boolean isCountedInStock() {
+		return countedInStock;
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -109,6 +147,11 @@ public class LedgerEntry {
 
 	public Product getProduct() {
 		return product;
+	}
+
+	/** Which product this was, even if she has renamed it since. */
+	public Long getProductId() {
+		return product == null ? null : product.getId();
 	}
 
 	public String getItemName() {

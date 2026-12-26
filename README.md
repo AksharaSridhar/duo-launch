@@ -4,14 +4,20 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 
 ## Working now
 
-- Create an account with a mobile number and a 6-digit PIN, log in, and change your details or PIN. The profile button on every page opens Profile and Log out.
+- Create an account with a mobile number and a 6-digit PIN, log in, and change your details or PIN. A forgotten PIN can be replaced with a recovery code. The profile button on every page opens Profile and Log out.
 - Switch between Tamil and English, and between light and dark mode.
 - Add products with a selling price, a cost and stock.
 - Type or say what happened in Tamil or English, check what the app understood, then save it.
 - Get a notification when a product runs low: a message at login and right after the sale, and a bell on every page that counts them. "Mark as read" and "Clear" are kept on that device, until more are sold. Each product has its own number, 3 unless she changes it.
-- See today's sales and spending, recent records and stock.
+- See today's sales and spending, stock and every record, and correct or delete a record that is wrong.
+- Keep track of money customers owe, write payment reminders for WhatsApp, and make bills and receipts to share or print.
+- See the last seven days on a chart, with profit and best sellers.
+- Make a business summary for a bank or loan, month by month, to print or share.
+- Find government schemes that may fit, with the reasons and the papers to take.
 
-GenAI, weekly summaries, scheme matching and loan applications are not built yet.
+Speech to text by Sarvam is the only AI running. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
+
+Not built yet: the weekly summary read aloud in Tamil, pricing advice, offer and festival messages, and filling in loan application forms.
 
 ## Run it
 
@@ -59,7 +65,8 @@ The script makes a certificate signed by this computer, in `~/.config/duo-launch
 - Each owner can only see and change her own products and records.
 - PINs are stored as BCrypt hashes. Five wrong PINs in a row lock the account for 15 minutes.
 - The browser remembers the last mobile number that logged in, so next time only the PIN is needed. "Use another number" forgets it. The PIN is never kept.
-- Mobile numbers are not verified yet, and there is no way to reset a forgotten PIN.
+- Every new account gets a 12-digit recovery code, shown once, to write down. "Forgot PIN?" on the login form takes the code and a new PIN, and then gives a new code, because each works once. Older accounts can get one in Profile, which asks for the PIN. Codes are stored as BCrypt hashes, and five wrong ones in a row stop codes for 15 minutes without stopping the PIN.
+- Someone who loses both the PIN and the code can't get back in. Mobile numbers are not verified yet, since that needs a paid SMS service.
 - Before putting the app online, serve it over HTTPS, verify numbers by SMS and limit login attempts per device.
 
 ## Demo account
@@ -75,6 +82,14 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 ## This week
 
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
+
+## Correcting a record
+
+Each record has a "Change" button, which opens it in the same boxes used to check a new entry. She can correct any part of it, or delete it after confirming once more. Stock, totals, profit and what customers owe all follow, worked out by Java. A corrected sale keeps the product's cost from the day it was recorded.
+
+A sale can't be deleted, or lowered below what the customer has already paid towards it, until that payment is changed or deleted. A payment can't be changed to a different customer or a different kind of record; delete it and record it again.
+
+The list shows five records, then twenty, then twenty older ones each time she asks.
 
 ## Bills
 
@@ -95,6 +110,8 @@ The rules are in `SchemeMatcher` and were checked on 26 December 2026. Most come
 ## Money owed
 
 A sale can record what the customer still has to pay. The Records screen lists everyone who still owes money and what they bought, with a "Got paid" button. In Recent records, each payment says what it was for. A payment lowers what that customer owes, can't be more than they owe, and doesn't count as a new sale. Payments clear the oldest unpaid sales first.
+
+A customer's name can be in Tamil or English letters: "தேவி" and "Devi" are one customer. `CustomerNames` compares how the names sound, so it needs no list of names. It only joins a Tamil spelling to an English one. "Latha" and "Lata" stay two customers, and if a Tamil name could be either of them, it stays apart too. Tamil writes some sounds alike, so two people whose names sound the same in Tamil can be joined by mistake; adding an initial, such as "Devi K", keeps them apart.
 
 Each customer also has a "Remind" button. It writes a short, polite message in Tamil or English saying how much is still to be paid and for what, which she can change before sending. "WhatsApp" opens WhatsApp with the message ready, and she picks the contact there; on a phone, "Share" offers any app; "Copy" puts it on the clipboard. The app stores no customer phone numbers and sends nothing itself.
 
