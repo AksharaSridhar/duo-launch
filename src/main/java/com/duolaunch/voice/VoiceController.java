@@ -1,9 +1,16 @@
 package com.duolaunch.voice;
 
+import com.duolaunch.account.SignedInOwner;
+import com.duolaunch.entry.EntryService;
+import com.duolaunch.entry.WeekInWords;
+import jakarta.validation.constraints.Pattern;
 import java.io.IOException;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,7 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Voice in: the page records her, this sends the audio on and returns the words for her to check. */
+/**
+ * Voice in: the page records her, this sends the audio on and returns the words for her to check. Voice out: her
+ * week, read aloud.
+ */
 @RestController
 @RequestMapping("/api/voice")
 class VoiceController {
@@ -27,8 +37,14 @@ class VoiceController {
 
 	private final SpeechToText speech;
 
-	VoiceController(SpeechToText speech) {
+	private final TextToSpeech reader;
+
+	private final EntryService entries;
+
+	VoiceController(SpeechToText speech, TextToSpeech reader, EntryService entries) {
 		this.speech = speech;
+		this.reader = reader;
+		this.entries = entries;
 	}
 
 	record Status(boolean ready) {
@@ -58,8 +74,21 @@ class VoiceController {
 		return new Words(speech.transcribe(audio.getBytes(), type));
 	}
 
+	/**
+	 * Her week read aloud, as MP3. The words come from her records and never from the page, so nobody can spend
+	 * speech credits on other text.
+	 */
+	@PostMapping("/week")
+	ResponseEntity<byte[]> week(@AuthenticationPrincipal SignedInOwner owner,
+			@RequestParam @Pattern(regexp = "ta|en") String language) {
+		WeekInWords words = entries.week(owner.id()).words();
+		return ResponseEntity.ok()
+			.contentType(MediaType.valueOf("audio/mpeg"))
+			.body(reader.speak(language.equals("ta") ? words.taAloud() : words.en(), language));
+	}
+
 	@ExceptionHandler
-	ProblemDetail cannotTranscribe(SpeechException error) {
+	ProblemDetail voiceFailed(SpeechException error) {
 		HttpStatus status = switch (error.reason()) {
 			case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
 			case UNCLEAR -> HttpStatus.UNPROCESSABLE_CONTENT;

@@ -80,7 +80,8 @@ public class EntryService {
 	 * everything she paid out. Collected is money customers paid back for earlier sales.
 	 */
 	public record Week(LocalDate from, LocalDate to, BigDecimal sales, BigDecimal spending, BigDecimal profit,
-			BigDecimal collected, BigDecimal toCollect, BigDecimal salesBefore, List<Day> days, List<Seller> best) {
+			BigDecimal collected, BigDecimal toCollect, BigDecimal salesBefore, List<Day> days, List<Seller> best,
+			WeekInWords words) {
 	}
 
 	public record Day(LocalDate date, BigDecimal sales, BigDecimal spending) {
@@ -428,7 +429,9 @@ public class EntryService {
 			.sorted(Comparator.comparing(Seller::amount).reversed())
 			.limit(3)
 			.toList();
-		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best);
+		WeekInWords words = WeekInWords.of(sales, salesBefore, spending, profit, collected, toCollect, best,
+				products.findByOwnerIdOrderByName(ownerId));
+		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best, words);
 	}
 
 	public Summary summary(Long ownerId, int count) {

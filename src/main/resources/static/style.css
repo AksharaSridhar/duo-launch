@@ -146,6 +146,10 @@ form.card { display: grid; gap: .9rem; padding: 1.15rem; }
 .mic { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; padding-inline: .85rem 1.1rem; border-color: var(--main); color: var(--accent); font-weight: 600; }
 .mic[hidden] { display: none; }
 .mic svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#week .listen { margin-bottom: 1rem; padding: 1rem 1.15rem; }
+#listen { margin: 0; }
+#listen[hidden] + p { margin-top: 0; }
+.listen p { margin: .85rem 0 0; line-height: 1.6; }
 .mic.recording { border-color: #c2185b; background: #c2185b; color: #fff; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) { .mic.recording svg { animation: listening 1.2s ease-in-out infinite; } }
 @keyframes listening { 50% { opacity: .35; } }

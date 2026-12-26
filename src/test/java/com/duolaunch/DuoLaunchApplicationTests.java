@@ -345,7 +345,15 @@ class DuoLaunchApplicationTests {
 			.andExpect(jsonPath("$.days[6].spending").value(200))
 			.andExpect(jsonPath("$.best[0].name").value("Murukku"))
 			.andExpect(jsonPath("$.best[0].quantity").value(8))
-			.andExpect(jsonPath("$.best[0].amount").value(240));
+			.andExpect(jsonPath("$.best[0].amount").value(240))
+			.andExpect(jsonPath("$.words.en").value("In the last 7 days, you sold things worth ₹240."
+					+ " That is 140% more than the week before. You spent ₹200, so ₹40 is left."
+					+ " Your profit on what you sold is ₹96. Your best seller is Murukku. You sold 8, for ₹240."
+					+ " You collected ₹20 from earlier sales. Customers still have to pay you ₹30."))
+			.andExpect(jsonPath("$.words.ta").value("கடந்த 7 நாட்களில் ₹240-க்கு விற்றிருக்கிறீர்கள்."
+					+ " இது முந்தைய வாரத்தைவிட 140 சதவீதம் அதிகம். ₹200 செலவு செய்தீர்கள். மீதி ₹40 இருக்கிறது."
+					+ " விற்ற பொருட்களில் உங்கள் லாபம் ₹96. அதிகம் விற்ற பொருள் முறுக்கு. 8 விற்று ₹240 வந்தது."
+					+ " முன்பு விற்றதற்கு ₹20 வசூலானது. வாடிக்கையாளர்கள் இன்னும் ₹30 தர வேண்டும்."));
 
 		MockHttpSession meena = signUp("9123456782");
 		mvc.perform(get("/api/entries/week").session(meena))

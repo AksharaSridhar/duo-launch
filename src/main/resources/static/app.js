@@ -110,6 +110,8 @@ const words = {
     micBlocked: 'To speak, allow the microphone for this site. You can also type.',
     micMissing: 'No microphone was found. Please type instead.',
     voiceNeedsSecure: 'Voice needs a secure (https) link on this phone. Please type for now.',
+    listen: 'Listen to your week', gettingVoice: 'Getting ready…',
+    listenFailed: 'It could not be read aloud right now. You can read it here.',
     voiceOff: 'Voice is not available right now. Please type.',
     voiceUnclear: 'That was not clear enough to write down. Please try again.',
     voiceSilent: 'Nothing was heard. Tap Speak and talk close to the phone.',
@@ -235,6 +237,8 @@ const words = {
     micBlocked: 'பேச, இந்தத் தளத்துக்கு மைக்கை அனுமதிக்கவும். தட்டச்சும் செய்யலாம்.',
     micMissing: 'மைக் கிடைக்கவில்லை. தட்டச்சு செய்யவும்.',
     voiceNeedsSecure: 'இந்த போனில் குரலுக்கு பாதுகாப்பான (https) இணைப்பு தேவை. இப்போதைக்கு தட்டச்சு செய்யவும்.',
+    listen: 'உங்கள் வாரத்தைக் கேளுங்கள்', gettingVoice: 'தயாராகிறது…',
+    listenFailed: 'இப்போது வாசிக்க முடியவில்லை. இங்கே படிக்கலாம்.',
     voiceOff: 'இப்போது குரல் வசதி இல்லை. தட்டச்சு செய்யவும்.',
     voiceUnclear: 'தெளிவாகக் கேட்கவில்லை. மீண்டும் முயலவும்.',
     voiceSilent: 'எதுவும் கேட்கவில்லை. பேசுங்கள் அழுத்தி, போனின் அருகில் பேசவும்.',
@@ -307,7 +311,8 @@ async function api(path, body, method = body ? 'POST' : 'GET') {
     body: isForm ? body : body && JSON.stringify(body)
   });
   if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) return null;
+  return response.headers.get('Content-Type')?.startsWith('audio/') ? response.blob() : response.json();
 }
 
 let noticeTimer;
@@ -388,6 +393,7 @@ function openMenu(name) {
 }
 
 function show(view) {
+  if (view !== 'week') stopListening();
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
   for (const name of ['welcome', 'records', 'week', 'loan', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
@@ -512,13 +518,17 @@ async function signedIn(details) {
   await refresh();
   document.querySelector('nav').hidden = $('me').hidden = false;
   show(products.length ? 'records' : 'products');
-  api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(drawMic);
+  api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(() => { drawMic(); drawListen(); });
 }
 
 /** Clears everything from the page, so the next person on this phone sees none of it. Only her mobile number stays, for the next login. */
 function signedOut() {
   stopRecording(false);
+  stopListening();
+  weekAudio = null;
   voiceReady = false;
+  week = null;
+  for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
   account = null;
   products = [];
   entries = [];
@@ -1033,9 +1043,14 @@ function comparedWithBefore() {
 function drawWeek() {
   if (!week) return;
   $('weekDates').textContent = `${day(week.from)} – ${day(week.to)}`;
+  $('weekWords').textContent = week.words[language];
+  $('weekWords').lang = language;
+  // What is being read must match what is shown.
+  if (listenState !== 'idle' && listeningTo !== week.words[language]) stopListening();
+  drawListen();
   const empty = !week.sales && !week.spending && !week.collected && !week.toCollect;
   $('weekEmpty').hidden = !empty;
-  $('weekBody').hidden = empty;
+  $('weekBody').hidden = $('weekListen').hidden = empty;
   if (empty) return;
 
   const leftOver = week.sales - week.spending;
@@ -1579,6 +1594,93 @@ $('message').onsubmit = event => {
     }
     drawDrafts();
   });
+};
+
+let listenState = 'idle';
+/** The words being fetched or read. A reply for any others comes too late and is dropped. */
+let listeningTo = null;
+/** The last audio and the words it says, so hearing it again costs nothing. */
+let weekAudio = null;
+const player = new Audio();
+player.onended = () => { if (listenState === 'playing') stopListening(); };
+
+/** A moment of silence. Playing it during her tap lets iPhones play the real audio once it arrives. */
+const SILENCE = 'data:audio/wav;base64,' + btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0'
+  + '\x80'.repeat(800));
+
+/** The phone's own voice for her language, if it has one. Used when Sarvam can't be. */
+const phoneVoice = () => window.speechSynthesis?.getVoices().find(voice => voice.lang.toLowerCase().startsWith(language));
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = drawListen;
+
+function drawListen() {
+  $('listen').hidden = !voiceReady && !phoneVoice();
+  $('listen').classList.toggle('recording', listenState === 'playing');
+  $('listenLabel').textContent = t({ idle: 'listen', loading: 'gettingVoice', playing: 'stop' }[listenState]);
+}
+
+function stopListening() {
+  if (listenState === 'idle') return;
+  listenState = 'idle';
+  listeningTo = null;
+  player.pause();
+  window.speechSynthesis?.cancel();
+  drawListen();
+}
+
+function speakWithPhone(words) {
+  const voice = phoneVoice();
+  if (!voice) return false;
+  // The moment of silence would otherwise end now, and stop this voice as if it had finished.
+  player.pause();
+  const speech = Object.assign(new SpeechSynthesisUtterance(language === 'ta' ? week.words.taAloud : words), { voice, lang: voice.lang });
+  let started = false;
+  speech.onstart = () => { started = true; };
+  speech.onend = speech.onerror = event => {
+    if (listeningTo !== words) return;
+    stopListening();
+    // Some browsers list voices they can't use, and end without having said anything.
+    if (event.type === 'error' || !started) notice('listenFailed');
+  };
+  speechSynthesis.speak(speech);
+  return true;
+}
+
+$('listen').onclick = async () => {
+  if (listenState !== 'idle') return stopListening();
+  notice();
+  const words = week.words[language];
+  listeningTo = words;
+  listenState = 'loading';
+  drawListen();
+  try {
+    if (voiceReady && weekAudio?.words !== words) {
+      player.src = SILENCE;
+      player.play().catch(() => {});
+      const audio = await api(`voice/week?language=${language}`, undefined, 'POST');
+      if (listeningTo !== words) return;
+      if (weekAudio) URL.revokeObjectURL(weekAudio.url);
+      weekAudio = { words, url: URL.createObjectURL(audio) };
+    }
+    if (weekAudio?.words === words) {
+      player.src = weekAudio.url;
+      await player.play();
+    } else if (!speakWithPhone(words)) throw new Error('No voice');
+  } catch (error) {
+    if (listeningTo !== words) return;
+    console.error(error);
+    if (error.status === 401) {
+      signedOut();
+      goToAccess(false);
+      return notice('logInAgain');
+    }
+    if (!speakWithPhone(words)) {
+      stopListening();
+      return notice('listenFailed');
+    }
+  }
+  if (listeningTo !== words) return;
+  listenState = 'playing';
+  drawListen();
 };
 
 /** The microphone shows how long she has spoken, and becomes Stop while she does. */

@@ -10,6 +10,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,6 +51,9 @@ class VoiceControllerTests {
 
 	@MockitoBean
 	private SpeechToText speech;
+
+	@MockitoBean
+	private TextToSpeech reader;
 
 	private MockHttpSession owner;
 
@@ -108,6 +112,33 @@ class VoiceControllerTests {
 		send(RECORDING).andExpect(status().is(422));
 		willThrow(new SpeechException(Reason.FAILED, "timeout")).given(speech).transcribe(any(), any());
 		send(RECORDING).andExpect(status().isBadGateway());
+	}
+
+	@Test
+	void readsHerWeekAloudInHerLanguage() throws Exception {
+		given(reader.speak("கடந்த 7 நாட்களில் விற்பனை எதுவும் பதிவாகவில்லை.", "ta")).willReturn(new byte[] { 7 });
+		given(reader.speak("In the last 7 days, no sales were recorded.", "en")).willReturn(new byte[] { 8 });
+		listen("ta").andExpect(status().isOk())
+			.andExpect(content().contentType("audio/mpeg"))
+			.andExpect(content().bytes(new byte[] { 7 }));
+		listen("en").andExpect(content().bytes(new byte[] { 8 }));
+
+		mvc.perform(post("/api/entries").session(owner)
+			.with(csrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"lines\":[{\"type\":\"PURCHASE\",\"itemName\":\"yarn\",\"amount\":300}]}")).andExpect(status().isCreated());
+		listen("ta");
+		verify(reader).speak("கடந்த 7 நாட்களில் விற்பனை எதுவும் பதிவாகவில்லை. 300 ரூபாய் செலவு செய்தீர்கள்.", "ta");
+		listen("fr").andExpect(status().isBadRequest());
+		mvc.perform(post("/api/voice/week?language=ta").with(csrf())).andExpect(status().isUnauthorized());
+		mvc.perform(post("/api/voice/week?language=ta").session(owner)).andExpect(status().isForbidden());
+
+		willThrow(new SpeechException(Reason.UNAVAILABLE, "no key")).given(reader).speak(any(), any());
+		listen("ta").andExpect(status().isServiceUnavailable());
+	}
+
+	private ResultActions listen(String language) throws Exception {
+		return mvc.perform(post("/api/voice/week").param("language", language).session(owner).with(csrf()));
 	}
 
 	private ResultActions send(MockMultipartFile file) throws Exception {

@@ -11,13 +11,13 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 - Get a notification when a product runs low: a message at login and right after the sale, and a bell on every page that counts them. "Mark as read" and "Clear" are kept on that device, until more are sold. Each product has its own number, 3 unless she changes it.
 - See today's sales and spending, stock and every record, and correct or delete a record that is wrong.
 - Keep track of money customers owe, write payment reminders for WhatsApp, and make bills and receipts to share or print.
-- See the last seven days on a chart, with profit and best sellers.
+- See the last seven days on a chart, with profit and best sellers, and hear them read aloud in Tamil or English.
 - Make a business summary for a bank or loan, month by month, to print or share.
 - Find government schemes that may fit, with the reasons and the papers to take.
 
-Speech to text by Sarvam is the only AI running. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
+Speech to text and text to speech, both by Sarvam, are the only AI running. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
 
-Not built yet: the weekly summary read aloud in Tamil, pricing advice, offer and festival messages, and filling in loan application forms.
+Not built yet: pricing advice, offer and festival messages, and filling in loan application forms.
 
 ## Run it
 
@@ -41,7 +41,7 @@ The Sarvam key is read from the `SARVAM_API_KEY` environment variable, or else f
 mkdir -p ~/.config/duo-launch && pbpaste > ~/.config/duo-launch/sarvam-key && chmod 600 ~/.config/duo-launch/sarvam-key
 ```
 
-Without a key the microphone is hidden. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer but not at the computer's address over plain http.
+Without a key the microphone is hidden, and the week is read aloud only if the phone has a voice of its own for the language. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer but not at the computer's address over plain http.
 
 ### On a phone
 
@@ -82,6 +82,8 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 ## This week
 
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
+
+At the top, "Listen to your week" reads the week aloud in the language the page is in, and the same words are written below it. `WeekInWords` makes the sentences from the figures Java worked out; no AI writes them. In the Tamil audio amounts are sent as "ரூபாய்", because the voice says "₹" as the English "rupees". Sarvam's text to speech (Bulbul v3) turns them into audio, which takes a few seconds the first time. The words sent to Sarvam include her totals and best seller but no names of customers, her or her business. The server keeps no audio, and the page keeps it only until she logs out or closes it, so hearing the same week again costs nothing. Sarvam charges [₹3 for 1,000 characters](https://docs.sarvam.ai/api/pricing.md) (December 2026), so one reading is about ₹1. If Sarvam can't be reached, the phone's own voice reads it, if it has one for the language.
 
 ## Correcting a record
 
