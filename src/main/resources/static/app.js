@@ -9,6 +9,38 @@ const words = {
     owedFrom: 'from earlier sales', sold: 'sold', leftOver: 'Left after spending', loss: 'Spent more than sold',
     leftOverHelp: 'Sales less everything spent', result: 'Left', dailyResult: 'Each day: sales less spending', salesToday: 'Sales today', spentToday: 'Spent today',
     whatHappened: 'What did you sell, make or buy today?',
+    schemesButton: 'Government schemes for you', schemesHelp: 'Answer 7 questions to see loans and subsidies that may fit',
+    schemesPrivate: 'Your answers are only used to find schemes. They are not saved.', schemesFind: 'Find schemes',
+    askAge: 'Your age', age18: '18 to 35', age36: '36 to 55', age56: '56 or above', askHome: 'Do you live in Tamil Nadu, with a family ration card?',
+    askRunning: 'Is this business already running?', askWork: 'What work do you do?',
+    askYears: 'Have you done this work for 5 years or more?', askSubsidy: 'Have you had a government subsidy for a business before?',
+    askNeed: 'How much money do you need?', choose: 'Choose', yes: 'Yes', no: 'No',
+    workCrochet: 'Crochet or knitting', workFood: 'Food, snacks or pickles', workOther: 'Something else',
+    UPTO_50K: 'Up to ₹50,000', UPTO_3L: '₹50,000 to ₹3 lakh', UPTO_10L: '₹3 lakh to ₹10 lakh', OVER_10L: 'More than ₹10 lakh',
+    LIKELY: '✓ Worth applying', ASK: '? Ask before applying', NO: '✕ Not a match now', takePapers: 'Papers to take',
+    officialPage: 'Official page', schemesChecked: 'Checked against official pages on 26 December 2026. Rules change, and the bank or District Industries Centre decides. Applying does not mean you will get it.',
+    TWEES: 'Tamil Nadu Women Entrepreneurs Empowerment Scheme (TWEES)',
+    TWEESgives: 'For a new business costing up to ₹10 lakh. The government pays 25%, up to ₹2 lakh. You put in 5%, and a bank lends the rest. No security is needed. One person per family.',
+    TWEESpapers: 'Aadhaar, ration card, community certificate, project report, price quotation with the seller’s GST number, passport photo, bank passbook',
+    KKT: 'Kalaignar Kaivinai Thittam (KKT)',
+    KKTgives: 'A loan for craft and skilled workers. The government pays 25% of the loan, up to ₹50,000.',
+    KKTpapers: 'Aadhaar, project report, welfare board card if you are a member',
+    MUDRA: 'Pradhan Mantri Mudra loan',
+    MUDRAgives: 'A bank loan for a small business, new or running, with no security. You repay all of it; there is no subsidy. Up to ₹50,000 is called Shishu, up to ₹5 lakh Kishore, and up to ₹10 lakh Tarun.',
+    MUDRApapers: 'Ask your bank for its list. Your business summary in this app will help.',
+    PMFME: 'PM food processing scheme (PMFME)',
+    PMFMEgives: 'It paid 35% of the cost of a small food business, up to ₹10 lakh.',
+    onlyNew: 'It is only for a new business, and yours is already running.',
+    age18to55: 'It is for ages 18 to 55.', tamilNaduOnly: 'It is for people living in Tamil Nadu.',
+    noOtherSubsidy: 'It is not given to anyone who has had another government subsidy.',
+    projectOver10L: 'The whole project can cost ₹10 lakh at most.',
+    tradeNotListed: 'Your work is not one of its 25 trades.', ageOver35: 'You must be above 35.',
+    fiveYearsNeeded: 'You need 5 years of experience in the trade.',
+    crochetAsk: 'Crochet is not named in its 25 trades. Ask if it counts under “Weaving & Embroidery”.',
+    subsidyRepaid: 'If you had more than ₹1.5 lakh in Tamil Nadu subsidy in the last 5 years, that loan must be repaid first.',
+    kktOver3L: 'News reports say its loans stop at ₹3 lakh. Ask about the limit.',
+    mudraOver10L: 'Above ₹10 lakh, and up to ₹20 lakh, is only for people who have repaid a Tarun loan.',
+    pmfmeEnded: 'News reports say it was approved until 30 September 2026. We could not confirm this, or an extension, on its official page. Ask if it is taking applications.',
     loanButton: 'Summary for a bank or loan', loanButtonHelp: 'Your sales and spending month by month, to print or share',
     loanTitle: 'Business summary', loanMonths: 'Months', back: '← Back', owner: 'Owner', business: 'Business',
     mobileLabel: 'Mobile', period: 'Period', recordsSince: 'Records since',
@@ -80,6 +112,38 @@ const words = {
     leftOver: 'செலவு போக மீதி', loss: 'விற்றதை விட செலவு அதிகம்', leftOverHelp: 'விற்பனையில் எல்லா செலவையும் கழித்தது',
     result: 'மீதி', dailyResult: 'ஒவ்வொரு நாளும்: விற்பனை கழித்து செலவு', salesToday: 'இன்றைய விற்பனை', spentToday: 'இன்றைய செலவு',
     whatHappened: 'இன்று என்ன விற்றீர்கள், செய்தீர்கள், வாங்கினீர்கள்?',
+    schemesButton: 'உங்களுக்கான அரசுத் திட்டங்கள்', schemesHelp: '7 கேள்விகளுக்குப் பதில் சொல்லி, பொருந்தும் கடன், மானியத்தைப் பாருங்கள்',
+    schemesPrivate: 'திட்டங்களைக் கண்டுபிடிக்க மட்டுமே உங்கள் பதில்கள் பயன்படும். அவை சேமிக்கப்படாது.', schemesFind: 'திட்டங்களைக் காட்டு',
+    askAge: 'உங்கள் வயது', age18: '18 முதல் 35 வரை', age36: '36 முதல் 55 வரை', age56: '56 அல்லது அதற்கு மேல்', askHome: 'குடும்ப அட்டையுடன் தமிழ்நாட்டில் வசிக்கிறீர்களா?',
+    askRunning: 'இந்தத் தொழில் ஏற்கனவே நடக்கிறதா?', askWork: 'என்ன தொழில் செய்கிறீர்கள்?',
+    askYears: 'இந்தத் தொழிலில் 5 ஆண்டு அல்லது அதற்கு மேல் அனுபவம் உள்ளதா?', askSubsidy: 'தொழிலுக்காக இதற்கு முன் அரசு மானியம் பெற்றிருக்கிறீர்களா?',
+    askNeed: 'எவ்வளவு பணம் தேவை?', choose: 'தேர்ந்தெடுங்கள்', yes: 'ஆம்', no: 'இல்லை',
+    workCrochet: 'குரோஷே அல்லது பின்னல்', workFood: 'உணவு, தின்பண்டம், ஊறுகாய்', workOther: 'வேறு தொழில்',
+    UPTO_50K: '₹50,000 வரை', UPTO_3L: '₹50,000 முதல் ₹3 லட்சம் வரை', UPTO_10L: '₹3 லட்சம் முதல் ₹10 லட்சம் வரை', OVER_10L: '₹10 லட்சத்துக்கு மேல்',
+    LIKELY: '✓ விண்ணப்பிக்கலாம்', ASK: '? முதலில் கேளுங்கள்', NO: '✕ இப்போது பொருந்தாது', takePapers: 'கொண்டு செல்ல வேண்டியவை',
+    officialPage: 'அதிகாரப்பூர்வ பக்கம்', schemesChecked: '26 டிசம்பர் 2026 அன்று அதிகாரப்பூர்வ பக்கங்களில் சரிபார்த்தது. விதிகள் மாறலாம்; வங்கி அல்லது மாவட்டத் தொழில் மையம்தான் முடிவு செய்யும். விண்ணப்பித்தால் கண்டிப்பாகக் கிடைக்கும் என்று பொருள் இல்லை.',
+    TWEES: 'தமிழ்நாடு மகளிர் தொழில்முனைவோர் திட்டம் (TWEES)',
+    TWEESgives: '₹10 லட்சம் வரை செலவாகும் புதிய தொழிலுக்கு. அரசு 25% தரும், அதிகபட்சம் ₹2 லட்சம். நீங்கள் 5% போட வேண்டும்; மீதி வங்கிக் கடன். பிணை தேவையில்லை. ஒரு குடும்பத்தில் ஒருவருக்கு மட்டும்.',
+    TWEESpapers: 'ஆதார், ரேஷன் அட்டை, சாதிச் சான்றிதழ், திட்ட அறிக்கை, விற்பனையாளர் GST எண்ணுடன் விலைப்புள்ளி, புகைப்படம், வங்கிக் கணக்குப் புத்தகம்',
+    KKT: 'கலைஞர் கைவினைத் திட்டம் (KKT)',
+    KKTgives: 'கைவினைஞர்களுக்கான கடன். கடனில் 25% அரசு தரும், அதிகபட்சம் ₹50,000.',
+    KKTpapers: 'ஆதார், திட்ட அறிக்கை, நலவாரிய உறுப்பினராக இருந்தால் அதன் அட்டை',
+    MUDRA: 'பிரதம மந்திரி முத்ரா கடன்',
+    MUDRAgives: 'புதிய அல்லது நடந்துகொண்டிருக்கும் சிறுதொழிலுக்குப் பிணை இல்லாத வங்கிக் கடன். முழுவதையும் திருப்பிச் செலுத்த வேண்டும்; மானியம் இல்லை. ₹50,000 வரை சிசு, ₹5 லட்சம் வரை கிஷோர், ₹10 லட்சம் வரை தருண்.',
+    MUDRApapers: 'உங்கள் வங்கியிடம் பட்டியல் கேளுங்கள். இந்தச் செயலியில் உள்ள தொழில் சுருக்கம் உதவும்.',
+    PMFME: 'பிரதமரின் உணவு பதப்படுத்தும் திட்டம் (PMFME)',
+    PMFMEgives: 'சிறு உணவுத் தொழிலின் செலவில் 35% தந்தது, அதிகபட்சம் ₹10 லட்சம்.',
+    onlyNew: 'இது புதிய தொழிலுக்கு மட்டும்; உங்கள் தொழில் ஏற்கனவே நடக்கிறது.',
+    age18to55: 'இது 18 முதல் 55 வயது வரை உள்ளவர்களுக்கு.', tamilNaduOnly: 'இது தமிழ்நாட்டில் வசிப்பவர்களுக்கு.',
+    noOtherSubsidy: 'வேறு அரசு மானியம் பெற்றவர்களுக்கு இது கிடைக்காது.',
+    projectOver10L: 'மொத்தத் திட்டச் செலவு ₹10 லட்சத்துக்குள் இருக்க வேண்டும்.',
+    tradeNotListed: 'உங்கள் தொழில் இதன் 25 தொழில்களில் இல்லை.', ageOver35: '35 வயதுக்கு மேல் இருக்க வேண்டும்.',
+    fiveYearsNeeded: 'அந்தத் தொழிலில் 5 ஆண்டு அனுபவம் வேண்டும்.',
+    crochetAsk: 'குரோஷே இதன் 25 தொழில்களில் பெயராக இல்லை. “துணி நெய்தல், துணிகளில் கலைவேலைப்பாடு” என்பதில் வருமா என்று கேளுங்கள்.',
+    subsidyRepaid: 'கடந்த 5 ஆண்டுகளில் ₹1.5 லட்சத்துக்கு மேல் தமிழ்நாடு அரசு மானியம் பெற்றிருந்தால், அந்தக் கடனை முதலில் அடைத்திருக்க வேண்டும்.',
+    kktOver3L: 'கடன் ₹3 லட்சம் வரைதான் என்று செய்திகள் சொல்கின்றன. வரம்பைக் கேளுங்கள்.',
+    mudraOver10L: '₹10 லட்சத்துக்கு மேல் ₹20 லட்சம் வரை, தருண் கடனை அடைத்தவர்களுக்கு மட்டும்.',
+    pmfmeEnded: '30 செப்டம்பர் 2026 வரை அனுமதிக்கப்பட்டது என்று செய்திகள் சொல்கின்றன. இதையோ நீட்டிப்பையோ அதிகாரப்பூர்வ பக்கத்தில் உறுதிசெய்ய முடியவில்லை. இப்போது விண்ணப்பம் பெறுகிறார்களா என்று கேளுங்கள்.',
     loanButton: 'வங்கி / கடனுக்கான சுருக்கம்', loanButtonHelp: 'மாதா மாதம் விற்பனையும் செலவும், அச்சிட அல்லது பகிர',
     loanTitle: 'தொழில் சுருக்கம்', loanMonths: 'மாதங்கள்', back: '← பின்செல்', owner: 'உரிமையாளர்', business: 'தொழில்',
     mobileLabel: 'மொபைல்', period: 'காலம்', recordsSince: 'பதிவுகள் தொடங்கியது',
@@ -240,10 +304,10 @@ function drawTheme() {
 function show(view) {
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
-  for (const name of ['welcome', 'records', 'week', 'loan', 'products', 'profile']) $(name).hidden = name !== view;
-  // The loan summary opens from This week, so that stays marked in the menu.
+  for (const name of ['welcome', 'records', 'week', 'loan', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
+  // The loan summary and the schemes open from This week, so that stays marked in the menu.
   document.querySelectorAll('nav button').forEach(button =>
-    button.toggleAttribute('aria-current', button.dataset.view === (view === 'loan' ? 'week' : view)));
+    button.toggleAttribute('aria-current', button.dataset.view === (['loan', 'schemes'].includes(view) ? 'week' : view)));
 }
 
 function translate() {
@@ -262,6 +326,7 @@ function translate() {
   drawOwed();
   drawWeek();
   drawLoan();
+  drawSchemes();
   drawDrafts();
 }
 
@@ -327,6 +392,10 @@ function signedOut() {
   products = [];
   entries = [];
   drafts = [];
+  summary = null;
+  schemeAnswers = {};
+  schemeMatches = null;
+  drawSchemes();
   originalText = '';
   signingUp = false;
   document.querySelectorAll('form').forEach(form => form.reset());
@@ -700,6 +769,92 @@ function drawWeek() {
       element('span', { className: 'money', textContent: rupees(seller.amount) }));
   }) : [element('li', { className: 'empty', textContent: t('noSales') })]));
 }
+
+let schemeAnswers = {};
+let schemeMatches = null;
+
+/** The 25 trades on the official KKT page, in its own words. */
+const trades = [
+  ['Bamboo, cane, jute, palm leaf work', 'மூங்கில், பிரம்பு, சணல், பனை ஓலை வேலைப்பாடுகள்'],
+  ['Basket, mat, broom or rope making', 'கூடை முடைதல், கயிறு, பாய் பின்னுதல், துடைப்பான் செய்தல்'],
+  ['Bead work', 'மணி வேலைப்பாடுகள்'], ['Boat making', 'படகு தயாரித்தல்'], ['Carpentry', 'மரவேலைப்பாடுகள்'],
+  ['Doll or toy making (traditional)', 'பொம்மைகள் தயாரித்தல்'], ['Fishnet making', 'மீன் வலை தயாரித்தல்'],
+  ['Garland making', 'மலர் வேலைப்பாடுகள்'], ['Glass work', 'கண்ணாடி வேலைப்பாடுகள்'],
+  ['Hair and beauty', 'சிகையலங்காரம் மற்றும் அழகுக்கலை'], ['Jewel making', 'நகை தயாரித்தல்'],
+  ['Leather crafts and footwear', 'தோல் கைவினைப்பொருட்கள், காலணிகள் தயாரித்தல்'], ['Lock making', 'பூட்டு தயாரித்தல்'],
+  ['Masonry', 'கட்டிட வேலைகள்'], ['Metal work', 'உலோக வேலைப்பாடுகள்'],
+  ['Musical instrument making (traditional)', 'பாரம்பரிய இசைக்கருவிகள் தயாரித்தல்'],
+  ['Painting', 'ஓவியம் வரைதல், வண்ணம் பூசுதல்'], ['Pottery, terracotta', 'மண்பாண்டங்கள், சுடுமண் வேலைகள்'],
+  ['Sculpting, stone carving', 'சிற்ப வேலைப்பாடுகள், கற்சிலை வடித்தல்'], ['Stucco work', 'சுதை வேலைப்பாடுகள்'],
+  ['Tailoring', 'தையல் வேலை'], ['Traditional textile printing', 'பாரம்பரிய முறையில் ஜவுளி அச்சிடுதல்'],
+  ['Tribal harvests and crafts', 'பழங்குடியினரின் இயற்கை சேகரிப்புகள், கைவினைப் பொருட்கள்'],
+  ['Washing, ironing, laundry', 'துணி வெளுத்தல், தேய்த்தல்'],
+  ['Weaving and embroidery', 'துணி நெய்தல், துணிகளில் கலைவேலைப்பாடுகள்'],
+];
+
+const schemeLinks = {
+  TWEES: 'https://msmeonline.tn.gov.in/twees/index.php',
+  KKT: 'https://msmeonline.tn.gov.in/kkt/index.php',
+  MUDRA: 'https://financialservices.gov.in/pradhan-mantri-mudra-yojana-pmmy',
+  PMFME: 'https://pmfme.mofpi.gov.in/',
+};
+
+function drawSchemes() {
+  // An answer that changes makes the old results wrong, so they go.
+  const keep = key => event => {
+    schemeAnswers[key] = event.target.value;
+    schemeMatches = null;
+    drawSchemeResults();
+  };
+  const question = (label, key, options) => {
+    const control = select(schemeAnswers[key], t('choose'), options, keep(key));
+    control.required = true;
+    return field(t(label), control);
+  };
+  const yesNo = (label, key) => question(label, key, [['true', t('yes')], ['false', t('no')]]);
+  $('schemeQuestions').replaceChildren(
+    // Each range is sent as its youngest age. The schemes' age limits fall between the ranges, never inside one.
+    question('askAge', 'age', [['18', t('age18')], ['36', t('age36')], ['56', t('age56')]]),
+    question('askWork', 'work', [['CROCHET', t('workCrochet')], ['FOOD', t('workFood')],
+      ...trades.map((names, i) => [`LISTED ${i}`, names[language === 'ta' ? 1 : 0]]), ['OTHER', t('workOther')]]),
+    yesNo('askYears', 'fiveYears'),
+    yesNo('askRunning', 'running'),
+    question('askNeed', 'need', ['UPTO_50K', 'UPTO_3L', 'UPTO_10L', 'OVER_10L'].map(key => [key, t(key)])),
+    yesNo('askHome', 'livesInTamilNadu'),
+    yesNo('askSubsidy', 'hadSubsidy'));
+  drawSchemeResults();
+}
+
+function drawSchemeResults() {
+  $('schemeResults').replaceChildren(...(!schemeMatches ? [] : [
+    ...schemeMatches.map(({ scheme, fit, reasons }) => element('article', { className: 'card scheme' },
+      element('span', { className: `fit ${fit}`, textContent: t(fit) }),
+      element('h3', { textContent: t(scheme) }),
+      ...(reasons.length ? [element('ul', {}, ...reasons.map(reason => element('li', { textContent: t(reason) })))] : []),
+      element('p', { textContent: t(scheme + 'gives') }),
+      ...(fit !== 'NO' && scheme !== 'PMFME' ? [element('h4', { textContent: t('takePapers') }),
+        element('p', { textContent: t(scheme + 'papers') })] : []),
+      element('a', { href: schemeLinks[scheme], target: '_blank', rel: 'noopener', textContent: `${t('officialPage')} ↗` }))),
+    element('small', { textContent: t('schemesChecked') })]));
+}
+
+$('openSchemes').onclick = () => {
+  drawSchemes();
+  show('schemes');
+};
+$('schemesBack').onclick = () => show('week');
+$('schemeForm').onsubmit = event => {
+  event.preventDefault();
+  submit(event.target, async () => {
+    const answers = schemeAnswers;
+    const is = key => answers[key] === 'true';
+    schemeMatches = await api('schemes', { age: Number(answers.age), work: answers.work.split(' ')[0], need: answers.need,
+      fiveYears: is('fiveYears'), running: is('running'), livesInTamilNadu: is('livesInTamilNadu'), hadSubsidy: is('hadSubsidy') });
+    drawSchemeResults();
+    $('schemeResults').focus({ preventScroll: true });
+    $('schemeResults').scrollIntoView({ block: 'start' });
+  });
+};
 
 let summary = null;
 

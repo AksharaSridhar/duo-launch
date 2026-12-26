@@ -263,6 +263,25 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #week th:first-child, #week td:first-child { text-align: left; }
 #week .bar small { color: var(--muted); }
 
+/* Government schemes: a few questions, then a card for each scheme. */
+#schemes .bar { margin-bottom: .75rem; }
+#schemeForm h2 { margin: 0; }
+#schemeQuestions { display: grid; gap: .9rem; }
+#schemeForm .actions { justify-content: center; }
+/* The margin keeps the first result clear of the header that stays at the top. */
+#schemeResults { display: grid; gap: .9rem; margin-top: 1rem; scroll-margin-top: 5.5rem; }
+#schemeResults:focus { outline: none; }
+.scheme { padding: 1.15rem; }
+.scheme h3 { margin: .35rem 0 .2rem; }
+.scheme p { margin: .3rem 0; }
+.scheme h4 { margin: .8rem 0 .2rem; font-size: .9rem; }
+.scheme ul { margin: .3rem 0; padding-left: 1.2rem; list-style: disc; }
+.scheme li + li { margin-top: .2rem; }
+.scheme .fit { font-size: .88rem; font-weight: 600; color: var(--muted); }
+.scheme .fit.LIKELY { color: var(--gain-text); }
+.scheme .fit.ASK { color: var(--accent); }
+.scheme a { color: var(--accent); overflow-wrap: anywhere; }
+
 /* The loan summary: a plain document she can show, print or save as a PDF. */
 .loan-link { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem;
   padding: .9rem 1.15rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: var(--ink);

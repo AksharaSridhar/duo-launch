@@ -177,6 +177,18 @@ class DuoLaunchApplicationTests {
 	}
 
 	@Test
+	void findsSchemesOnlyForSomeoneLoggedInWithEveryAnswer() throws Exception {
+		String answers = """
+				{"age":40,"livesInTamilNadu":true,"running":true,"work":"CROCHET","fiveYears":true,"hadSubsidy":false,"need":"UPTO_3L"}""";
+		send(lakshmi, post("/api/schemes"), answers).andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].scheme").value("MUDRA"))
+			.andExpect(jsonPath("$[1].reasons[0]").value("crochetAsk"))
+			.andExpect(jsonPath("$[2].reasons[0]").value("onlyNew"));
+		send(lakshmi, post("/api/schemes"), answers.replace("\"running\":true,", "")).andExpect(status().isBadRequest());
+		send(new MockHttpSession(), post("/api/schemes"), answers).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void summarisesTheMonthsForALoan() throws Exception {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		// The last day of last month, which is always within the month she can record.

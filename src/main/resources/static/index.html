@@ -169,6 +169,13 @@
         <h2 data-t="thisWeek"></h2>
         <small id="weekDates"></small>
       </div>
+      <button type="button" id="openSchemes" class="loan-link">
+        <span class="loan-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2.2 2.2L15.5 10"/></svg>
+        </span>
+        <span class="loan-text"><strong data-t="schemesButton"></strong><small data-t="schemesHelp"></small></span>
+        <span aria-hidden="true">→</span>
+      </button>
       <p id="weekEmpty" class="card empty" data-t="weekEmpty" hidden></p>
       <div id="weekBody">
       <button type="button" id="openLoan" class="loan-link">
@@ -239,6 +246,17 @@
         <button type="button" id="loanShare" data-t="share" hidden></button>
         <button type="button" id="loanCopy" data-t="copy"></button>
       </div>
+    </main>
+
+    <main id="schemes" hidden>
+      <div class="bar"><button type="button" id="schemesBack" class="plain" data-t="back"></button></div>
+      <form id="schemeForm" class="card">
+        <h2 data-t="schemesButton"></h2>
+        <small data-t="schemesPrivate"></small>
+        <div id="schemeQuestions"></div>
+        <div class="actions"><button class="primary" data-t="schemesFind"></button></div>
+      </form>
+      <section id="schemeResults" tabindex="-1" aria-live="polite"></section>
     </main>
 
     <main id="products" hidden>
