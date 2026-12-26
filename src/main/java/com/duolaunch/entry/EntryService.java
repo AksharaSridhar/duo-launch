@@ -14,6 +14,8 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
 import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class EntryService {
 
 	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
+
+	/** "To", "from" or "'s" at the end of a name: "தேவிக்கு", "Devi's". */
+	private static final Pattern NAME_ENDING = Pattern
+		.compile("(?:-?(?:க்கு|கிட்ட|கிட்டே|யிடம்|யோட|kitta|k?ku)|['’]s)$");
 
 	private final EntryParser parser;
 
@@ -103,6 +109,15 @@ public class EntryService {
 			return sales.subtract(spending);
 		}
 
+	}
+
+	/** What went in and out over some days. Profit is on what she sold, as in {@link Week}. */
+	public record Totals(BigDecimal sales, BigDecimal spending, BigDecimal profit, List<Item> sold,
+			List<Seller> bought) {
+	}
+
+	/** One thing she sold. The id is empty when the product has since been deleted. */
+	public record Item(Long productId, String name, BigDecimal quantity, BigDecimal amount, BigDecimal profit) {
 	}
 
 	public record Seller(String name, BigDecimal quantity, BigDecimal amount) {
@@ -432,6 +447,51 @@ public class EntryService {
 		WeekInWords words = WeekInWords.of(sales, salesBefore, spending, profit, collected, toCollect, best,
 				products.findByOwnerIdOrderByName(ownerId));
 		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best, words);
+	}
+
+	/** Between two days, both included. The biggest amounts come first. */
+	public Totals totals(Long ownerId, LocalDate from, LocalDate to) {
+		Map<Object, Item> sold = new LinkedHashMap<>();
+		Map<String, Seller> bought = new LinkedHashMap<>();
+		for (LedgerEntry entry : entries.findByOwnerIdAndEntryDateBetween(ownerId, from, to)) {
+			if (entry.getType() == EntryType.SALE) {
+				BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
+						: entry.getUnitCost().multiply(entry.getQuantity());
+				sold.merge(entry.getProductId() == null ? entry.getItemName() : entry.getProductId(),
+						new Item(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount(),
+								entry.getAmount().subtract(cost)),
+						(a, b) -> new Item(a.productId(), b.name(), a.quantity().add(b.quantity()),
+								a.amount().add(b.amount()), a.profit().add(b.profit())));
+			}
+			else if (entry.getType() == EntryType.PURCHASE) {
+				bought.merge(entry.getItemName().toLowerCase(),
+						new Seller(entry.getItemName(), BigDecimal.ONE, entry.getAmount()),
+						(a, b) -> new Seller(a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+			}
+		}
+		List<Item> items = sold.values().stream().sorted(Comparator.comparing(Item::amount).reversed()).toList();
+		List<Seller> spent = bought.values().stream().sorted(Comparator.comparing(Seller::amount).reversed()).toList();
+		return new Totals(items.stream().map(Item::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
+				spent.stream().map(Seller::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
+				items.stream().map(Item::profit).reduce(BigDecimal.ZERO, BigDecimal::add), items, spent);
+	}
+
+	/** The customer named anywhere in what she said, and what they owe, which may be nothing. */
+	public Optional<Owed> customerIn(Long ownerId, String said) {
+		Balances balances = balances(ownerId);
+		String[] words = said.strip().split("[\\s,?!.]+");
+		for (int length = Math.min(3, words.length); length > 0; length--) {
+			for (int start = 0; start + length <= words.length; start++) {
+				String name = String.join(" ", List.of(words).subList(start, start + length));
+				for (String spelling : List.of(name, NAME_ENDING.matcher(name).replaceFirst(""))) {
+					Balance balance = spelling.isBlank() ? null : balances.of(spelling);
+					if (balance != null) {
+						return Optional.of(new Owed(balance.name, balance.amount.max(BigDecimal.ZERO), List.copyOf(balance.open)));
+					}
+				}
+			}
+		}
+		return Optional.empty();
 	}
 
 	public Summary summary(Long ownerId, int count) {

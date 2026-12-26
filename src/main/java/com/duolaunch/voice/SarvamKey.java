@@ -9,13 +9,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 
-/** What both of Sarvam's services share: the key, read from the environment or else from a file outside Git. */
-record SarvamKey(String environmentKey, Path file) {
+/** What all of Sarvam's services share: the key, read from the environment or else from a file outside Git. */
+public record SarvamKey(String environmentKey, Path file) {
 
 	private static final Logger log = LoggerFactory.getLogger(SarvamKey.class);
 
 	/** Read each time, so a key saved while the app runs works straight away. Empty when there is none. */
-	String value() {
+	public String value() {
 		if (!environmentKey.isBlank()) {
 			return environmentKey.strip();
 		}
@@ -39,9 +39,13 @@ record SarvamKey(String environmentKey, Path file) {
 	}
 
 	static JdkClientHttpRequestFactory timeouts() {
+		return timeouts(Duration.ofSeconds(30));
+	}
+
+	public static JdkClientHttpRequestFactory timeouts(Duration forReply) {
 		var factory = new JdkClientHttpRequestFactory(
 				HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
-		factory.setReadTimeout(Duration.ofSeconds(30));
+		factory.setReadTimeout(forReply);
 		return factory;
 	}
 

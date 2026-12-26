@@ -9,15 +9,17 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 - Add products with a selling price, a cost and stock, and get advice when a price earns too little.
 - Type or say what happened in Tamil or English, check what the app understood, then save it.
 - Get a notification when a product runs low: a message at login and right after the sale, and a bell on every page that counts them. "Mark as read" and "Clear" are kept on that device, until more are sold. Each product has its own number, 3 unless she changes it.
+- Ask about the business in Tamil or English, by voice or typing, and hear the answer.
+- Write offer and festival messages for customers with AI, to change and send on WhatsApp.
 - See today's sales and spending, stock and every record, and correct or delete a record that is wrong.
 - Keep track of money customers owe, write payment reminders for WhatsApp, and make bills and receipts to share or print.
 - See the last seven days on a chart, with profit and best sellers, and hear them read aloud in Tamil or English.
 - Make a business summary for a bank or loan, month by month, to print or share.
 - Find government schemes that may fit, with the reasons and the papers to take.
 
-Speech to text and text to speech, both by Sarvam, are the only AI running. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
+The AI running is all by Sarvam: speech to text, text to speech, and a generative chat model that understands unusual questions and drafts messages to customers. Java does all the maths and writes every answer. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
 
-Not built yet: offer and festival messages, and filling in loan application forms.
+Not built yet: filling in loan application forms.
 
 ## Run it
 
@@ -84,6 +86,24 @@ This makes "Kavya Crochet", a crochet business with four products, sales, spendi
 The This week page covers the last seven days, today included: sales (compared with the seven days before), spending, profit on what she sold (sales less what those things cost to make), money collected from earlier sales, and what customers still owe. Each day is drawn as sales less spending: a green bar with ▲ above the line when she kept money, a red bar with ▼ below it when she spent more than she sold. The chart can also be shown as a table, and the page lists her three best sellers.
 
 At the top, "Listen to your week" reads the week aloud in the language the page is in, and the same words are written below it. `WeekInWords` makes the sentences from the figures Java worked out; no AI writes them. In the Tamil audio amounts are sent as "ரூபாய்", because the voice says "₹" as the English "rupees". Sarvam's text to speech (Bulbul v3) turns them into audio, which takes a few seconds the first time. The words sent to Sarvam include her totals and best seller but no names of customers, her or her business. The server keeps no audio, and the page keeps it only until she logs out or closes it, so hearing the same week again costs nothing. Sarvam charges [₹3 for 1,000 characters](https://docs.sarvam.ai/api/pricing.md) (December 2026), so one reading is about ₹1. If Sarvam can't be reached, the phone's own voice reads it, if it has one for the language.
+
+## Ask
+
+A round button with a woman's picture floats over every page once she is logged in. She can drag it anywhere on the page, and it stays there on that device. On a wide screen the chat opens from that spot; on a phone it fills the width. It opens Ask, a chat that answers questions about her business: sales, spending, profit, what is left, who owes her, best sellers, stock, prices, what to make more of, schemes and loans. It covers today, yesterday, the last 7 days, last week, this month and last month. She can tap a question, type one, or tap **Speak**; a spoken question is answered aloud too. It only answers, and saves neither records nor questions.
+
+1. `QuestionRules` looks for the usual words in Tamil, English, and Tamil in English letters. Most questions stop here, which costs nothing and works without Sarvam.
+2. When the rules aren't sure, `ModelQuestions` asks Sarvam's chat model (`sarvam-105b-conversations`) to pick what she means from a fixed list. It gets her question and her product names and nothing else, so a customer's name goes only if she said it. The chat says when AI was used.
+3. `Answers` looks up the figures and writes the answer with fixed sentences in both languages. No AI writes a word or a number of it, so it can't make up an amount.
+
+Without a key, credit or internet, the rules still answer what they know, and she is told when a question isn't understood. Answers read aloud leave out customers' names. "What to make next" suggests things that sell at a profit and would run out within about two weeks at the last 30 days' pace, which is our own rule of thumb.
+
+## Messages to customers
+
+"Write a message" in the Ask chat drafts an offer or a greeting for a festival, in Tamil or English. She can add an offer price, and is warned when it would earn her too little.
+
+The same chat model writes the draft from the product's name, its price, the offer price and the occasion. It isn't told her name or her business; Java adds the business name at the end. In tests the model once made up an offer price, so `OfferWriter` refuses any draft with a number she didn't give, or with promises such as free delivery, "new" or "today only". After four refusals, or without Sarvam, she gets a plain message with fixed words. The check can't catch every claim, so the page asks her to read it before sending. The app sends nothing itself: she picks who gets it in WhatsApp.
+
+Sarvam charges [₹10 for a million tokens in and ₹25 for a million out](https://docs.sarvam.ai/api/pricing.md) for this model, an introductory price until the end of 2026. At that price a question or a draft costs about one paisa. Speaking and listening cost more, as above.
 
 ## Pricing advice
 

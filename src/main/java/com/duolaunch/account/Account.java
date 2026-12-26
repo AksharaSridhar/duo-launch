@@ -121,7 +121,7 @@ public class Account {
 		return name;
 	}
 
-	String getBusinessName() {
+	public String getBusinessName() {
 		return businessName;
 	}
 

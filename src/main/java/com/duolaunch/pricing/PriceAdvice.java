@@ -39,7 +39,7 @@ public record PriceAdvice(Long productId, Level level, BigDecimal keeps, BigDeci
 	private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
 	/** @param average what one has sold for lately, or null when none were sold */
-	static PriceAdvice of(Long productId, BigDecimal price, BigDecimal cost, BigDecimal average) {
+	public static PriceAdvice of(Long productId, BigDecimal price, BigDecimal cost, BigDecimal average) {
 		if (cost.signum() <= 0) {
 			return new PriceAdvice(productId, Level.NO_COST, null, null, null, null, null);
 		}

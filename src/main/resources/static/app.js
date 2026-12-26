@@ -118,6 +118,20 @@ const words = {
     micBlocked: 'To speak, allow the microphone for this site. You can also type.',
     micMissing: 'No microphone was found. Please type instead.',
     voiceNeedsSecure: 'Voice needs a secure (https) link on this phone. Please type for now.',
+    ask: 'Ask', askClose: 'Close', askTitle: 'Ask about your business', askLabel: 'Your question', askSend: 'Ask', askExample: 'How much profit did I make this week?',
+    askHello: 'Hello! Ask me anything about your business, in Tamil or English. I answer from your own records.',
+    askNote: 'I only answer, and change nothing. A question I don’t know goes to an outside AI service, with your product names, to understand it. Your records are not sent.',
+    askIdeas: ['How much profit did I make this week?', 'Who still owes me money?', 'What sells the most?', 'What should I make next?',
+      'Are my prices okay?', 'What is running low?'],
+    askLooking: 'Looking at your records…', askFailed: 'I could not answer just now. Please ask again.', askAi: 'AI worked out what you meant. The answer is from your records.',
+    readAloud: 'Listen', goPage: { week: 'Open This week', products: 'Open Products', records: 'Open Records', schemes: 'Find schemes', loan: 'Open the summary', offer: 'Write a message' },
+    offerTitle: 'Message for customers', offerProduct: 'What is it about?', offerGreeting: 'Only a greeting', offerOccasion: 'Occasion', offerNoOccasion: 'No occasion',
+    offerPrice: 'Offer price (₹, optional)', offerWrite: 'Write it', offerAgain: 'Write another', offerWriting: 'Writing…',
+    offerAi: 'Written by AI. Read it and change anything you like before you send it.', offerPlain: 'AI could not write one just now, so this is a simple message. Change anything you like.',
+    offerChoose: 'Choose a product or an occasion.', offerTooHigh: 'The offer price must be lower than the usual price.',
+    offerLoss: loss => `At this price you lose ${loss} on each one.`, offerNothing: 'At this price you earn nothing.',
+    offerThin: keeps => `At this price you keep only ${keeps} of every ₹100.`,
+    occasions: { PONGAL: 'Pongal', TAMIL_NEW_YEAR: 'Tamil New Year', NEW_YEAR: 'New Year', RAMZAN: 'Ramzan (Eid)', NAVARATRI: 'Navaratri', DEEPAVALI: 'Deepavali', CHRISTMAS: 'Christmas' },
     listen: 'Listen to your week', gettingVoice: 'Getting ready…',
     listenFailed: 'It could not be read aloud right now. You can read it here.',
     voiceOff: 'Voice is not available right now. Please type.',
@@ -253,6 +267,20 @@ const words = {
     micBlocked: 'பேச, இந்தத் தளத்துக்கு மைக்கை அனுமதிக்கவும். தட்டச்சும் செய்யலாம்.',
     micMissing: 'மைக் கிடைக்கவில்லை. தட்டச்சு செய்யவும்.',
     voiceNeedsSecure: 'இந்த போனில் குரலுக்கு பாதுகாப்பான (https) இணைப்பு தேவை. இப்போதைக்கு தட்டச்சு செய்யவும்.',
+    ask: 'கேளுங்கள்', askClose: 'மூடு', askTitle: 'உங்கள் தொழிலைப் பற்றிக் கேளுங்கள்', askLabel: 'உங்கள் கேள்வி', askSend: 'கேள்', askExample: 'இந்த வாரம் எவ்வளவு லாபம்?',
+    askHello: 'வணக்கம்! உங்கள் தொழிலைப் பற்றி எதையும் தமிழிலோ ஆங்கிலத்திலோ கேளுங்கள். உங்கள் பதிவுகளைப் பார்த்துப் பதில் சொல்கிறேன்.',
+    askNote: 'நான் பதில் மட்டுமே சொல்வேன், எதையும் மாற்ற மாட்டேன். எனக்குப் புரியாத கேள்வி, உங்கள் பொருட்களின் பெயர்களுடன் வெளியே உள்ள ஒரு AI சேவைக்குப் போகும். உங்கள் பதிவுகளை அனுப்புவதில்லை.',
+    askIdeas: ['இந்த வாரம் எவ்வளவு லாபம்?', 'யார் பணம் தரணும்?', 'எது அதிகமா விக்குது?', 'அடுத்து என்ன செய்யலாம்?',
+      'என் விலை சரியா இருக்கா?', 'எது தீர்ந்து போகுது?'],
+    askLooking: 'உங்கள் பதிவுகளைப் பார்க்கிறேன்…', askFailed: 'இப்போது பதில் சொல்ல முடியவில்லை. மீண்டும் கேளுங்கள்.', askAi: 'கேள்வியைப் புரிந்துகொண்டது AI. பதில் உங்கள் பதிவுகளிலிருந்து.',
+    readAloud: 'கேட்க', goPage: { week: 'இந்த வாரத்தைப் பார்', products: 'பொருட்களைப் பார்', records: 'பதிவுகளைப் பார்', schemes: 'திட்டங்களைப் பார்', loan: 'கணக்கைப் பார்', offer: 'செய்தி எழுது' },
+    offerTitle: 'வாடிக்கையாளர்களுக்குச் செய்தி', offerProduct: 'எதைப் பற்றி?', offerGreeting: 'வாழ்த்து மட்டும்', offerOccasion: 'விசேஷம்', offerNoOccasion: 'விசேஷம் இல்லை',
+    offerPrice: 'சலுகை விலை (₹, விருப்பம்)', offerWrite: 'எழுது', offerAgain: 'வேறு எழுது', offerWriting: 'எழுதுகிறேன்…',
+    offerAi: 'இதை AI எழுதியது. அனுப்பும் முன் படித்து, வேண்டியதை மாற்றுங்கள்.', offerPlain: 'இப்போது AI-ஆல் எழுத முடியவில்லை. இது ஒரு எளிய செய்தி. வேண்டியதை மாற்றுங்கள்.',
+    offerChoose: 'ஒரு பொருளையோ விசேஷத்தையோ தேர்ந்தெடுங்கள்.', offerTooHigh: 'சலுகை விலை, வழக்கமான விலையைவிடக் குறைவாக இருக்க வேண்டும்.',
+    offerLoss: loss => `இந்த விலையில் ஒவ்வொன்றிலும் ${loss} நஷ்டம்.`, offerNothing: 'இந்த விலையில் லாபம் எதுவும் இல்லை.',
+    offerThin: keeps => `இந்த விலையில் ₹100-\u2060க்கு ${keeps} மட்டுமே மிஞ்சும்.`,
+    occasions: { PONGAL: 'பொங்கல்', TAMIL_NEW_YEAR: 'தமிழ்ப் புத்தாண்டு', NEW_YEAR: 'புத்தாண்டு', RAMZAN: 'ரம்ஜான்', NAVARATRI: 'நவராத்திரி', DEEPAVALI: 'தீபாவளி', CHRISTMAS: 'கிறிஸ்துமஸ்' },
     listen: 'உங்கள் வாரத்தைக் கேளுங்கள்', gettingVoice: 'தயாராகிறது…',
     listenFailed: 'இப்போது வாசிக்க முடியவில்லை. இங்கே படிக்கலாம்.',
     voiceOff: 'இப்போது குரல் வசதி இல்லை. தட்டச்சு செய்யவும்.',
@@ -338,13 +366,15 @@ let noticeTimer;
 /** Good news leaves by itself. Anything she must act on stays until she taps it or tries again. */
 function notice(key) {
   clearTimeout(noticeTimer);
-  // A window for correcting a record would cover the message, so it goes in there.
-  const inside = $('change').open;
-  $('notice').hidden = !key || inside;
+  // An open window would cover the message, so it goes in there.
+  const inside = ['change', 'offer'].find(name => $(name).open);
+  $('notice').hidden = !key || Boolean(inside);
   $('notice').textContent = key ? t(key) : '';
   lowAlerts([]);
-  $('changeProblem').hidden = !key || !inside;
-  $('changeProblem').textContent = $('notice').textContent;
+  for (const name of ['change', 'offer']) {
+    $(name + 'Problem').hidden = !key || inside !== name;
+    $(name + 'Problem').textContent = $('notice').textContent;
+  }
   if (key === 'deleted' || key === 'saved' || key === 'copied' || key === 'copiedSummary' || key === 'billSaved') noticeTimer = setTimeout(hideNotice, 3000);
 }
 
@@ -411,7 +441,11 @@ function openMenu(name) {
 }
 
 function show(view) {
-  if (view !== 'week') stopListening();
+  if (document.body.dataset.view !== view) {
+    stopListening();
+    // On a phone the chat covers the page she chose.
+    if (!matchMedia('(min-width: 56rem)').matches) closeAsk();
+  }
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
   for (const name of ['welcome', 'records', 'week', 'loan', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
@@ -433,7 +467,13 @@ function translate() {
   drawMenu();
   drawAccess();
   $('text').placeholder = t('example');
+  $('question').placeholder = t('askExample');
+  $('question').setAttribute('aria-label', t('askLabel'));
+  $('askClose').title = t('askClose');
+  $('askClose').setAttribute('aria-label', t('askClose'));
   drawMic();
+  drawChat();
+  drawOffer();
   drawProducts();
   drawEntries();
   drawOwed();
@@ -534,7 +574,8 @@ async function signedIn(details) {
   localStorage.setItem('mobile', account.mobile);
   fillProfile();
   await refresh();
-  document.querySelector('nav').hidden = $('me').hidden = false;
+  document.querySelector('nav').hidden = $('me').hidden = $('askOpen').hidden = false;
+  placeAsk();
   show(products.length ? 'records' : 'products');
   api('voice').then(status => voiceReady = status.ready, () => voiceReady = false).finally(() => { drawMic(); drawListen(); });
 }
@@ -543,7 +584,10 @@ async function signedIn(details) {
 function signedOut() {
   stopRecording(false);
   stopListening();
-  weekAudio = null;
+  if (heard) URL.revokeObjectURL(heard.url);
+  heard = null;
+  chat = [];
+  offerDraft = null;
   voiceReady = false;
   week = null;
   for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
@@ -569,7 +613,8 @@ function signedOut() {
   editProduct(null);
   drawBusiness();
   translate();
-  document.querySelector('nav').hidden = $('me').hidden = true;
+  closeAsk();
+  document.querySelector('nav').hidden = $('me').hidden = $('askOpen').hidden = true;
   show('welcome');
 }
 
@@ -1029,7 +1074,7 @@ function openReminder(entry, lang = language) {
   document.querySelectorAll('[data-message]').forEach(button =>
     button.setAttribute('aria-pressed', button.dataset.message === lang));
   $('remindShare').hidden = !navigator.share;
-  drawReminderLink();
+  $('remindText').oninput();
   if (!$('remind').open) {
     $('remind').showModal();
     // Phones ring the first button when a window opens, which looks like it is chosen; start on the window instead.
@@ -1037,32 +1082,35 @@ function openReminder(entry, lang = language) {
   }
 }
 
-function drawReminderLink() {
-  $('remindWhatsApp').href = `https://wa.me/?text=${encodeURIComponent($('remindText').value)}`;
-}
-
-$('remindText').oninput = drawReminderLink;
 document.querySelectorAll('[data-message]').forEach(button =>
   button.onclick = () => openReminder(reminding.entry, button.dataset.message));
-$('remindCopy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($('remindText').value);
-  } catch {
-    $('remindText').select();
-    document.execCommand('copy');
-  }
-  $('remind').close();
-  notice('copied');
-};
-$('remindShare').onclick = async () => {
-  try {
-    await navigator.share({ text: $('remindText').value });
-    $('remind').close();
-  } catch (error) {
-    if (error.name !== 'AbortError') console.error(error);
-  }
-};
-$('remindWhatsApp').onclick = () => setTimeout(() => $('remind').close(), 0);
+
+/** WhatsApp, Share and Copy, for the text box in the window with this name. She picks who gets it. */
+function sendButtons(name) {
+  const text = $(name + 'Text');
+  text.oninput = () => $(name + 'WhatsApp').href = `https://wa.me/?text=${encodeURIComponent(text.value)}`;
+  $(name + 'WhatsApp').onclick = () => setTimeout(() => $(name).close(), 0);
+  $(name + 'Copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text.value);
+    } catch {
+      text.select();
+      document.execCommand('copy');
+    }
+    $(name).close();
+    notice('copied');
+  };
+  $(name + 'Share').onclick = async () => {
+    try {
+      await navigator.share({ text: text.value });
+      $(name).close();
+    } catch (error) {
+      if (error.name !== 'AbortError') console.error(error);
+    }
+  };
+}
+sendButtons('remind');
+sendButtons('offer');
 
 const weekday = date => new Date(date + 'T00:00').toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short' });
 
@@ -1090,7 +1138,7 @@ function drawWeek() {
   $('weekWords').textContent = week.words[language];
   $('weekWords').lang = language;
   // What is being read must match what is shown.
-  if (listenState !== 'idle' && listeningTo !== week.words[language]) stopListening();
+  if (listeningTo?.button === 'week' && listeningTo.key !== weekReading().key) stopListening();
   drawListen();
   const empty = !week.sales && !week.spending && !week.collected && !week.toCollect;
   $('weekEmpty').hidden = !empty;
@@ -1640,11 +1688,12 @@ $('message').onsubmit = event => {
   });
 };
 
+/** Reading aloud: 'idle', 'loading' while the audio comes, or 'playing'. */
 let listenState = 'idle';
-/** The words being fetched or read. A reply for any others comes too late and is dropped. */
+/** What is being fetched or read. Audio for anything else comes too late and is dropped. */
 let listeningTo = null;
-/** The last audio and the words it says, so hearing it again costs nothing. */
-let weekAudio = null;
+/** The last audio and what it says, so hearing it again costs nothing. */
+let heard = null;
 const player = new Audio();
 player.onended = () => { if (listenState === 'playing') stopListening(); };
 
@@ -1656,10 +1705,23 @@ const SILENCE = 'data:audio/wav;base64,' + btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\
 const phoneVoice = () => window.speechSynthesis?.getVoices().find(voice => voice.lang.toLowerCase().startsWith(language));
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = drawListen;
 
+/**
+ * Something to read aloud. `key` changes with the words, `button` says which button started it, `fetch` gets
+ * Sarvam's audio, and `phone` is the words for the phone's own voice.
+ */
+const weekReading = () => ({ key: `week ${week.words[language]}`, button: 'week',
+  fetch: () => api(`voice/week?language=${language}`, undefined, 'POST'),
+  phone: language === 'ta' ? week.words.taAloud : week.words.en });
+
 function drawListen() {
-  $('listen').hidden = !voiceReady && !phoneVoice();
-  $('listen').classList.toggle('recording', listenState === 'playing');
-  $('listenLabel').textContent = t({ idle: 'listen', loading: 'gettingVoice', playing: 'stop' }[listenState]);
+  const draw = (button, name, idle) => {
+    const state = listeningTo?.button === name ? listenState : 'idle';
+    button.hidden = !voiceReady && !phoneVoice();
+    button.classList.toggle('recording', state === 'playing');
+    button.querySelector('span').textContent = t({ idle, loading: 'gettingVoice', playing: 'stop' }[state]);
+  };
+  draw($('listen'), 'week', 'listen');
+  document.querySelectorAll('[data-listen]').forEach(button => draw(button, button.dataset.listen, 'readAloud'));
 }
 
 function stopListening() {
@@ -1671,74 +1733,100 @@ function stopListening() {
   drawListen();
 }
 
-function speakWithPhone(words) {
+function unlockPlayer() {
+  player.src = SILENCE;
+  player.play().catch(() => {});
+}
+
+function speakWithPhone(reading) {
   const voice = phoneVoice();
   if (!voice) return false;
   // The moment of silence would otherwise end now, and stop this voice as if it had finished.
   player.pause();
-  const speech = Object.assign(new SpeechSynthesisUtterance(language === 'ta' ? week.words.taAloud : words), { voice, lang: voice.lang });
+  const speech = Object.assign(new SpeechSynthesisUtterance(reading.phone), { voice, lang: voice.lang });
   let started = false;
   speech.onstart = () => { started = true; };
   speech.onend = speech.onerror = event => {
-    if (listeningTo !== words) return;
+    if (listeningTo !== reading) return;
     stopListening();
     // Some browsers list voices they can't use, and end without having said anything.
-    if (event.type === 'error' || !started) notice('listenFailed');
+    if ((event.type === 'error' || !started) && !reading.unasked) notice('listenFailed');
   };
   speechSynthesis.speak(speech);
   return true;
 }
 
-$('listen').onclick = async () => {
-  if (listenState !== 'idle') return stopListening();
-  notice();
-  const words = week.words[language];
-  listeningTo = words;
+/** `unasked` readings start by themselves, so nothing is said when they can't. */
+async function listenTo(reading) {
+  stopListening();
+  listeningTo = reading;
   listenState = 'loading';
   drawListen();
   try {
-    if (voiceReady && weekAudio?.words !== words) {
-      player.src = SILENCE;
-      player.play().catch(() => {});
-      const audio = await api(`voice/week?language=${language}`, undefined, 'POST');
-      if (listeningTo !== words) return;
-      if (weekAudio) URL.revokeObjectURL(weekAudio.url);
-      weekAudio = { words, url: URL.createObjectURL(audio) };
+    if (voiceReady && heard?.key !== reading.key) {
+      if (!reading.unasked) unlockPlayer();
+      const audio = await reading.fetch();
+      if (listeningTo !== reading) return;
+      if (heard) URL.revokeObjectURL(heard.url);
+      heard = { key: reading.key, url: URL.createObjectURL(audio) };
     }
-    if (weekAudio?.words === words) {
-      player.src = weekAudio.url;
+    if (heard?.key === reading.key) {
+      player.src = heard.url;
       await player.play();
-    } else if (!speakWithPhone(words)) throw new Error('No voice');
+    } else if (!speakWithPhone(reading)) throw new Error('No voice');
   } catch (error) {
-    if (listeningTo !== words) return;
+    if (listeningTo !== reading) return;
     console.error(error);
     if (error.status === 401) {
       signedOut();
       goToAccess(false);
       return notice('logInAgain');
     }
-    if (!speakWithPhone(words)) {
+    // When the browser only refused to start by itself, the audio is here and her tap will play it.
+    if (error.name === 'NotAllowedError' && reading.unasked || !speakWithPhone(reading)) {
       stopListening();
-      return notice('listenFailed');
+      return reading.unasked || notice('listenFailed');
     }
   }
-  if (listeningTo !== words) return;
+  if (listeningTo !== reading) return;
   listenState = 'playing';
   drawListen();
+}
+
+$('listen').onclick = () => {
+  if (listeningTo?.button === 'week') return stopListening();
+  notice();
+  listenTo(weekReading());
 };
+
+/** The two microphones: one fills the box for a new record, the other asks a question straight away. */
+const mics = [
+  { button: 'mic', form: 'message', use(text) {
+    // She can read and correct the words before tapping Next.
+    const box = $('text');
+    box.value = [box.value.trim(), text].filter(Boolean).join(' ').slice(0, 1000);
+    box.focus();
+  } },
+  { button: 'askMic', form: 'askForm', use: text => ask(text.slice(0, 300), true) }
+];
+/** The one she is speaking into. */
+let speakingTo = null;
 
 /** The microphone shows how long she has spoken, and becomes Stop while she does. */
 function drawMic() {
-  const mic = $('mic');
-  mic.hidden = !voiceReady;
-  mic.classList.toggle('recording', voiceState === 'recording');
-  mic.setAttribute('aria-pressed', voiceState === 'recording');
-  mic.disabled = voiceState === 'writing';
-  $('message').querySelector('.primary').disabled = voiceState !== 'idle';
   const seconds = Math.floor((Date.now() - recordingStarted) / 1000);
-  $('micLabel').textContent = voiceState === 'recording'
-    ? `${t('stop')} ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-    : t(voiceState === 'writing' ? 'writing' : 'speak');
+  for (const mic of mics) {
+    const button = $(mic.button);
+    const state = mic === speakingTo ? voiceState : 'idle';
+    button.hidden = !voiceReady;
+    button.classList.toggle('recording', state === 'recording');
+    button.setAttribute('aria-pressed', state === 'recording');
+    button.disabled = voiceState !== 'idle' && state !== 'recording';
+    $(mic.form).querySelector('.primary').disabled = voiceState !== 'idle';
+    button.querySelector('span').textContent = state === 'recording'
+      ? `${t('stop')} ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+      : t(state === 'writing' ? 'writing' : 'speak');
+  }
 }
 
 /** `keep` sends what she said. Logging out throws it away. */
@@ -1748,7 +1836,12 @@ function stopRecording(keep) {
   recorder.stop();
 }
 
-$('mic').onclick = async () => {
+for (const mic of mics) $(mic.button).onclick = () => speakInto(mic);
+
+async function speakInto(mic) {
+  // Her voice shouldn't be recorded over the app's own. A question's answer is read aloud without another tap.
+  stopListening();
+  if (mic.form === 'askForm') unlockPlayer();
   if (voiceState === 'recording') return stopRecording(true);
   // Phones only allow the microphone on https pages, or on this computer's own address.
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -1762,6 +1855,7 @@ $('mic').onclick = async () => {
     console.error(error);
     return notice(error.name === 'NotAllowedError' ? 'micBlocked' : 'micMissing');
   }
+  speakingTo = mic;
   const chunks = [];
   const loudest = listenForSpeech(stream);
   const thisRecorder = recorder = new MediaRecorder(stream);
@@ -1772,11 +1866,11 @@ $('mic').onclick = async () => {
     recorder = null;
     voiceState = 'idle';
     drawMic();
-    const heard = loudest.stop() >= SPEECH_LEVEL;
+    const spoke = loudest.stop() >= SPEECH_LEVEL;
     if (!thisRecorder.keep) return;
-    if (!heard || !chunks.length) return notice('voiceSilent');
+    if (!spoke || !chunks.length) return notice('voiceSilent');
     // Chrome records WebM, Safari MP4: the server accepts both.
-    sendVoice(new Blob(chunks, { type: thisRecorder.mimeType || chunks[0].type }));
+    sendVoice(new Blob(chunks, { type: thisRecorder.mimeType || chunks[0].type }), mic);
   };
   thisRecorder.start();
   recordingStarted = Date.now();
@@ -1786,7 +1880,7 @@ $('mic').onclick = async () => {
     else drawMic();
   }, 250);
   drawMic();
-};
+}
 
 /** Keeps the loudest moment of the recording. `stop()` returns it, from 0 for silence to about 1. */
 function listenForSpeech(stream) {
@@ -1802,21 +1896,300 @@ function listenForSpeech(stream) {
   return { stop() { clearInterval(timer); context.close(); return loudest; } };
 }
 
-/** Adds the words to the box, so she can read and correct them before tapping Next. */
-async function sendVoice(audio) {
+async function sendVoice(audio, mic) {
   voiceState = 'writing';
   drawMic();
   const form = new FormData();
   form.append('audio', audio, 'voice');
-  await submit($('message'), async () => {
+  await submit($(mic.form), async () => {
     const { text } = await api('voice', form);
-    const box = $('text');
-    box.value = [box.value.trim(), text].filter(Boolean).join(' ').slice(0, 1000);
-    box.focus();
+    await mic.use(text);
   }, { 413: 'voiceUnclear', 415: 'voiceUnclear', 422: 'voiceUnclear', 503: 'voiceOff' });
   voiceState = 'idle';
   drawMic();
 }
+
+/** Questions and answers, kept only on this page until she logs out. */
+let chat = [];
+
+const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span></span>';
+
+function drawChat() {
+  // Keeps the Tamil ending on the same line as its amount.
+  const said = answer => answer[language].replaceAll('-க்கு', '-\u2060க்கு');
+  $('chat').replaceChildren(
+    element('p', { className: 'bubble', textContent: t('askHello') }),
+    ...chat.flatMap(({ id, question, answer, failed }) => {
+      const reply = element('div', { className: 'bubble' });
+      if (!answer) reply.append(element('p', { textContent: t(failed ? 'askFailed' : 'askLooking') }));
+      else {
+        const listen = element('button', { type: 'button', className: 'mic', innerHTML: speaker, onclick: () => {
+          if (listeningTo?.button === String(id)) return stopListening();
+          notice();
+          listenTo(answerReading(id, answer));
+        } });
+        listen.dataset.listen = id;
+        reply.append(element('p', { textContent: said(answer) }),
+          ...(answer.ai && answer.topic !== 'OTHER' ? [element('small', { textContent: t('askAi') })] : []),
+          element('div', { className: 'actions' }, listen,
+            ...(answer.go ? [element('button', { type: 'button', textContent: t('goPage')[answer.go], onclick: () => openFrom(question, answer) })] : [])));
+      }
+      return [element('p', { className: 'bubble hers', textContent: question }), reply];
+    }));
+  // Before her first question they are all in view. After it they are one line to swipe, so the answer has room.
+  $('ideas').classList.toggle('row', chat.length > 0);
+  $('ideas').replaceChildren(
+    ...t('askIdeas').map(idea => element('button', { type: 'button', textContent: idea, onclick: () => ask(idea) })),
+    element('button', { type: 'button', textContent: t('goPage').offer, onclick: () => openOffer() }));
+  drawListen();
+}
+
+const answerReading = (id, { topic, period, productId, customer, enAloud, taAloud }) => ({
+  key: `answer ${id} ${language}`, button: String(id), phone: language === 'ta' ? taAloud : enAloud,
+  fetch: () => api('ask/aloud', { topic, period, productId, customer, language })
+});
+
+/** The page that helps with an answer. */
+function openFrom(question, { topic, go, productId, occasion }) {
+  notice();
+  if (!matchMedia('(min-width: 56rem)').matches && go !== 'offer') closeAsk();
+  if (go === 'offer') return openOffer(productId, occasion);
+  if (go === 'loan') return openLoan();
+  if (go === 'schemes') drawSchemes();
+  show(go);
+  if (topic === 'RECORD') {
+    $('text').value = question;
+    $('text').focus();
+  }
+}
+
+/** Her last question at the top of the chat, with the answer below it. */
+function showLatest() {
+  const last = [...$('chat').querySelectorAll('.hers')].at(-1);
+  if (last) $('askScroll').scrollTop += last.getBoundingClientRect().top - $('askScroll').getBoundingClientRect().top - 12;
+}
+
+function openAsk() {
+  notice();
+  openMenu();
+  floatArea(); // notes her size before she is hidden
+  $('ask').hidden = false;
+  $('askOpen').hidden = true;
+  placeAsk();
+  $('askOpen').setAttribute('aria-expanded', true);
+  // Not the box, or a phone's keyboard would cover the chat.
+  $('ask').focus({ preventScroll: true });
+  showLatest();
+}
+
+/** What was asked stays until she logs out. */
+function closeAsk() {
+  if ($('ask').hidden) return;
+  // The week's own reading goes on.
+  if (listeningTo && listeningTo.button !== 'week') stopListening();
+  if (speakingTo?.form === 'askForm') stopRecording(false);
+  $('ask').hidden = true;
+  $('askOpen').hidden = false;
+  $('askOpen').setAttribute('aria-expanded', false);
+  placeAsk();
+}
+
+let askSize = { width: 0, height: 0 };
+
+/** Where the helper may float: anywhere on the page, but not over the top bar or the menu. */
+function floatArea() {
+  // She has no size while the chat is open in her place.
+  if (!$('askOpen').hidden) askSize = $('askOpen').getBoundingClientRect();
+  const button = askSize;
+  const side = document.querySelector('.side').getBoundingClientRect();
+  const wide = matchMedia('(min-width: 56rem)').matches;
+  const left = (wide ? side.right : 0) + 8;
+  const top = (wide ? 0 : side.bottom) + 8;
+  const bottom = wide ? innerHeight : document.querySelector('nav').getBoundingClientRect().top;
+  return {
+    left, top,
+    width: Math.max(1, document.documentElement.clientWidth - 8 - button.width - left),
+    height: Math.max(1, bottom - 8 - button.height - top)
+  };
+}
+
+const within = part => Math.min(1, Math.max(0, part));
+// Kept on this device as parts of the page, so she stays in view on a turned phone or a smaller window.
+let askAt = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('askAt'));
+  if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) askAt = { x: within(saved.x), y: within(saved.y) };
+} catch { /* she starts in the corner */ }
+
+function placeAsk() {
+  if (!askAt) return;
+  const area = floatArea();
+  const left = area.left + askAt.x * area.width;
+  const top = area.top + askAt.y * area.height;
+  Object.assign($('askOpen').style, { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto' });
+  placeChat(area, left, top);
+}
+
+/** On a wide screen the chat opens from the side and height she was left at. On a phone it needs the whole width. */
+function placeChat(area, left, top) {
+  if ($('ask').hidden) return;
+  if (!matchMedia('(min-width: 56rem)').matches) return $('ask').removeAttribute('style');
+  const { offsetWidth: width, offsetHeight: height } = $('ask');
+  const x = askAt.x < .5 ? left : left + askSize.width - width;
+  const y = askAt.y < .5 ? top : top + askSize.height - height;
+  const clamp = (value, least, most) => Math.max(least, Math.min(value, most));
+  Object.assign($('ask').style, {
+    left: `${clamp(x, area.left, document.documentElement.clientWidth - 8 - width)}px`,
+    // Below the light, language and bell buttons.
+    top: `${clamp(y, 72, innerHeight - 8 - height)}px`,
+    right: 'auto',
+    bottom: 'auto'
+  });
+}
+
+let drag = null;
+let dragged = false;
+$('askOpen').onpointerdown = event => {
+  dragged = false;
+  if (!event.isPrimary || event.button) return;
+  const button = $('askOpen').getBoundingClientRect();
+  drag = { x: event.clientX, y: event.clientY, left: button.left, top: button.top };
+  $('askOpen').setPointerCapture(event.pointerId);
+};
+$('askOpen').onpointermove = event => {
+  if (!drag || !event.isPrimary) return;
+  const x = event.clientX - drag.x;
+  const y = event.clientY - drag.y;
+  // A finger is never quite still when it taps.
+  if (!dragged && Math.hypot(x, y) < 8) return;
+  dragged = true;
+  $('askOpen').classList.add('dragging');
+  const area = floatArea();
+  askAt = { x: within((drag.left + x - area.left) / area.width), y: within((drag.top + y - area.top) / area.height) };
+  placeAsk();
+};
+$('askOpen').onpointerup = $('askOpen').onpointercancel = () => {
+  drag = null;
+  $('askOpen').classList.remove('dragging');
+  if (dragged) try { localStorage.setItem('askAt', JSON.stringify(askAt)); } catch { /* private window */ }
+};
+addEventListener('resize', placeAsk);
+// Her label is wider in Tamil, and the menu can be folded.
+const askSizes = new ResizeObserver(placeAsk);
+askSizes.observe($('askOpen'));
+askSizes.observe(document.querySelector('.side'));
+
+$('askOpen').onclick = event => {
+  // Letting go after a drag counts as a click too. A click from the keyboard has no detail.
+  if (dragged && event.detail) return;
+  openAsk();
+};
+$('askClose').onclick = () => { closeAsk(); $('askOpen').focus(); };
+$('ask').onkeydown = event => { if (event.key === 'Escape') $('askClose').click(); };
+
+/** When she spoke the question, the answer is read aloud too. */
+async function ask(text, spoken = false) {
+  if (chat.at(-1) && !chat.at(-1).answer && !chat.at(-1).failed) return;
+  stopListening();
+  notice();
+  const asked = { id: (chat.at(-1)?.id ?? 0) + 1, question: text };
+  chat.push(asked);
+  $('question').value = '';
+  drawChat();
+  showLatest();
+  try {
+    asked.answer = await api('ask', { text });
+  } catch (error) {
+    console.error(error);
+    asked.failed = true;
+    if (error.status === 401 && account) {
+      signedOut();
+      goToAccess(false);
+      return notice('logInAgain');
+    }
+  }
+  // She may have logged out while it was on its way.
+  if (!chat.includes(asked)) return;
+  drawChat();
+  showLatest();
+  if (spoken && asked.answer && !$('ask').hidden) {
+    listenTo({ ...answerReading(asked.id, asked.answer), unasked: true });
+  }
+}
+
+$('askForm').onsubmit = event => {
+  event.preventDefault();
+  const text = $('question').value.trim();
+  if (text) ask(text);
+};
+
+/** The message last written for her customers, and what it says about the price. */
+let offerDraft = null;
+let offerLanguage = 'ta';
+
+function openOffer(productId, occasion) {
+  notice();
+  offerDraft = null;
+  offerLanguage = language;
+  drawOffer();
+  const form = $('offerForm').elements;
+  form.product.value = productId ?? '';
+  form.occasion.value = occasion ?? '';
+  form.offerPrice.value = '';
+  drawOffer();
+  $('offer').showModal();
+  $('offerForm').focus();
+}
+
+function drawOffer() {
+  const { product, occasion } = $('offerForm').elements;
+  const fill = (list, first, options) => {
+    const chosen = list.value;
+    list.replaceChildren(element('option', { value: '', textContent: first }),
+      ...options.map(([value, textContent]) => element('option', { value, textContent })));
+    list.value = chosen;
+    if (list.selectedIndex < 0) list.value = '';
+  };
+  fill(product, t('offerGreeting'), products.map(one => [one.id, `${productName(one)} · ${rupees(one.price)}`]));
+  fill(occasion, t('offerNoOccasion'), Object.entries(t('occasions')));
+  $('offerPriceField').hidden = !product.value;
+  document.querySelectorAll('[data-offer]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.offer === offerLanguage));
+  $('offerWrite').textContent = t(offerDraft ? 'offerAgain' : 'offerWrite');
+  $('offerResult').hidden = !offerDraft;
+  $('offerShare').hidden = !navigator.share;
+  if (!offerDraft) return;
+  const { price, ai } = offerDraft;
+  $('offerNote').textContent = t(ai ? 'offerAi' : 'offerPlain');
+  const warning = price?.level === 'LOSS' ? price.loss > 0 ? t('offerLoss')(rupees(price.loss)) : t('offerNothing')
+    : price?.level === 'THIN' ? t('offerThin')(rupees(price.keeps)) : '';
+  $('offerWarning').hidden = !warning;
+  $('offerWarning').textContent = warning;
+}
+
+$('offerForm').elements.product.onchange = drawOffer;
+$('offerClose').onclick = () => $('offer').close();
+document.querySelectorAll('[data-offer]').forEach(button => button.onclick = () => {
+  offerLanguage = button.dataset.offer;
+  drawOffer();
+});
+$('offerForm').onsubmit = event => {
+  event.preventDefault();
+  const { product, occasion, offerPrice } = event.target.elements;
+  if (!product.value && !occasion.value) return notice('offerChoose');
+  $('offerWrite').textContent = t('offerWriting');
+  submit(event.target, async () => {
+    offerDraft = await api('ask/message', { productId: product.value ? Number(product.value) : null,
+      occasion: occasion.value || null, offerPrice: product.value && offerPrice.value ? Number(offerPrice.value) : null,
+      language: offerLanguage });
+    $('offerText').value = offerDraft.text;
+    $('offerText').lang = offerLanguage;
+    $('offerText').oninput();
+  }, { 422: 'offerTooHigh', 400: 'offerTooHigh' }).then(() => {
+    drawOffer();
+    if (offerDraft) $('offerResult').scrollIntoView({ block: 'nearest' });
+  });
+};
 
 /** Just what the server needs from a line, without boxes that don't belong to its kind. */
 const toLine = ({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({

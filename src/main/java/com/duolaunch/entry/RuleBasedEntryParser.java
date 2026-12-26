@@ -652,6 +652,11 @@ public class RuleBasedEntryParser implements EntryParser {
 		return filled;
 	}
 
+	/** The product named anywhere in what she said, or null. */
+	public static Product productIn(String said, List<Product> products) {
+		return findProduct(normalise(said).replaceAll("[?!.,]", " "), products);
+	}
+
 	private static Product findProduct(String clause, List<Product> products) {
 		record Name(String text, Product product) {
 		}

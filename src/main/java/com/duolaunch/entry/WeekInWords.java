@@ -102,7 +102,7 @@ public record WeekInWords(String en, String ta, String taAloud) {
 		ta.add("இது முந்தைய வாரத்தைவிட %d சதவீதம் %s.".formatted(Math.abs(change), change > 0 ? "அதிகம்" : "குறைவு"));
 	}
 
-	private static String tamilName(String name, List<Product> products) {
+	public static String tamilName(String name, List<Product> products) {
 		return products.stream()
 			.filter(product -> product.getName().equals(name))
 			.map(Product::getTamilName)
@@ -112,7 +112,7 @@ public record WeekInWords(String en, String ta, String taAloud) {
 	}
 
 	/** "₹900-க்கு" to "900 ரூபாய்க்கு", and "₹99.50" to "99 ரூபாய் 50 பைசா". */
-	static String aloud(String tamil) {
+	public static String aloud(String tamil) {
 		return RUPEES.matcher(tamil).replaceAll(money -> {
 			boolean to = money.group(3) != null;
 			if (money.group(2) == null) {
@@ -123,7 +123,7 @@ public record WeekInWords(String en, String ta, String taAloud) {
 	}
 
 	/** "₹1,23,456" or "₹99.50", grouped the Indian way. */
-	static String rupees(BigDecimal amount) {
+	public static String rupees(BigDecimal amount) {
 		BigDecimal exact = amount.setScale(2, RoundingMode.HALF_UP);
 		String[] parts = exact.toPlainString().split("\\.");
 		String whole = parts[0].replaceAll("(\\d)(?=(\\d\\d)+\\d$)", "$1,");
