@@ -15,11 +15,10 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 - Keep track of money customers owe, write payment reminders for WhatsApp, and make bills and receipts to share or print.
 - See the last seven days on a chart, with profit and best sellers, and hear them read aloud in Tamil or English.
 - Make a business summary for a bank or loan, month by month, to print or share.
+- Prepare a draft Mudra (Shishu) loan application, to print and copy onto the bank's form.
 - Find government schemes that may fit, with the reasons and the papers to take.
 
-The AI running is all by Sarvam: speech to text, text to speech, and a generative chat model that understands unusual questions and drafts messages to customers. Java does all the maths and writes every answer. Reading entries with Claude is built, but off until the account has API credits; fixed rules do it for now.
-
-Not built yet: filling in loan application forms.
+The AI running is all by Sarvam: speech to text, text to speech, and a generative chat model that reads sentences our fixed rules can't, understands unusual questions and drafts messages to customers. Java does all the maths and writes every answer. Reading entries with Claude is built, but off until the account has API credits.
 
 ## Run it
 
@@ -83,13 +82,13 @@ A new owner gets three tips: add a product, speak a sale, ask a question. Each s
 
 ## Demo account
 
-To show the app with four months of records already in it, start it with the demo switch on:
+The demo account is on by default, so judges can log in and see four months of records straight away. To start the app without it:
 
 ```bash
-DUO_DEMO_ENABLED=true ./mvnw spring-boot:run
+DUO_DEMO_ENABLED=false ./mvnw spring-boot:run
 ```
 
-This makes "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. The last three weeks are written out day by day; the months before follow a weekly pattern, for the loan summary, and don't change today's stock. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Leave the switch off anywhere other people can reach the app, since the demo PIN is in Git.
+The demo is "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. The last three weeks are written out day by day; the months before follow a weekly pattern, for the loan summary, and don't change today's stock. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Turn it off before real users join, since the demo PIN is in Git and anyone using it spends Sarvam credit. Starting without it makes no new demo account but leaves one that is already there.
 
 ## This week
 
@@ -152,6 +151,14 @@ Each payment has a "View receipt" button, for a receipt with the same letterhead
 
 **Bank loan** in the menu opens a one-page business summary she can show a bank, a self-help group or a loan scheme. For the last 3, 6 or 12 months it gives sales, spending, what was left and the profit on what she sold, month by month, with totals and an average month. The average uses only full months since her first record, so the month still going on doesn't pull it down. It also shows the stock in hand at what it cost her, money customers still owe, and her best sellers, with her name, business and mobile number at the top. "Print or save PDF" prints just the summary on a Duo Launch letterhead, with the logo faintly behind the figures; "Share" and "Copy" give it as plain text for WhatsApp or email. It says plainly that the figures are her own records and not checked by an accountant, and lists the papers a bank usually also asks for.
 
+## Loan application
+
+"Prepare my application", on the Bank loan page and on the Mudra card in Schemes, asks the questions on a Shishu form (loans up to ₹50,000) and lays the answers out on a page to print. Her name, mobile and business are filled in. So are a year's sales: 12 average months, worked out in Java once she has a full month of records, which she can change. The page gives the bank's English names, with Tamil under them when she uses Tamil, and lists the papers to take.
+
+It is a draft to copy from, not the bank's own form, and says so. What she types stays in the open page: it is not saved or sent, and logging out clears it. Aadhaar, PAN, account numbers and social category are left blank to write by hand.
+
+The questions follow a [Shishu form published by a regional rural bank](https://mpgb.bank.in/inner-pages/mudra_shishu.pdf), dated 2015. We could not open the copy on mudra.org.in, so her bank's form may differ. The ₹50,000 limit is from the [Department of Financial Services](https://financialservices.gov.in/index.php/pradhan-mantri-mudra-yojana-pmmy).
+
 ## Government schemes
 
 **Schemes** in the menu asks seven questions and says which schemes are worth applying for, which to ask about first, and which don't fit, with the reason. It covers TWEES, Kalaignar Kaivinai Thittam and Mudra, and PMFME for food businesses. Her answers are not saved.
@@ -168,8 +175,12 @@ Each customer also has a "Remind" button. It writes a short, polite message in T
 
 ## How an entry is read
 
-`EntryParser` turns a sentence into draft entries, and nothing is saved until the owner confirms them. `RuleBasedEntryParser` uses fixed rules. It handles corrections ("8, no no, only 6"), a price for each one, customers buying ("Lakshmi bought 5 bags" is a sale), money a customer still owes, a customer paying it back later ("Lakshmi paid ₹300", "லக்ஷ்மி 300 ரூபாய் கொடுத்தா"), making and selling in one sentence, numbers said as words ("ten", "ஐநூறு", "rendu", "a dozen", "half", "2k"), earlier days ("yesterday", "நேத்து", "3 days ago"), and Tamil written in English letters ("pathu murukku vithen"). It does not understand misspelt product names or ways of saying things it has no rule for; she fixes those on the check screen. Amounts, stock and totals are always calculated by Java.
+`EntryParser` turns a sentence into draft entries, and nothing is saved until the owner confirms them. `RuleBasedEntryParser` uses fixed rules. It handles corrections ("8, no no, only 6"), a price for each one, customers buying ("Lakshmi bought 5 bags" is a sale), money a customer still owes, a customer paying it back later ("Lakshmi paid ₹300", "லக்ஷ்மி 300 ரூபாய் கொடுத்தா"), making and selling in one sentence, numbers said as words ("ten", "ஐநூறு", "rendu", "a dozen", "half", "2k"), earlier days ("yesterday", "நேத்து", "3 days ago"), and Tamil written in English letters ("pathu murukku vithen"). It does not understand misspelt product names or ways of saying things it has no rule for. Amounts, stock and totals are always calculated by Java.
+
+`AssistedEntryParser` runs those rules first. When they are unsure (something is missing, or a number in the sentence is not accounted for), it asks Sarvam's chat model what happened. The model gets her sentence and her product names: no prices, records or account details, so a customer's name goes only if she said it. Java then checks the products, drops any reading with money or a name she didn't say, and works out the amounts. The check screen says when AI helped. Without a key, credit or internet, she gets what the rules found.
+
+`EverydaySentences` holds 30 everyday sentences in Tamil, English and both mixed. The rules alone read 8 correctly; with the model it was 25 to 28 over the last few runs, since its answers vary. On 12 more sentences kept aside, the rules read 2 and the model 10 the first time. To score it again, which uses a little Sarvam credit, run `EverydaySentencesTests` with `DUO_LIVE_AI=true`, `DUO_SARVAM_URL` set to Sarvam's address and the key available; ordinary test runs never call Sarvam.
 
 `ClaudeEntryParser` asks Claude (`claude-opus-5-5`, through Anthropic's Java SDK) what happened, using structured output so the answer always has the same shape. Claude gets her sentence and her product list, nothing else about her. It handles Tamil, English and both mixed, corrections ("8, no no, only 6"), customers buying from her, and money a customer still owes. Claude only says what happened: Java checks that each product is hers and works out every amount. If a safety check declines a request, Anthropic's server-side fallback retries it on another model.
 
-Claude needs Anthropic credentials on this computer: sign in with `ant auth login` (a Claude Console account), or set `ANTHROPIC_API_KEY`. Without them, or if Claude can't be reached within 30 seconds, the app uses `RuleBasedEntryParser`. Claude is off by default (`duo.claude.enabled=false` in `application.properties`); set it to `true` once the Console organization has API credits.
+Claude needs Anthropic credentials on this computer: sign in with `ant auth login` (a Claude Console account), or set `ANTHROPIC_API_KEY`. Without them, or if Claude can't be reached within 30 seconds, the app uses `AssistedEntryParser`. Claude is off by default (`duo.claude.enabled=false` in `application.properties`); set it to `true` once the Console organization has API credits.

@@ -691,7 +691,7 @@ public class RuleBasedEntryParser implements EntryParser {
 		return found.size() == 1 ? found.iterator().next() : null;
 	}
 
-	private static String normalise(String text) {
+	static String normalise(String text) {
 		return Normalizer.normalize(text, Normalizer.Form.NFC)
 			.toLowerCase(Locale.ROOT)
 			.replaceAll("(?<=\\d)(?=\\p{L})", " ")

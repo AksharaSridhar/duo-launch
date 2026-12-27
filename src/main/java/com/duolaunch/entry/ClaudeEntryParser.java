@@ -23,7 +23,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Lets Claude understand what she said, in Tamil, English or both. Claude only says what happened; this class
- * checks every line against her products and works out every amount. Without Claude it uses the fixed rules.
+ * checks every line against her products and works out every amount. Without Claude it uses the fixed rules, with
+ * help from Sarvam's model where they are unsure.
  */
 @Component
 @Primary
@@ -67,7 +68,7 @@ class ClaudeEntryParser implements EntryParser {
 
 	private final EntryParser rules;
 
-	ClaudeEntryParser(ClaudeReader claude, @Qualifier("ruleBasedEntryParser") EntryParser rules) {
+	ClaudeEntryParser(ClaudeReader claude, @Qualifier("assistedEntryParser") EntryParser rules) {
 		this.claude = claude;
 		this.rules = rules;
 	}
@@ -88,6 +89,11 @@ class ClaudeEntryParser implements EntryParser {
 		if (reading == null || reading.lines() == null) {
 			return rules.parse(text, products);
 		}
+		return check(reading, products);
+	}
+
+	/** What a model said happened, checked line by line. */
+	static List<DraftEntry> check(Reading reading, List<Product> products) {
 		Map<Long, Product> byId = products.stream().collect(Collectors.toMap(Product::getId, Function.identity()));
 		return reading.lines().stream().limit(MAX_LINES).map(line -> check(line, byId)).toList();
 	}

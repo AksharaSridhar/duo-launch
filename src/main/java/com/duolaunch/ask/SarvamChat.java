@@ -55,7 +55,8 @@ class SarvamChat implements LanguageModel {
 		body.put("model", "sarvam-105b-conversations");
 		body.put("messages", List.of(Map.of("role", "system", "content", instructions),
 				Map.of("role", "user", "content", message)));
-		body.put("max_tokens", 400);
+		// Room for a sentence with several sales in it.
+		body.put("max_tokens", 900);
 		// The same question should be understood the same way; messages may vary.
 		body.put("temperature", shape == null ? 0.6 : 0);
 		if (shape != null) {

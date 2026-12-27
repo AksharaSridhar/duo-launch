@@ -246,10 +246,12 @@
         <div class="actions">
           <button class="primary" data-t="next"></button>
         </div>
+        <small data-t="entryNote"></small>
       </form>
 
       <form id="check" class="card" hidden novalidate>
         <h2 data-t="isThisRight"></h2>
+        <small id="readByAi" data-t="readByAi" hidden></small>
         <div id="lines"></div>
         <div class="actions">
           <button type="button" id="cancel" data-t="cancel"></button>
@@ -390,6 +392,42 @@
         <button type="button" id="loanPrint" class="primary" data-t="print"></button>
         <button type="button" id="loanShare" data-t="share" hidden></button>
         <button type="button" id="loanCopy" data-t="copy"></button>
+      </div>
+      <section class="card bring no-print">
+        <h3 data-t="applyTitle"></h3>
+        <p data-t="applyOffer"></p>
+        <button type="button" id="applyOpen" data-t="applyStart"></button>
+      </section>
+    </main>
+
+    <main id="apply" hidden>
+      <div class="bar no-print"><button type="button" id="applyBack" class="plain" data-t="back"></button></div>
+      <form id="applyForm" class="card no-print">
+        <h2 data-t="applyTitle"></h2>
+        <p data-t="applyIntro"></p>
+        <div id="applyFields"></div>
+        <small data-t="applyPrivate"></small>
+        <div class="actions"><button class="primary" data-t="applySee"></button></div>
+      </form>
+      <div id="applyDone" hidden>
+        <article class="card report" tabindex="-1" id="applyPaper">
+          <img class="watermark print-only" src="logo.svg" alt="">
+          <div class="letterhead">
+            <img src="logo.svg" alt="" width="48" height="48">
+            <strong>Duo Launch</strong>
+          </div>
+          <h2 lang="en">Draft application: Mudra loan, Shishu (up to ₹50,000)</h2>
+          <p class="draft"><span lang="en">This is a draft to copy from. It is not the bank’s own form.</span><small id="applyDraftNote" data-t="applyDraft"></small></p>
+          <div id="applySheet"></div>
+        </article>
+        <section class="card bring no-print">
+          <h3 data-t="applyNext"></h3>
+          <ol id="applySteps"></ol>
+        </section>
+        <div class="send no-print">
+          <button type="button" id="applyPrint" class="primary" data-t="print"></button>
+          <button type="button" id="applyChange" data-t="applyChange"></button>
+        </div>
       </div>
     </main>
 

@@ -437,6 +437,28 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #loan .loan-send > #loanPrint { grid-column: 1 / -1; }
 #loan .loan-send:has(#loanShare[hidden]) #loanCopy { grid-column: 1 / -1; }
 
+/* A draft loan application: her answers, then a page to copy from. */
+#apply .card { padding: 1.15rem; }
+#apply .card + .card, #applyDone > .bring, #apply .send { margin-top: 1rem; }
+#applyFields { display: grid; gap: 1.5rem; margin: 1.25rem 0; }
+#applyFields fieldset { display: grid; gap: .85rem 1.25rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+#applyFields legend { margin-bottom: .6rem; color: var(--accent); font-weight: 600; }
+#applyFields small { display: block; margin-top: .25rem; }
+@media (min-width: 45rem) { #applyFields fieldset { grid-template-columns: 1fr 1fr; align-items: start; } }
+#applyPaper .draft { margin: 0; padding: .6rem .85rem; border-radius: .6rem; background: var(--notice); }
+#applyPaper .draft small:empty { display: none; }
+#applyPaper :is(th, td, h3, li) small, #applyPaper .draft small { display: block; font-weight: 400; }
+#applyPaper :is(th, td) { padding-block: .5rem; text-align: left; vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
+#applyPaper th { width: 45%; color: var(--muted); font-weight: 400; }
+#applyPaper td { font-weight: 600; white-space: pre-line; }
+#applyPaper .by-hand td { height: 2.4rem; }
+#applyPaper .papers, #applySteps { margin: 0; padding-left: 1.3rem; }
+#applyPaper .papers { list-style: disc; }
+#applySteps { list-style: decimal; }
+#applySteps li + li, #applyPaper .papers li + li { margin-top: .35rem; }
+#loan .bring button, .scheme button { margin-top: .75rem; }
+.scheme button { display: block; }
+
 /* A bill for a customer, under her own business name. */
 .bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .9rem;
   padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
@@ -473,7 +495,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
   /* Paper is white, so print with the light colours even when the app is dark; otherwise light text vanishes. */
   :root, [data-theme="dark"] {
     color-scheme: light; /* or Chrome prints the page's margins black */
-    --ink: #24163a; --muted: #555; --card: #fff; --line: #ddd; --main: #5f2a91; --accent: #5f2a91;
+    --ink: #24163a; --muted: #555; --card: #fff; --line: #ddd; --main: #5f2a91; --accent: #5f2a91; --notice: #f1eafa;
     --gain: #0aac23; --loss: #dc3c3d; --gain-text: #006c10; --loss-text: #b3262a;
   }
   #ask, #askOpen { display: none; }
@@ -487,12 +509,15 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
   .watermark { display: block; }
   /* Keep each part whole, and tight enough that the summary fits on one page. */
   .report .tiles, .report table, .report .keep { break-inside: avoid; }
+  /* The application is longer than a page, so its tables may run on, but never through a row. */
+  #applyPaper table { break-inside: auto; }
+  #applyPaper :is(tr, li) { break-inside: avoid; }
   .report h3 { break-after: avoid; margin: .9rem 0 .3rem; }
   .report .list li { padding: .4rem .9rem; }
   .report .tiles > div { padding: .55rem .75rem; }
   .letterhead { margin-bottom: .8rem; }
   .report .who { margin-bottom: .7rem; }
-  body > .side, body > .tools, .content > :not(#loan, #bill), .no-print { display: none !important; }
+  body > .side, body > .tools, .content > :not(#loan, #bill, #apply), .no-print { display: none !important; }
   body:not([data-view="welcome"]) { display: block; }
   /* No background on paper; only the letterhead and the faint logo. */
   body::before, body::after { display: none !important; }

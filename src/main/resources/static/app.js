@@ -48,6 +48,25 @@ const words = {
     kktOver3L: 'News reports say its loans stop at ₹3 lakh. Ask about the limit.',
     mudraOver10L: 'Above ₹10 lakh, and up to ₹20 lakh, is only for people who have repaid a Tarun loan.',
     pmfmeEnded: 'News reports say it was approved until 30 September 2026. We could not confirm this, or an extension, on its official page. Ask if it is taking applications.',
+    entryNote: 'If I can’t work out a sentence, it goes to an outside AI service with your product names, to understand it.',
+    readByAi: 'AI helped to read this. Please check every line before you save.',
+    applyTitle: 'Mudra loan application', applyOffer: 'Get your answers ready for a Shishu loan, up to ₹50,000. Your name, mobile and yearly sales are filled in for you.',
+    applyStart: 'Prepare my application', applyIntro: 'These are the questions banks ask on the Shishu form. Leave out anything you don’t know yet; you can write it on the paper.',
+    applyPrivate: 'Nothing here is saved or sent anywhere. It goes when you log out or close the app. Write your Aadhaar, PAN and account numbers by hand, on the bank’s form only.',
+    applySee: 'See my application', applyChange: 'Change something', applyDraft: '', applyNext: 'What to do next',
+    applySteps: ['Print this page or save it as a PDF.', 'Ask your bank for its Shishu form and copy these answers onto it. Each bank’s form is a little different.',
+      'Read the declaration on the bank’s form before you sign. It says that everything is true, that you have listed all your loans, that nothing is overdue, and that the bank may check your business and share what you told it.',
+      'Take the papers listed at the end, and your business summary.'],
+    applyLoan: 'The loan', applyYou: 'About you', applyWork: 'Your business', applyBank: 'Your bank',
+    f_amount: 'How much do you need? (up to ₹50,000)', f_kind: 'What kind of loan?', f_purpose: 'What will you use it for?', f_father: 'Father’s or husband’s name',
+    f_born: 'Date of birth', f_sex: 'Sex', f_study: 'Education', f_home: 'Home address', f_homeIs: 'Your home is', f_place: 'Business address, if it is not your home',
+    f_placeIs: 'That place is', f_email: 'Email, if you have one', f_owned: 'Who owns the business?', f_activity: 'What do you make or sell?', f_since: 'Since when?',
+    f_years: 'Years of experience', f_sales: 'Sales in a year', f_next: 'Sales you hope for next year', f_bank: 'Bank and branch where you have an account', f_loans: 'Loans you have now, and how much',
+    p_purpose: 'A sewing machine, yarn and cloth', p_activity: 'Crochet bags and key chains', p_since: '2024', p_loans: 'None',
+    yearNote: '12 average months from your records. Change it if it is not right.', yearNone: 'You need one full month of records before I can work this out.',
+    o_term: 'Term loan: once, for a machine or tools', o_cash: 'Cash credit: take and return money for stock', o_female: 'Female', o_male: 'Male', o_other: 'Other',
+    o_none: 'Did not study', o_ten: 'Up to 10th', o_twelve: '12th', o_graduate: 'Graduate', o_professional: 'Professional', o_owned: 'My own or my family’s', o_rented: 'Rented',
+    o_proprietor: 'I do', o_joint: 'Two of us together', o_partners: 'A partnership',
     loanButton: 'Summary for a bank or loan',
     loanTitle: 'Business summary', loanMonths: 'Months', back: '← Back', owner: 'Owner', business: 'Business',
     mobileLabel: 'Mobile', period: 'Period', recordsSince: 'Records since',
@@ -223,6 +242,25 @@ const words = {
     kktOver3L: 'கடன் ₹3 லட்சம் வரைதான் என்று செய்திகள் சொல்கின்றன. வரம்பைக் கேளுங்கள்.',
     mudraOver10L: '₹10 லட்சத்துக்கு மேல் ₹20 லட்சம் வரை, தருண் கடனை அடைத்தவர்களுக்கு மட்டும்.',
     pmfmeEnded: '30 செப்டம்பர் 2026 வரை அனுமதிக்கப்பட்டது என்று செய்திகள் சொல்கின்றன. இதையோ நீட்டிப்பையோ அதிகாரப்பூர்வ பக்கத்தில் உறுதிசெய்ய முடியவில்லை. இப்போது விண்ணப்பம் பெறுகிறார்களா என்று கேளுங்கள்.',
+    entryNote: 'ஒரு வாக்கியம் எனக்குப் புரியவில்லை என்றால், அதைப் புரிந்துகொள்ள உங்கள் பொருட்களின் பெயர்களுடன் வெளியில் உள்ள AI சேவைக்குச் செல்லும்.',
+    readByAi: 'இதைப் புரிந்துகொள்ள AI உதவியது. சேமிக்கும் முன் ஒவ்வொரு வரியையும் சரிபாருங்கள்.',
+    applyTitle: 'முத்ரா கடன் விண்ணப்பம்', applyOffer: '₹50,000 வரையிலான சிசு கடனுக்கு உங்கள் பதில்களைத் தயார் செய்யுங்கள். உங்கள் பெயர், மொபைல், ஆண்டு விற்பனை ஏற்கனவே நிரப்பப்பட்டிருக்கும்.',
+    applyStart: 'விண்ணப்பத்தைத் தயார் செய்', applyIntro: 'சிசு படிவத்தில் வங்கிகள் கேட்கும் கேள்விகள் இவை. இப்போது தெரியாததை விட்டுவிடுங்கள்; பிறகு தாளில் எழுதலாம்.',
+    applyPrivate: 'இங்கே எழுதுவது எதுவும் சேமிக்கப்படாது, எங்கும் அனுப்பப்படாது. வெளியேறும்போது அல்லது செயலியை மூடும்போது போய்விடும். ஆதார், PAN, வங்கிக் கணக்கு எண்களை வங்கியின் படிவத்தில் மட்டும் கையால் எழுதுங்கள்.',
+    applySee: 'என் விண்ணப்பத்தைப் பார்', applyChange: 'மாற்று', applyDraft: 'இது பார்த்து எழுதுவதற்கான வரைவு. வங்கியின் படிவம் அல்ல.', applyNext: 'அடுத்து என்ன செய்வது',
+    applySteps: ['இந்தப் பக்கத்தை அச்சிடுங்கள் அல்லது PDF ஆகச் சேமியுங்கள்.', 'உங்கள் வங்கியில் சிசு படிவத்தைக் கேட்டு, இந்தப் பதில்களை அதில் எழுதுங்கள். ஒவ்வொரு வங்கியின் படிவமும் சற்று மாறுபடும்.',
+      'வங்கியின் படிவத்தில் கையெழுத்திடும் முன் உறுதிமொழியைப் படியுங்கள். எல்லாம் உண்மை, உங்கள் எல்லாக் கடன்களையும் சொல்லியிருக்கிறீர்கள், எந்தத் தவணையும் பாக்கி இல்லை, வங்கி உங்கள் தொழிலைப் பார்வையிடலாம், நீங்கள் சொன்னதைப் பகிரலாம் என்று அதில் இருக்கும்.',
+      'கடைசியில் உள்ள ஆவணங்களையும் உங்கள் தொழில் சுருக்கத்தையும் எடுத்துச் செல்லுங்கள்.'],
+    applyLoan: 'கடன்', applyYou: 'உங்களைப் பற்றி', applyWork: 'உங்கள் தொழில்', applyBank: 'உங்கள் வங்கி',
+    f_amount: 'எவ்வளவு தேவை? (₹50,000 வரை)', f_kind: 'எந்த வகைக் கடன்?', f_purpose: 'எதற்காகப் பயன்படுத்துவீர்கள்?', f_father: 'தந்தை அல்லது கணவர் பெயர்',
+    f_born: 'பிறந்த தேதி', f_sex: 'பாலினம்', f_study: 'கல்வி', f_home: 'வீட்டு முகவரி', f_homeIs: 'உங்கள் வீடு', f_place: 'தொழில் முகவரி (வீட்டில் இல்லை என்றால்)',
+    f_placeIs: 'தொழில் நடக்கும் இடம்', f_email: 'மின்னஞ்சல் (இருந்தால்)', f_owned: 'தொழிலின் உரிமையாளர் யார்?', f_activity: 'என்ன செய்கிறீர்கள் அல்லது விற்கிறீர்கள்?', f_since: 'எப்போதிலிருந்து?',
+    f_years: 'எத்தனை ஆண்டு அனுபவம்?', f_sales: 'ஓர் ஆண்டு விற்பனை', f_next: 'அடுத்த ஆண்டு எதிர்பார்க்கும் விற்பனை', f_bank: 'உங்கள் கணக்கு உள்ள வங்கி, கிளை', f_loans: 'இப்போது உள்ள கடன்கள், எவ்வளவு',
+    p_purpose: 'தையல் இயந்திரம், நூல், துணி', p_activity: 'குரோஷே பை, கீ செயின்', p_since: '2024', p_loans: 'இல்லை',
+    yearNote: 'உங்கள் பதிவுகளின் மாத சராசரி × 12. சரியில்லை என்றால் மாற்றுங்கள்.', yearNone: 'இதைக் கணக்கிட ஒரு முழு மாதப் பதிவுகள் தேவை.',
+    o_term: 'டெர்ம் லோன்: இயந்திரம், கருவி வாங்க ஒரே முறை', o_cash: 'கேஷ் கிரெடிட்: சரக்குக்கு எடுத்துத் திருப்பிக் கட்டுவது', o_female: 'பெண்', o_male: 'ஆண்', o_other: 'மற்றவர்',
+    o_none: 'படிக்கவில்லை', o_ten: '10-ஆம் வகுப்பு வரை', o_twelve: '12-ஆம் வகுப்பு', o_graduate: 'பட்டதாரி', o_professional: 'தொழில்முறைக் கல்வி', o_owned: 'சொந்தம்', o_rented: 'வாடகை',
+    o_proprietor: 'நான் மட்டும்', o_joint: 'இருவர் சேர்ந்து', o_partners: 'கூட்டாண்மை',
     loanButton: 'வங்கி / கடனுக்கான சுருக்கம்',
     loanTitle: 'தொழில் சுருக்கம்', loanMonths: 'மாதங்கள்', back: '← பின்செல்', owner: 'உரிமையாளர்', business: 'தொழில்',
     mobileLabel: 'மொபைல்', period: 'காலம்', recordsSince: 'பதிவுகள் தொடங்கியது',
@@ -513,9 +551,9 @@ function show(view) {
   }
   if (document.body.dataset.view !== view) scrollTo({ top: 0, behavior: 'instant' });
   document.body.dataset.view = view;
-  for (const name of ['welcome', 'records', 'week', 'loan', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
+  for (const name of ['welcome', 'records', 'week', 'loan', 'apply', 'bill', 'schemes', 'products', 'profile']) $(name).hidden = name !== view;
   // A bill is opened from Records, so that stays marked in the menu.
-  const menu = view === 'bill' ? 'records' : view;
+  const menu = { bill: 'records', apply: 'loan' }[view] ?? view;
   document.querySelectorAll('nav button').forEach(button =>
     button.toggleAttribute('aria-current', button.dataset.view === menu));
   $('meButton').toggleAttribute('aria-current', view === 'profile');
@@ -615,6 +653,7 @@ function translate() {
   drawOwed();
   drawWeek();
   drawLoan();
+  if (account) drawApply();
   drawBill();
   drawSchemes();
   drawDrafts();
@@ -743,6 +782,8 @@ function signedOut() {
   heard = null;
   chat = [];
   offerDraft = null;
+  application = {};
+  for (const id of ['applyFields', 'applySheet']) $(id).replaceChildren();
   voiceReady = false;
   week = null;
   for (const id of ['weekWords', 'weekTiles', 'weekBars', 'weekTable', 'weekBest']) $(id).replaceChildren();
@@ -1187,6 +1228,7 @@ function select(value, prompt, options, onchange) {
 function drawDrafts() {
   $('check').hidden = !drafts.length;
   $('message').hidden = !!drafts.length;
+  $('readByAi').hidden = !drafts.some(draft => draft.ai);
   $('lines').replaceChildren(...drafts.map(draft => draftLine(draft, drawDrafts)));
 }
 
@@ -1554,6 +1596,7 @@ function drawSchemeResults() {
       element('p', { textContent: t(scheme + 'gives') }),
       ...(fit !== 'NO' && scheme !== 'PMFME' ? [element('h4', { textContent: t('takePapers') }),
         element('p', { textContent: t(scheme + 'papers') })] : []),
+      ...(fit !== 'NO' && scheme === 'MUDRA' ? [element('button', { type: 'button', textContent: t('applyStart'), onclick: openApply })] : []),
       element('a', { href: schemeLinks[scheme], target: '_blank', rel: 'noopener', textContent: `${t('officialPage')} ↗` }))),
     element('small', { textContent: t('schemesChecked') })]));
 }
@@ -1685,6 +1728,129 @@ $('loanShare').onclick = async () => {
   } catch (error) {
     if (error.name !== 'AbortError') console.error(error);
   }
+};
+
+/** Her answers for the loan application. Kept only on this page: never saved, never sent. */
+let application = {};
+
+/** The Shishu form's questions. The English names are the bank form's own, so they stay in English on paper. */
+const applyParts = [
+  ['applyLoan', [
+    { key: 'amount', bank: 'Loan amount required (Rs.)', type: 'number', min: 1, max: 50000, money: true, required: true },
+    { key: 'kind', bank: 'Type of loan', options: { term: 'Term loan', cash: 'Cash credit / overdraft' } },
+    { key: 'purpose', bank: 'Purpose of the loan', long: true, hint: true }]],
+  ['applyYou', [
+    { key: 'name', label: 'owner', bank: 'Name of applicant', required: true },
+    { key: 'father', bank: 'Father’s / husband’s name' },
+    { key: 'born', bank: 'Date of birth', type: 'date' },
+    { key: 'sex', bank: 'Sex', options: { female: 'Female', male: 'Male', other: 'Other' } },
+    { key: 'study', bank: 'Educational qualification', options: { none: 'None', ten: 'Up to 10th', twelve: '12th', graduate: 'Graduate', professional: 'Professional' } },
+    { key: 'home', bank: 'Residential address', long: true },
+    { key: 'homeIs', bank: 'Residence', options: { owned: 'Owned', rented: 'Rented' } },
+    { key: 'mobile', label: 'mobileLabel', bank: 'Mobile no.', type: 'tel' },
+    { key: 'email', bank: 'E-mail', type: 'email' }]],
+  ['applyWork', [
+    { key: 'business', label: 'business', bank: 'Name of the enterprise' },
+    { key: 'owned', bank: 'Constitution', options: { proprietor: 'Proprietor', joint: 'Joint', partners: 'Partnership' } },
+    { key: 'place', bank: 'Business address', long: true },
+    { key: 'placeIs', bank: 'Business premises', options: { owned: 'Owned', rented: 'Rented' } },
+    { key: 'activity', bank: 'Business activity', hint: true },
+    { key: 'since', bank: 'In this business since', hint: true },
+    { key: 'years', bank: 'Experience (years)', type: 'number', min: 0, max: 80 },
+    { key: 'sales', bank: 'Annual sales, existing (Rs.)', type: 'number', min: 0, money: true },
+    { key: 'next', bank: 'Annual sales, proposed (Rs.)', type: 'number', min: 0, money: true }]],
+  ['applyBank', [
+    { key: 'bank', bank: 'Existing account: bank and branch' },
+    { key: 'loans', bank: 'Existing loans', hint: true }]],
+];
+
+const bankTitles = { applyLoan: 'Loan', applyYou: 'Applicant', applyWork: 'Business', applyBank: 'Bank accounts' };
+
+/** Left empty on paper. Some of these are private, and some are the bank's to see in person. */
+const applyByHand = [
+  ['Bank and branch where the loan is wanted', 'கடன் வேண்டிய வங்கி, கிளை'], ['ID proof and number', 'அடையாளச் சான்று, எண்'],
+  ['Address proof and number', 'முகவரிச் சான்று, எண்'], ['Bank account no.', 'வங்கிக் கணக்கு எண்'],
+  ['Social category, if asked', 'சமூகப் பிரிவு (கேட்டால்)'], ['Date and place', 'தேதி, இடம்'],
+  ['Signature or thumb impression', 'கையெழுத்து அல்லது கைரேகை']];
+
+const applyPapers = [
+  ['Proof of identity: voter ID, driving licence, PAN, Aadhaar or passport', 'அடையாளச் சான்று: வாக்காளர் அட்டை, ஓட்டுநர் உரிமம், PAN, ஆதார் அல்லது பாஸ்போர்ட்'],
+  ['Proof of address: a phone or electricity bill or property tax receipt from the last 2 months, voter ID, Aadhaar or passport', 'முகவரிச் சான்று: கடந்த 2 மாத தொலைபேசி அல்லது மின் கட்டண ரசீது, சொத்து வரி ரசீது, வாக்காளர் அட்டை, ஆதார் அல்லது பாஸ்போர்ட்'],
+  ['2 photos, not older than 6 months', '6 மாதத்துக்குள் எடுத்த 2 புகைப்படங்கள்'],
+  ['Price quotations for what you will buy, with the seller’s name', 'வாங்கப் போகும் பொருட்களின் விலைப் பட்டியல், விற்பவர் பெயருடன்'],
+  ['Licence or registration of the business, if any', 'தொழில் உரிமம் அல்லது பதிவுச் சான்று (இருந்தால்)'],
+  ['Proof of SC, ST, OBC or minority category, if it applies', 'SC, ST, OBC அல்லது சிறுபான்மையினர் சான்று (பொருந்தினால்)']];
+
+async function openApply() {
+  notice();
+  try {
+    const { yearSales } = await api('entries/summary?months=12');
+    application = { name: account.name, mobile: account.mobile, business: account.businessName, sales: yearSales, ...application,
+      yearSales };
+  } catch (error) {
+    console.error(error);
+    return notice('failed');
+  }
+  showApplication(false);
+  show('apply');
+}
+
+/** Either the questions, or the finished page. */
+function showApplication(done) {
+  $('applyForm').hidden = done;
+  $('applyDone').hidden = !done;
+  drawApply();
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function drawApply() {
+  $('applyFields').replaceChildren(...applyParts.map(([title, questions]) => element('fieldset', {},
+    element('legend', { textContent: t(title) }),
+    ...questions.map(({ key, label, type, long, hint, options, bank, money, ...limits }) => {
+      const keep = event => { application[key] = event.target.value; };
+      const control = options
+        ? select(application[key], t('choose'), Object.keys(options).map(option => [option, t('o_' + option)]), keep)
+        : element(long ? 'textarea' : 'input', { ...(type && { type }), ...(long && { rows: 2 }), maxLength: 200, ...limits,
+          value: application[key] ?? '', placeholder: hint ? t('p_' + key) : '', autocomplete: 'off', oninput: keep });
+      const box = field(t(label ?? 'f_' + key), control);
+      if (key === 'sales') box.append(element('small', { textContent: t(application.yearSales == null ? 'yearNone' : 'yearNote') }));
+      return box;
+    }))));
+
+  // On paper the bank's English comes first, with Tamil under it when she uses Tamil.
+  const row = (bank, own, value) => element('tr', {},
+    element('th', { scope: 'row' }, element('span', { lang: 'en', textContent: bank }), ...(language === 'ta' ? [element('small', { textContent: own })] : [])),
+    element('td', { textContent: value }));
+  const heading = (english, own) => element('h3', {}, english, ...(language === 'ta' ? [element('small', { textContent: ` ${own}` })] : []));
+  const written = ({ key, options, money, type }) => {
+    const value = application[key];
+    if (value == null || String(value).trim() === '') return '';
+    if (options) return options[value];
+    if (money) return rupees(Number(value));
+    return type === 'date' ? value.split('-').reverse().join('/') : String(value);
+  };
+  $('applySheet').replaceChildren(
+    ...applyParts.flatMap(([title, questions]) => [heading(bankTitles[title], t(title)),
+      element('table', {}, element('tbody', {}, ...questions.map(question =>
+        row(question.bank, t(question.label ?? 'f_' + question.key), written(question)))))]),
+    heading('To fill in by hand', 'கையால் எழுத வேண்டியவை'),
+    element('table', { className: 'by-hand' }, element('tbody', {}, ...applyByHand.map(([english, tamil]) => row(english, tamil, '')))),
+    element('section', { className: 'keep' }, heading('Papers to take', 'எடுத்துச் செல்ல வேண்டிய ஆவணங்கள்'),
+      element('ul', { className: 'papers' }, ...applyPapers.map(([english, tamil]) =>
+        element('li', {}, english, ...(language === 'ta' ? [element('small', { textContent: tamil })] : []))))),
+    element('p', { className: 'honest', lang: 'en', textContent: 'Prepared in Duo Launch from the owner’s answers and records. '
+      + 'Yearly sales may be an estimate. Not checked by an accountant or a bank.' }));
+  $('applySteps').replaceChildren(...t('applySteps').map(step => element('li', { textContent: step })));
+}
+
+$('applyOpen').onclick = openApply;
+$('applyBack').onclick = () => $('applyDone').hidden ? openLoan() : showApplication(false);
+$('applyChange').onclick = () => showApplication(false);
+$('applyPrint').onclick = () => print();
+$('applyForm').onsubmit = event => {
+  event.preventDefault();
+  showApplication(true);
+  $('applyPaper').focus({ preventScroll: true });
 };
 
 let bill = null;

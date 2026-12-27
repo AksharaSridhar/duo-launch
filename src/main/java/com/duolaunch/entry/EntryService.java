@@ -96,11 +96,12 @@ public class EntryService {
 
 	/**
 	 * Her business month by month, for a bank or loan scheme. The average leaves out the month still going on,
-	 * unless it is the only one. Stock is valued at what each thing costs her to make.
+	 * unless it is the only one. Stock is valued at what each thing costs her to make. A year of sales is twelve
+	 * average months, and empty until she has a full month of records.
 	 */
 	public record Summary(LocalDate from, LocalDate to, LocalDate firstRecord, List<Month> months, Month total,
 			Month average, int monthsAveraged, BigDecimal stockValue, BigDecimal stockCount, BigDecimal toCollect,
-			List<Seller> best) {
+			List<Seller> best, BigDecimal yearSales) {
 	}
 
 	public record Month(String month, boolean sofar, BigDecimal sales, BigDecimal spending, BigDecimal profit) {
@@ -553,7 +554,7 @@ public class EntryService {
 			.limit(3)
 			.toList();
 		return new Summary(first.atDay(1), to, firstRecord, months, total, average, averaged.size(), stockValue,
-				stockCount, toCollect, best);
+				stockCount, toCollect, best, full.isEmpty() ? null : average.sales().multiply(BigDecimal.valueOf(12)));
 	}
 
 	private static Month add(List<Month> months, String name) {

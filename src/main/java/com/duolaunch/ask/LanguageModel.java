@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** A generative AI model. It never sees her records, and never works out a number. */
-interface LanguageModel {
+public interface LanguageModel {
 
 	/**
 	 * @param shape a JSON Schema the reply must follow, or null for plain text

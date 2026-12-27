@@ -309,6 +309,7 @@ class DuoLaunchApplicationTests {
 			// Only last month is a full month with records; this month is still going on.
 			.andExpect(jsonPath("$.monthsAveraged").value(1))
 			.andExpect(jsonPath("$.average.sales").value(300))
+			.andExpect(jsonPath("$.yearSales").value(3600))
 			.andExpect(jsonPath("$.firstRecord").value(lastMonth.toString()));
 		mvc.perform(get("/api/entries/summary?months=13").session(lakshmi)).andExpect(status().isBadRequest());
 	}
