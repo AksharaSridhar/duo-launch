@@ -288,6 +288,60 @@ class RuleBasedEntryParserTests {
 	}
 
 	@Test
+	void takesTheRightPartsOfAReturnAndASale() {
+		for (String said : List.of("Lakshmi returned 1 murukku and took 2 adhirasam", "Lakshmi returned a murukku and then she bought 2 adhirasam",
+				"லக்ஷ்மி ஒரு முறுக்கு திருப்பி கொடுத்துட்டு 2 அதிரசம் வாங்கினா")) {
+			List<DraftEntry> drafts = parse(said);
+			assertThat(drafts).as(said).extracting(DraftEntry::type).containsExactly(EntryType.RETURN, EntryType.SALE);
+			assertThat(drafts).as(said).extracting(DraftEntry::itemName).containsExactly("Murukku", "Adhirasam");
+			assertThat(drafts.get(1).customer()).as(said).isIn("Lakshmi", "லக்ஷ்மி");
+			assertNumber(drafts.get(0).quantity(), "1");
+			assertNumber(drafts.get(1).quantity(), "2");
+		}
+		assertThat(parse("Lakshmi returned 1 murukku and bought oil for 100")).extracting(DraftEntry::type)
+			.containsExactly(EntryType.RETURN, EntryType.PURCHASE);
+	}
+
+	@Test
+	void keepsReturnsAndPlansFromTheModel() {
+		for (String said : List.of("லக்ஷ்மி ஒரு முறுக்கு திருப்பி கொடுத்துட்டு 2 அதிரசம் வாங்கினா",
+				"Lakshmi returned 1 murukku and took 2 adhirasam", "Lakshmi cancelled 2 murukku")) {
+			assertThat(RuleBasedEntryParser.isBeyondTheModel(said, products)).as(said).isTrue();
+		}
+		assertThat(RuleBasedEntryParser.isBeyondTheModel("Lakshmi took 2 adhirasam", products)).isFalse();
+	}
+
+	@Test
+	void asksAboutWhatHasNotHappened() {
+		for (String said : List.of("Lakshmi cancelled her order of 2 murukku", "Lakshmi will buy 3 murukku tomorrow",
+				"threw away 2 murukku", "exchanged a murukku for 2 adhirasam",
+				"லக்ஷ்மி 2 முறுக்கு கேன்சல் பண்ணிட்டா")) {
+			assertThat(parse(said)).as(said).singleElement().satisfies(draft -> assertThat(draft.type()).isNull());
+		}
+	}
+
+	@Test
+	void readsOneOfSomething() {
+		check(only(parse("sold a crochet bag")), EntryType.SALE, "Crochet bag", "1", null, "450");
+		check(only(parse("sold an old crochet bag for ₹300")), EntryType.SALE, "Crochet bag", "1", null, "300");
+		DraftEntry back = only(parse("Lakshmi returned a bag"));
+		assertThat(back.type()).isEqualTo(EntryType.RETURN);
+		assertNumber(back.quantity(), "1");
+		assertThat(only(parse("sold a few murukku")).quantity()).isNull();
+		assertThat(only(parse("sold bags to a friend")).quantity()).isNull();
+	}
+
+	@Test
+	void readsPaidInEverydayTamil() {
+		for (String said : List.of("லக்ஷ்மி 200 கொடுத்துட்டா", "லக்ஷ்மி 200 குடுத்துட்டா", "Lakshmi 200 kuduthutta")) {
+			DraftEntry paid = only(parse(said));
+			assertThat(paid.type()).as(said).isEqualTo(EntryType.PAYMENT);
+			assertNumber(paid.amount(), "200");
+		}
+		assertThat(only(parse("தேவி 2 பைய திருப்பி கொடுத்துட்டா")).type()).isEqualTo(EntryType.RETURN);
+	}
+
+	@Test
 	void readsEarlierDays() {
 		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
 		assertThat(only(parse("yesterday sold 5 murukku")).entryDate()).isEqualTo(today.minusDays(1));
@@ -298,6 +352,14 @@ class RuleBasedEntryParserTests {
 		assertThat(bags.entryDate()).isEqualTo(today.minusDays(3));
 		assertThat(parse("Yesterday, sold 4 adhirasam and today sold 3 murukku")).extracting(DraftEntry::entryDate)
 			.containsExactly(today.minusDays(1), null);
+		assertThat(parse("Sold 4 adhirasam and 3 murukku yesterday")).extracting(DraftEntry::entryDate)
+			.containsExactly(today.minusDays(1), today.minusDays(1));
+		assertThat(parse("Sold 4 adhirasam today and 3 murukku yesterday")).extracting(DraftEntry::entryDate)
+			.containsExactly(null, today.minusDays(1));
+		assertThat(parse("Sold 4 adhirasam. Bought oil for 100 yesterday")).extracting(DraftEntry::entryDate)
+			.containsExactly(null, today.minusDays(1));
+		assertThat(parse("Lakshmi returned a murukku and took 2 adhirasam last week"))
+			.allSatisfy(draft -> assertThat(draft.problems()).contains(DraftEntry.Problem.UNKNOWN_DAY));
 		assertThat(only(parse("sold 5 murukku")).entryDate()).isNull();
 	}
 

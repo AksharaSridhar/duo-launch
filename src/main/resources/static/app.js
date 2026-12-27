@@ -135,7 +135,7 @@ const words = {
     notifications: 'Notifications', noNotifications: 'Nothing new', markRead: 'Mark as read', clear: 'Clear',
     runningLow: 'Running low', left: '{n} left', noneLeft: 'None left',
     lowAt: 'Remind me when this many are left', lowAtNote: 'Leave it empty for no reminder.',
-    fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
+    fillIn: 'Please fill in the highlighted boxes.', whoOwes: 'Say who still has to pay, so it shows in Money to collect.', whichDay: 'Which day was it?', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
     metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
     profile: 'Profile', logIn: 'Log in', signUp: 'Create account', tabSignUp: 'Create account',
@@ -332,7 +332,7 @@ const words = {
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிதாக எதுவும் இல்லை', markRead: 'படித்ததாகக் குறி', clear: 'நீக்கு',
     runningLow: 'கையிருப்பு குறைகிறது', left: '{n} மீதி உள்ளது', noneLeft: 'தீர்ந்துவிட்டது',
     lowAt: 'இத்தனை மீதி இருக்கும்போது நினைவூட்டு', lowAtNote: 'நினைவூட்டல் வேண்டாம் என்றால் காலியாக விடவும்.',
-    fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
+    fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', whoOwes: 'யார் பணம் தர வேண்டும் என்று எழுதுங்கள். அப்போதுதான் அது வர வேண்டிய பணத்தில் தெரியும்.', whichDay: 'எந்த நாள்?', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
     metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
     profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', tabSignUp: 'புதிய கணக்கு',
@@ -496,6 +496,19 @@ function lowAlerts(low) {
   if (low.length) alertTimer = setTimeout(lowAlerts, 5000, []);
 }
 
+/** What she had typed when her login ran out, for when the same person logs in again. Never kept after "Log out". */
+let unsent = null;
+
+/** Shows what went wrong. If her login has run out, she logs in again. */
+function failed(error, message = 'failed') {
+  console.error(error);
+  if (error.status !== 401 || !account) return notice(message);
+  unsent = { mobile: account.mobile, text: drafts.length ? originalText : $('text').value };
+  signedOut();
+  goToAccess(false);
+  notice('logInAgain');
+}
+
 /** Stops double taps from saving twice, and shows any failure. `messages` maps an HTTP status to its text. */
 async function submit(form, action, messages = {}) {
   const buttons = form.querySelectorAll('button');
@@ -504,14 +517,7 @@ async function submit(form, action, messages = {}) {
   try {
     await action();
   } catch (error) {
-    console.error(error);
-    if (error.status === 401 && account) {
-      signedOut();
-      goToAccess(false);
-      notice('logInAgain');
-    } else {
-      notice(messages[error.status] ?? 'failed');
-    }
+    failed(error, messages[error.status]);
   } finally {
     buttons.forEach(button => button.disabled = false);
   }
@@ -770,6 +776,8 @@ async function signedIn(details) {
   if (localStorage.getItem('mobile') !== account.mobile) localStorage.removeItem('tip');
   localStorage.setItem('mobile', account.mobile);
   fillProfile();
+  if (unsent?.mobile === account.mobile) $('text').value = unsent.text;
+  unsent = null;
   await refresh();
   document.querySelector('nav').hidden = $('me').hidden = $('askOpen').hidden = false;
   placeAsk();
@@ -888,9 +896,11 @@ function picture(url, drawing = 'parcel') {
   return image;
 }
 
-/** The picture for something in her records, even if she has renamed the product since. */
+/** The product in one of her records, even if she has renamed it since. */
+const productOf = (productId, name) => products.find(candidate => candidate.id === productId) ?? products.find(candidate => candidate.name === name);
+
 function pictureFor(productId, name) {
-  const product = products.find(candidate => candidate.id === productId) ?? products.find(candidate => candidate.name === name);
+  const product = productOf(productId, name);
   return picture(product && photoOf(product));
 }
 
@@ -1080,8 +1090,8 @@ function drawProducts() {
 }
 
 /** A sale's item and how many, in the language on screen. */
-function soldItem({ item, quantity, unit }) {
-  const product = products.find(candidate => candidate.name === item);
+function soldItem({ productId, item, quantity, unit }) {
+  const product = productOf(productId, item);
   const count = [quantity, unit && (t(unit) || unit)].filter(part => part != null && part !== '').join(' ');
   return `${product ? productName(product) : item} × ${count}`;
 }
@@ -1097,7 +1107,7 @@ function returnedMoney(amount, off, offWords, backWords) {
 function drawEntries() {
   $('entries').replaceChildren(...(allEntries ? entries : entries.slice(0, entriesShown)).map(entry => {
     const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
-    const product = products.find(candidate => candidate.name === entry.itemName);
+    const product = productOf(entry.productId, entry.itemName);
     return element('li', {},
       entry.type === 'PURCHASE' ? picture(null, 'basket') : entry.type === 'PAYMENT' ? picture(null, 'money') : pictureFor(entry.productId, entry.itemName),
       element('div', {},
@@ -1134,8 +1144,7 @@ $('moreEntries').onclick = async () => {
     drawEntries();
   } catch (error) {
     entriesWanted -= entriesPage;
-    console.error(error);
-    notice('failed');
+    failed(error);
   } finally {
     $('moreEntries').disabled = false;
   }
@@ -1155,7 +1164,7 @@ let changing = null;
 
 function openChange(entry) {
   notice();
-  const product = products.find(candidate => candidate.name === entry.itemName);
+  const product = productOf(entry.productId, entry.itemName);
   changing = { ...entry, saved: true, problems: [], productId: entry.type === 'PURCHASE' ? null : entry.productId ?? product?.id ?? null };
   changing.amountTyped = changing.amount != null && !(product && changing.amount === product.price * changing.quantity);
   $('changeTitle').textContent = t('changeRecord');
@@ -1199,7 +1208,7 @@ $('change').querySelector('form').onsubmit = event => {
   event.preventDefault();
   if (!isComplete(changing)) {
     drawChange();
-    return notice('fillIn');
+    return notice(owesUnnamed(changing) ? 'whoOwes' : 'fillIn');
   }
   const { id } = changing;
   const line = toLine(changing);
@@ -1334,6 +1343,10 @@ function draftLine(draft, redraw) {
       oninput: event => { draft.customer = event.target.value; } });
     const owed = numberInput(draft, 'owed', 0);
     owed.classList.toggle('ask', draft.owed != null && draft.amount != null && draft.owed > draft.amount);
+    const askWho = () => customer.classList.toggle('ask', owesUnnamed(draft));
+    askWho();
+    customer.addEventListener('input', askWho);
+    owed.addEventListener('input', askWho);
     line.append(element('div', { className: 'row' }, field(t('customer'), customer), field(t('owed'), owed)));
   }
   line.append(dateRow(draft));
@@ -1363,11 +1376,16 @@ function returnBoxes(draft) {
 }
 
 function dateRow(draft) {
-  const date = element('input', { type: 'date', value: draft.entryDate ?? isoDay(0), max: isoDay(0),
+  const date = element('input', { type: 'date', className: draft.askDay ? 'ask' : '',
+    value: draft.askDay ? '' : draft.entryDate ?? isoDay(0), max: isoDay(0),
     // An old record may keep its own day.
     min: draft.saved && draft.entryDate < isoDay(-31) ? draft.entryDate : isoDay(-31),
-    required: true, onchange: event => { draft.entryDate = event.target.value || null; } });
-  return element('div', { className: 'row' }, field(t('date'), date));
+    required: true, onchange: event => {
+      draft.entryDate = event.target.value || null;
+      draft.askDay = !draft.entryDate;
+      event.target.classList.toggle('ask', draft.askDay);
+    } });
+  return element('div', { className: 'row' }, field(t(draft.askDay ? 'whichDay' : 'date'), date));
 }
 
 function removeButton(draft) {
@@ -1565,7 +1583,7 @@ function drawWeek() {
         textContent: `${arrow(d.sales - d.spending)} ${rupees(Math.abs(d.sales - d.spending))}`.trim() })))));
 
   $('weekBest').replaceChildren(...(week.best.length ? week.best.map(seller => {
-    const product = products.find(candidate => candidate.name === seller.name);
+    const product = productOf(seller.productId, seller.name);
     return element('li', {},
       pictureFor(seller.productId, seller.name),
       element('div', {}, element('strong', { textContent: product ? productName(product) : seller.name }),
@@ -1664,8 +1682,7 @@ async function openLoan() {
   try {
     await loadLoan();
   } catch (error) {
-    console.error(error);
-    notice('failed');
+    failed(error);
   }
 }
 
@@ -1729,7 +1746,7 @@ function drawLoan() {
   $('loanAverageNote').textContent = averageNote();
 
   $('loanBest').replaceChildren(...(summary.best.length ? summary.best.map(seller => {
-    const product = products.find(candidate => candidate.name === seller.name);
+    const product = productOf(seller.productId, seller.name);
     return element('li', {},
       element('div', {}, element('strong', { textContent: product ? productName(product) : seller.name }),
         element('small', { textContent: `${t('sold')} ${seller.quantity}` })),
@@ -1751,7 +1768,7 @@ function loanText() {
   `${t('stockValue')}: ${rupees(summary.stockValue)}`, `${t('weekToCollect')}: ${rupees(summary.toCollect)}`);
   if (summary.best.length) {
     lines.push('', `${t('bestSellers')}:`, ...summary.best.map(seller => {
-      const product = products.find(candidate => candidate.name === seller.name);
+      const product = productOf(seller.productId, seller.name);
       return `• ${product ? productName(product) : seller.name}: ${t('sold')} ${seller.quantity}, ${rupees(seller.amount)}`;
     }));
   }
@@ -1831,8 +1848,7 @@ async function openApply() {
     application = { name: account.name, mobile: account.mobile, business: account.businessName, sales: yearSales, ...application,
       yearSales };
   } catch (error) {
-    console.error(error);
-    return notice('failed');
+    return failed(error);
   }
   showApplication(false);
   show('apply');
@@ -1912,8 +1928,7 @@ async function openBill(id, kind = 'bill') {
   try {
     bill = { kind, ...await api(`entries/${id}/${kind}`) };
   } catch (error) {
-    console.error(error);
-    return notice('failed');
+    return failed(error);
   }
   drawBill();
   show('bill');
@@ -1921,8 +1936,8 @@ async function openBill(id, kind = 'bill') {
 
 /** What the bill or receipt says, in the language on screen, for both the page and the picture. */
 function billWords() {
-  const named = item => {
-    const product = products.find(candidate => candidate.name === item);
+  const named = ({ productId, item }) => {
+    const product = productOf(productId, item);
     return product ? productName(product) : item;
   };
   if (bill.kind === 'receipt') {
@@ -1938,7 +1953,7 @@ function billWords() {
     title: t('bill'), note: t('billNote'),
     facts: [[t('billNumber'), bill.number], [t('billDate'), fullDay(bill.date)], ...(bill.customer ? [[t('billTo'), bill.customer]] : [])],
     columns: [t('itemCol'), t('quantityCol'), t('priceCol'), t('amountCol')],
-    rows: bill.lines.map(line => [named(line.item),
+    rows: bill.lines.map(line => [named(line),
       [line.quantity, line.unit && (t(line.unit) || line.unit)].filter(part => part != null && part !== '').join(' '),
       rupees(line.amount / line.quantity), rupees(line.amount)]),
     sums: [...bill.returned.map(line => [`${t('billReturned')}: ${soldItem(line)}`, `−${rupees(line.amount)}`]),
@@ -2117,12 +2132,16 @@ function isoDay(offset) {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
 }
 
+/** Money still to pay with nobody's name would never show in what she has to collect. */
+const owesUnnamed = draft => draft.type === 'SALE' && draft.owed > 0 && !draft.customer?.trim();
+
 function isComplete(draft) {
+  if (draft.askDay) return false;
   if (draft.saved && draft.type === 'PAYMENT') return draft.amount > 0;
   if (draft.type === 'PAYMENT') return !!draft.customer?.trim() && draft.amount > 0 && draft.amount <= owedBy(draft.customer);
   if (!draft.type || draft.quantity != null && !(draft.quantity > 0)) return false;
   if (draft.type !== 'MADE' && !(draft.amount != null && draft.amount >= 0)) return false;
-  if (draft.type === 'SALE' && draft.owed != null && !(draft.owed >= 0 && draft.owed <= draft.amount)) return false;
+  if (draft.type === 'SALE' && draft.owed != null && !(draft.owed >= 0 && draft.owed <= draft.amount) || owesUnnamed(draft)) return false;
   return draft.type === 'PURCHASE' ? !!draft.itemName?.trim() : !!draft.productId && draft.quantity > 0;
 }
 
@@ -2185,6 +2204,7 @@ $('message').onsubmit = event => {
       const product = products.find(candidate => candidate.id === draft.productId);
       draft.amountTyped = draft.amount != null && !(product && draft.amount === product.price * draft.quantity);
     }
+    for (const draft of drafts) draft.askDay = draft.problems.includes('UNKNOWN_DAY');
     drawDrafts();
   });
 };
@@ -2749,7 +2769,7 @@ $('check').onsubmit = event => {
     drawDrafts();
     const badPayment = drafts.some(draft => draft.type === 'PAYMENT' && draft.customer?.trim() && draft.amount > 0
       && !isComplete(draft));
-    notice(badPayment ? 'checkPayment' : 'fillIn');
+    notice(badPayment ? 'checkPayment' : drafts.some(owesUnnamed) ? 'whoOwes' : 'fillIn');
     return;
   }
   submit(event.target, async () => {
@@ -2936,7 +2956,6 @@ translate();
 api('account').then(signedIn).catch(error => {
   signedOut();
   if (error.status !== 401) {
-    console.error(error);
-    notice('failed');
+    failed(error);
   }
 });

@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 /**
  * Reads short English and Tamil sentences with fixed rules, so the app works without an API key. It handles
  * corrections ("8, no no, only 6"), a price for each one, customers buying, and money a customer still owes.
- * It doesn't understand number words, dates such as "yesterday", or misspelt product names.
+ * It doesn't understand misspelt product names.
  */
 @Component("ruleBasedEntryParser")
 public class RuleBasedEntryParser implements EntryParser {
@@ -100,7 +100,7 @@ public class RuleBasedEntryParser implements EntryParser {
 	/** Part of the sale just said, paid already: "she paid 200", "200 paid", "200 கொடுத்தா". Names nobody and nothing else. */
 	private static final Pattern PART_PAID = Pattern.compile("^" + SHE + "(?:paid|gave)\\s+(?:me\\s+)?(?:only\\s+)?₹?\\s*" + NUMBER
 			+ RUPEES + "(?:\\s+(?:only|now|already))?$|^" + SHE + "₹?\\s*" + NUMBER + RUPEES
-			+ "\\s+(?:தான்\\s+)?(?:(?:is\\s+|was\\s+)?paid|கொடுத்தா\\S*|குடுத்தா\\S*|தந்தா\\S*|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*)$");
+			+ "\\s+(?:தான்\\s+)?(?:(?:is\\s+|was\\s+)?paid|கொடுத்தா\\S*|குடுத்தா\\S*|தந்தா\\S*|(?:கொடு|குடு)த்துட்டா\\S*|k[ou]d?uth?aa\\S*|k[ou]d?uth?utt?aa?\\S*|k[ou]duthanga\\S*)$");
 
 	/** Small words left hanging once what is owed has been cut off the end: "… to Devi but she still". */
 	private static final Pattern LOOSE_END = Pattern
@@ -123,7 +123,7 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	/** A customer paying what she owed: "Lakshmi paid ₹300", "லக்ஷ்மி ₹300 கொடுத்தா". "I paid" is her spending. */
 	private static final Pattern PAID = Pattern.compile("\\b(?:paid|gave|returned|settled|cleared)\\b|கொடுத்தா\\S*"
-			+ "|குடுத்தா\\S*|தந்தா\\S*|கொடுத்தாங்க|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*|thandhaa\\S*");
+			+ "|குடுத்தா\\S*|தந்தா\\S*|கொடுத்தாங்க|(?:கொடு|குடு)த்துட்டா\\S*|தந்துட்டா\\S*|k[ou]d?uth?utt?aa?\\S*|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*|thandhaa\\S*");
 
 	/** Something given back: "Lakshmi returned 2 murukku", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா". */
 	private static final Pattern GIVEN_BACK = Pattern.compile("\\breturn(?:ed|s)?\\b"
@@ -171,15 +171,23 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
-	/** How many days ago, and the words that say it. Checked in order, so "day before yesterday" wins. */
-	private static final List<Map.Entry<Pattern, Integer>> DAYS_AGO = List.of(
-			Map.entry(Pattern.compile("(?:the )?day before yesterday|முந்தா ?நேத்து|முந்தா ?நேற்று|munth?a ?nethu"
-					+ "|mundha ?nethu"), 2),
-			Map.entry(Pattern.compile("yesterday|நேத்திக்கு|நேத்து|நேற்று|neth?(?:u|iku|ikku)\\b"), 1),
-			Map.entry(Pattern.compile("today|இன்னைக்கு|இன்னிக்கு|இன்று|innai?kk?u|inniki"), 0));
+	/** Stands for a day she named without saying which, until the drafts are made. */
+	private static final LocalDate SOME_DAY = LocalDate.MIN;
 
-	private static final Pattern N_DAYS_AGO = Pattern
-		.compile("(\\d+) (?:days? ago|நாள் முன்னாடி|நாள் முன்பு|நாளைக்கு முன்னாடி|naal munnadi)");
+	/** Not a sale or a purchase: "cancelled her order", "will buy 3 bags tomorrow", "threw away 2 bags". */
+	private static final Pattern NOT_DONE = Pattern.compile("\\bcancel\\w*|\\bthr(?:ew|own?) (?:away|out)\\b|\\bexchanged?\\b|\\bwill (?:buy|take|order|come)\\b|\\bwants? to (?:buy|order)\\b"
+			+ "|கேன்சல்|கான்சல்|ரத்து|வாங்குவா|வாங்கிக்குவா|vaanguva");
+
+	/** What the one who returned something did next: "and took 2 caps", "2 தொப்பி வாங்கினா". */
+	private static final Pattern THEN_TOOK = Pattern.compile("^(?:(?:then|also|she|he|they|instead|அவ|அவங்க|பதிலுக்கு)\\s+)*"
+			+ "(?:(?:took|bought|purchased)\\b.*|[^a-z]*(?:வாங்கின(?!ேன்|ோம்)|வாங்கிட்டா|எடுத்துக்கிட்டா|எடுத்துட்டு போனா).*)$");
+
+	/** "Returned a bag and took a cap", said in Tamil with one verb after the other. */
+	private static final Pattern AFTER_RETURNING = Pattern
+		.compile("(?<=(?:திருப்பி|திருப்பிக்) (?:கொடு|குடு)த்து(?:ட்டு)?)\\s+(?=\\S)");
+
+	/** One of something: "a bag", "a baby cap", "another murukku". Not "a few" or "a lot of". */
+	private static final Pattern A_FEW = Pattern.compile("^(?:few|lot|bit|couple|dozen|bunch)$");
 
 	private static final Pattern PRICE_FOR_ONE = Pattern.compile("^(?:1|one|ஒரு|ஒன்னு|ஒன்று)\\s");
 
@@ -188,28 +196,31 @@ public class RuleBasedEntryParser implements EntryParser {
 		String clean = NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
 			.replaceAll("(?<=\\d),(?=\\d)", ""));
 		clean = BARE_PRICE.matcher(clean).replaceAll("₹$1");
-		List<String> clauses = Arrays.stream(
-				clean.split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
-			.map(String::strip)
-			.filter(clause -> !clause.isEmpty())
-			.flatMap(RuleBasedEntryParser::splitOffOwed)
-			.toList();
+		LocalDate today = LocalDate.now(INDIA);
+		List<String> clauses = new ArrayList<>();
+		List<SpokenDay> days = new ArrayList<>();
+		for (String sentence : clean.split("[;!?\\n]+|\\.(?!\\d)")) {
+			List<String> parts = clausesIn(sentence);
+			clauses.addAll(parts);
+			days.addAll(daysIn(sentence, parts, today));
+		}
 
 		// Fold notes into the line they belong to: corrections, a price for one, and money still owed.
 		List<String> kept = new ArrayList<>();
-		List<Integer> keptDaysAgo = new ArrayList<>();
+		List<LocalDate> keptDays = new ArrayList<>();
 		Map<Integer, String> owedNotes = new java.util.HashMap<>();
 		Map<Integer, BigDecimal> partPaid = new java.util.HashMap<>();
 		Map<Integer, BigDecimal> refunds = new java.util.HashMap<>();
 		boolean correcting = false;
-		int daysAgo = 0;
-		for (String said : clauses) {
+		LocalDate day = null;
+		for (int c = 0; c < clauses.size(); c++) {
+			String said = clauses.get(c);
 			// "Yesterday" holds for what follows, until she names another day.
-			Integer named = daysAgoIn(said);
+			SpokenDay named = days.get(c);
 			if (named != null) {
-				daysAgo = named;
+				day = named.date() == null ? SOME_DAY : named.date().equals(today) ? null : named.date();
 			}
-			String clause = withoutDays(said);
+			String clause = SpokenDay.without(said);
 			String rest = withoutFiller(clause);
 			if (rest.isEmpty()) {
 				continue;
@@ -246,7 +257,7 @@ public class RuleBasedEntryParser implements EntryParser {
 				kept.set(kept.size() - 1, correct(kept.getLast(), rest));
 				correcting = false;
 				if (named != null) {
-					keptDaysAgo.set(keptDaysAgo.size() - 1, daysAgo);
+					keptDays.set(keptDays.size() - 1, day);
 				}
 				continue;
 			}
@@ -257,19 +268,30 @@ public class RuleBasedEntryParser implements EntryParser {
 				kept.set(kept.size() - 1, kept.getLast() + " each ₹" + amountOf(amount));
 				continue;
 			}
+			// "Devi returned a bag and took 2 caps": Devi took them.
+			if (!kept.isEmpty() && isReturn(kept.getLast(), products) && THEN_TOOK.matcher(clause).matches()
+					&& findProduct(clause, products) != null) {
+				String by = returnedBy(kept.getLast(), products);
+				clause = by == null ? clause
+						: by.toLowerCase(Locale.ROOT) + " " + clause.replaceFirst("^(?:(?:then|also|she|he|they|instead|அவ|அவங்க|பதிலுக்கு)\\s+)+", "");
+			}
 			kept.add(clause);
-			keptDaysAgo.add(daysAgo);
+			keptDays.add(day);
 		}
 
 		List<EntryType> types = fillMissingTypes(
 				kept.stream().map(clause -> isReturn(clause, products) ? EntryType.RETURN : findType(clause)).toList(),
 				TAMIL.matcher(clean).find());
-		LocalDate today = LocalDate.now(INDIA);
 		String returnedBy = null;
 		List<DraftEntry> drafts = new ArrayList<>();
 		for (int i = 0; i < kept.size(); i++) {
 			String clause = kept.get(i);
-			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
+			LocalDate date = keptDays.get(i);
+			// She is asked what happened, as nothing has yet.
+			if (NOT_DONE.matcher(clause).find()) {
+				drafts.add(read(clause, null, products, null, date));
+				continue;
+			}
 			if (types.get(i) == EntryType.RETURN) {
 				// "Lakshmi returned 2 murukku and 3 adhirasam": both came from her.
 				String by = returnedBy(clause, products);
@@ -300,13 +322,41 @@ public class RuleBasedEntryParser implements EntryParser {
 				drafts.add(withOwed(read(clause, types.get(i), products, customer, date), note, partPaid.get(i)));
 			}
 		}
-		return drafts;
+		return drafts.stream()
+			.map(draft -> SOME_DAY.equals(draft.entryDate()) ? draft.on(null, true) : draft)
+			.toList();
 	}
 
-	/** Whether any part of what she said is about a product coming back. */
-	static boolean mentionsReturn(String text, List<Product> products) {
+	private static List<String> clausesIn(String sentence) {
+		return Arrays.stream(sentence.split(",+|\\s(?:and|மற்றும்)\\s"))
+			.map(String::strip)
+			.filter(clause -> !clause.isEmpty())
+			.flatMap(AFTER_RETURNING::splitAsStream)
+			.flatMap(RuleBasedEntryParser::splitOffOwed)
+			.toList();
+	}
+
+	/** The day named in each part. "Sold 2 bags and 3 caps yesterday" was all yesterday, when no other day is named. */
+	private static List<SpokenDay> daysIn(String sentence, List<String> parts, LocalDate today) {
+		List<SpokenDay> days = new ArrayList<>(parts.stream().map(part -> SpokenDay.in(part, today)).toList());
+		if (parts.isEmpty() || days.getLast() == null
+				|| days.stream().filter(java.util.Objects::nonNull).count() > 1) {
+			return days;
+		}
+		String last = parts.getLast();
+		String undated = SpokenDay.without(last);
+		boolean joined = sentence.strip().matches(".*\\s(?:and|மற்றும்)\\s+" + Pattern.quote(last));
+		if (joined && !undated.isEmpty() && last.startsWith(undated) && !PART_PAID.matcher(undated).find()) {
+			days.replaceAll(day -> days.getLast());
+		}
+		return days;
+	}
+
+	/** Whether any part of what she said is something the model has no kind for: a return, or nothing done yet. */
+	static boolean isBeyondTheModel(String text, List<Product> products) {
 		return Arrays.stream(normalise(text).split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
-			.anyMatch(clause -> isReturn(clause, products));
+			.flatMap(AFTER_RETURNING::splitAsStream)
+			.anyMatch(clause -> isReturn(clause, products) || NOT_DONE.matcher(clause).find());
 	}
 
 	/**
@@ -404,6 +454,9 @@ public class RuleBasedEntryParser implements EntryParser {
 		Product product = type == EntryType.PURCHASE ? null : findProduct(clause, products);
 		if (product != null) {
 			itemName = product.getName();
+			if (quantity == null && saysOne(clause, product)) {
+				quantity = BigDecimal.ONE;
+			}
 			if (type == EntryType.SALE && amount == null && quantity != null) {
 				amount = product.getPrice().multiply(quantity);
 			}
@@ -427,6 +480,23 @@ public class RuleBasedEntryParser implements EntryParser {
 				type == EntryType.SALE || type == EntryType.RETURN ? customer : null, null, date,
 				findProblems(type, product, itemName, quantity, amount, customer),
 				type == EntryType.RETURN ? !DAMAGED.matcher(clause).find() : null, false);
+	}
+
+	/** "A bag", "an old key chain": one of them. "A few bags" and "a box" are not. */
+	private static boolean saysOne(String clause, Product product) {
+		String[] words = clause.split("\\s+");
+		String[] name = normalise(product.getName()).split("\\s+");
+		for (int i = 0; i < words.length; i++) {
+			if (!Set.of("a", "an", "another").contains(words[i])) {
+				continue;
+			}
+			for (int j = i + 1; j < Math.min(words.length, i + 5) && !A_FEW.matcher(words[j]).matches(); j++) {
+				if (words[j].equals(name[name.length - 1])) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes all she hasn't paid. */
@@ -491,28 +561,6 @@ public class RuleBasedEntryParser implements EntryParser {
 			return corrected.substring(0, number.start()) + newQuantity.group(1) + corrected.substring(number.end());
 		}
 		return corrected;
-	}
-
-	private static Integer daysAgoIn(String clause) {
-		Matcher n = N_DAYS_AGO.matcher(clause);
-		if (n.find()) {
-			int days = Integer.parseInt(n.group(1));
-			return days <= 7 ? days : null;
-		}
-		for (Map.Entry<Pattern, Integer> day : DAYS_AGO) {
-			if (day.getKey().matcher(clause).find()) {
-				return day.getValue();
-			}
-		}
-		return null;
-	}
-
-	private static String withoutDays(String clause) {
-		String rest = N_DAYS_AGO.matcher(clause).replaceAll(" ");
-		for (Map.Entry<Pattern, Integer> day : DAYS_AGO) {
-			rest = day.getKey().matcher(rest).replaceAll(" ");
-		}
-		return rest.replaceAll("\\s+", " ").strip();
 	}
 
 	private static String amountOf(Matcher amount) {
@@ -743,7 +791,9 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static Product findByOneWord(String clause, List<Product> products) {
 		Set<Product> found = new java.util.LinkedHashSet<>();
 		for (String word : clause.split("\\s+")) {
-			String single = word.replaceAll("-?க்கு$", "").replaceAll("(?<=\\p{L}{3})e?s$", "");
+			String single = word.replaceAll("-?க்கு$", "").replaceAll("(?<=\\p{L}{3})e?s$", "")
+				// "பைய", "தொப்பியை": the same word, as the thing something was done to.
+				.replaceAll("(?<=[ைி])யை?$", "");
 			// Whole Tamil words can be two letters long: "பை" is a bag.
 			if (single.length() < (TAMIL.matcher(single).find() ? 2 : 3) || FILLER.contains(single) || UNITS.containsKey(single)) {
 				continue;

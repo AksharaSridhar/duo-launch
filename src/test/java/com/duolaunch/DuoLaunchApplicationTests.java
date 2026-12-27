@@ -236,6 +236,27 @@ class DuoLaunchApplicationTests {
 		mvc.perform(get(devi).session(signUp("9123456780"))).andExpect(status().isNotFound());
 	}
 
+	@Test
+	void moneyOwedNeedsAName() throws Exception {
+		for (String customer : new String[] { "", ",\"customer\":\"  \"" }) {
+			send(lakshmi, post("/api/entries"), """
+					{"lines":[{"type":"SALE","productId":%d,"quantity":1,"amount":30,"owed":10%s}]}""".formatted(murukku, customer))
+				.andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	void joinsWhatWasSoldBeforeAndAfterARename() throws Exception {
+		send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		send(lakshmi, put("/api/products/" + murukku), product("Butter murukku", 30)).andExpect(status().isOk());
+		send(lakshmi, post("/api/entries"), sale(murukku)).andExpect(status().isCreated());
+		for (String page : new String[] { "week", "summary?months=3" }) {
+			mvc.perform(get("/api/entries/" + page).session(lakshmi))
+				.andExpect(jsonPath("$.best.length()").value(1))
+				.andExpect(jsonPath("$.best[0].name").value("Butter murukku"));
+		}
+	}
+
 	/** She sells 3 at ₹25 on credit and an older one at ₹30, then 2 of the 3 come back. */
 	@Test
 	void takesAReturnOffSalesStockAndWhatIsOwed() throws Exception {

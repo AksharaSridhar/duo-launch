@@ -22,6 +22,15 @@ public record DraftEntry(EntryType type, Long productId, String itemName, BigDec
 		this(type, productId, itemName, quantity, unit, amount, customer, owed, entryDate, problems, null, false);
 	}
 
+	/** The same, on this day. When she named a day that could be any of several, she is asked. */
+	DraftEntry on(LocalDate day, boolean unsure) {
+		List<Problem> withDay = unsure
+				? java.util.stream.Stream.concat(problems.stream(), java.util.stream.Stream.of(Problem.UNKNOWN_DAY)).toList()
+				: problems;
+		return new DraftEntry(type, productId, itemName, quantity, unit, amount, customer, owed, day, withDay, restocked,
+				ai);
+	}
+
 	/** The same payment, from the customer as her records name them. */
 	DraftEntry from(String payer) {
 		return new DraftEntry(type, productId, payer, quantity, unit, amount, payer, owed, entryDate, problems, restocked, ai);
@@ -42,7 +51,7 @@ public record DraftEntry(EntryType type, Long productId, String itemName, BigDec
 
 	public enum Problem {
 
-		UNKNOWN_TYPE, UNKNOWN_PRODUCT, MISSING_QUANTITY, MISSING_AMOUNT, MISSING_ITEM, MISSING_CUSTOMER
+		UNKNOWN_TYPE, UNKNOWN_PRODUCT, MISSING_QUANTITY, MISSING_AMOUNT, MISSING_ITEM, MISSING_CUSTOMER, UNKNOWN_DAY
 
 	}
 

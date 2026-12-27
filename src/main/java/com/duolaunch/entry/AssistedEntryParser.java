@@ -99,8 +99,8 @@ class AssistedEntryParser implements EntryParser {
 	public List<DraftEntry> parse(String text, List<Product> products) {
 		List<DraftEntry> byRules = rules.parse(text, products);
 		String digits = digits(text);
-		// The model has no kind for a return, and could call it a sale.
-		if (RuleBasedEntryParser.mentionsReturn(text, products) || !unsure(byRules, digits)) {
+		// It could call a return or a cancelled order a sale.
+		if (RuleBasedEntryParser.isBeyondTheModel(text, products) || !unsure(byRules, digits)) {
 			return byRules;
 		}
 		return ask(text, digits, products).filter(byModel -> problems(byModel) <= problems(byRules))
@@ -111,9 +111,8 @@ class AssistedEntryParser implements EntryParser {
 	/** The rules know the usual words for a day, and the model sometimes misses them. */
 	private static DraftEntry dated(DraftEntry draft, List<DraftEntry> byRules) {
 		List<LocalDate> days = byRules.stream().map(DraftEntry::entryDate).distinct().toList();
-		return days.size() != 1 || days.getFirst() == null ? draft
-				: new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(),
-						draft.amount(), draft.customer(), draft.owed(), days.getFirst(), draft.problems());
+		boolean unknown = byRules.stream().anyMatch(rule -> rule.problems().contains(Problem.UNKNOWN_DAY));
+		return unknown ? draft.on(null, true) : days.size() != 1 || days.getFirst() == null ? draft : draft.on(days.getFirst(), false);
 	}
 
 	/** Something is missing, a number she said was left out, or a count is so large that it may be money. */
@@ -125,7 +124,8 @@ class AssistedEntryParser implements EntryParser {
 				&& !says(digits, draft.amount()))) {
 			return true;
 		}
-		return NUMBER.matcher(digits)
+		// The 20 in "20 December" is no count.
+		return NUMBER.matcher(SpokenDay.without(digits))
 			.results()
 			.map(number -> new BigDecimal(number.group()))
 			.anyMatch(number -> drafts.stream().noneMatch(draft -> accountsFor(draft, number)));
@@ -139,7 +139,8 @@ class AssistedEntryParser implements EntryParser {
 	}
 
 	private static long problems(List<DraftEntry> drafts) {
-		return drafts.stream().mapToLong(draft -> draft.problems().size()).sum();
+		return drafts.stream().mapToLong(draft -> draft.problems().stream().filter(problem -> problem != Problem.UNKNOWN_DAY).count())
+			.sum();
 	}
 
 	private Optional<List<DraftEntry>> ask(String text, String digits, List<Product> products) {

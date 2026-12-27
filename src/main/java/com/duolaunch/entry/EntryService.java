@@ -90,7 +90,7 @@ public class EntryService {
 			BigDecimal due) {
 	}
 
-	public record BillLine(String item, BigDecimal quantity, String unit, BigDecimal amount) {
+	public record BillLine(Long productId, String item, BigDecimal quantity, String unit, BigDecimal amount) {
 	}
 
 	/**
@@ -317,7 +317,7 @@ public class EntryService {
 			.subtract(returned.stream().map(BillLine::amount).reduce(BigDecimal.ZERO, BigDecimal::add));
 		return new Bill(sales.getFirst().getId(), chosen.getEntryDate(), customer,
 				sales.stream()
-					.map(sale -> new BillLine(sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getAmount()))
+					.map(sale -> new BillLine(sale.getProductId(), sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getAmount()))
 					.toList(),
 				returned, total, total.subtract(due), due);
 	}
@@ -448,7 +448,7 @@ public class EntryService {
 						: worth.multiply(some).divide(count, 2, RoundingMode.HALF_UP)).min(kept.amount);
 				kept.quantity = kept.quantity.subtract(some);
 				kept.amount = kept.amount.subtract(value);
-				kept.returned.add(new BillLine(entry.getItemName(), some, entry.getUnit(), value));
+				kept.returned.add(new BillLine(entry.getProductId(), entry.getItemName(), some, entry.getUnit(), value));
 				count = count.subtract(some);
 				worth = worth.subtract(value);
 				debt = debt.subtract(clear(kept.sale.getId(), some, value.min(debt)));
@@ -545,7 +545,7 @@ public class EntryService {
 		for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
 			byDay.put(date, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO });
 		}
-		Map<String, Seller> sellers = new LinkedHashMap<>();
+		Map<Object, Seller> sellers = new LinkedHashMap<>();
 		for (LedgerEntry entry : week) {
 			BigDecimal[] day = byDay.get(entry.getEntryDate());
 			switch (entry.getType()) {
@@ -568,7 +568,7 @@ public class EntryService {
 		BigDecimal sales = days.stream().map(Day::sales).reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal spending = days.stream().map(Day::spending).reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-		List<Seller> best = best(sellers);
+		List<Seller> best = best(sellers, ownerId);
 		WeekInWords words = WeekInWords.of(sales, returned, salesBefore, spending, profit, collected, toCollect, best,
 				products.findByOwnerIdOrderByName(ownerId));
 		return new Week(from, to, sales, spending, profit, collected, toCollect, returned, salesBefore, days, best,
@@ -576,20 +576,30 @@ public class EntryService {
 	}
 
 	/** Adds a sale to what each thing brought in, or takes a return off it. */
-	private static void addSeller(Map<String, Seller> sellers, LedgerEntry entry) {
-		sellers.merge(entry.getItemName(),
+	private static void addSeller(Map<Object, Seller> sellers, LedgerEntry entry) {
+		sellers.merge(entry.getProductId() == null ? entry.getItemName() : entry.getProductId(),
 				new Seller(entry.getProductId(), entry.getItemName(), entry.sold(), entry.sales()),
 				(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
 	}
 
 	/** The three that brought in the most, leaving out what all came back. */
-	private static List<Seller> best(Map<String, Seller> sellers) {
+	private List<Seller> best(Map<Object, Seller> sellers, Long ownerId) {
+		Map<Long, String> names = namesNow(ownerId);
 		return sellers.values()
 			.stream()
 			.filter(seller -> seller.quantity().signum() > 0)
 			.sorted(Comparator.comparing(Seller::amount).reversed())
 			.limit(3)
+			.map(seller -> new Seller(seller.productId(), names.getOrDefault(seller.productId(), seller.name()),
+					seller.quantity(), seller.amount()))
 			.toList();
+	}
+
+	/** She may have renamed a product since she sold it. */
+	private Map<Long, String> namesNow(Long ownerId) {
+		return products.findByOwnerIdOrderByName(ownerId)
+			.stream()
+			.collect(java.util.stream.Collectors.toMap(Product::getId, Product::getName));
 	}
 
 	/** Between two days, both included. The biggest amounts come first. */
@@ -611,7 +621,11 @@ public class EntryService {
 						(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
 			}
 		}
-		List<Item> items = sold.values().stream().sorted(Comparator.comparing(Item::amount).reversed()).toList();
+		Map<Long, String> names = namesNow(ownerId);
+		List<Item> items = sold.values().stream()
+			.map(item -> new Item(item.productId(), names.getOrDefault(item.productId(), item.name()), item.quantity(),
+					item.amount(), item.profit()))
+			.sorted(Comparator.comparing(Item::amount).reversed()).toList();
 		List<Seller> spent = bought.values().stream().sorted(Comparator.comparing(Seller::amount).reversed()).toList();
 		return new Totals(items.stream().map(Item::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
 				spent.stream().map(Seller::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
@@ -645,7 +659,7 @@ public class EntryService {
 		for (YearMonth month = first; !month.isAfter(current); month = month.plusMonths(1)) {
 			byMonth.put(month, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
 		}
-		Map<String, Seller> sellers = new LinkedHashMap<>();
+		Map<Object, Seller> sellers = new LinkedHashMap<>();
 		for (LedgerEntry entry : entries.findByOwnerIdAndEntryDateBetween(ownerId, first.atDay(1), to)) {
 			BigDecimal[] month = byMonth.get(YearMonth.from(entry.getEntryDate()));
 			if (entry.getType() == EntryType.SALE || entry.getType() == EntryType.RETURN) {
@@ -686,7 +700,7 @@ public class EntryService {
 			}
 		}
 		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-		List<Seller> best = best(sellers);
+		List<Seller> best = best(sellers, ownerId);
 		return new Summary(first.atDay(1), to, firstRecord, months, total, average, averaged.size(), stockValue,
 				stockCount, toCollect, best, full.isEmpty() ? null : average.sales().multiply(BigDecimal.valueOf(12)));
 	}
@@ -740,6 +754,8 @@ public class EntryService {
 		require(!sale || line.amount() != null, "Enter the sale amount");
 		require(!sale || line.owed() == null || line.owed().compareTo(line.amount()) <= 0,
 				"The amount still owed can't be more than the sale");
+		require(!sale || line.owed() == null || line.owed().signum() == 0
+				|| line.customer() != null && !line.customer().isBlank(), "Say who still has to pay");
 		Product product = products.findByIdAndOwnerId(line.productId(), owner.getId())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product not found"));
 		if (changeStock) {
