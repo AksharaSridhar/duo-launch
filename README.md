@@ -155,7 +155,7 @@ Each payment has a "View receipt" button, for a receipt with the same letterhead
 
 "Prepare my application", on the Bank loan page and on the Mudra card in Schemes, asks the questions on a Shishu form (loans up to ₹50,000) and lays the answers out on a page to print. Her name, mobile and business are filled in. So are a year's sales: 12 average months, worked out in Java once she has a full month of records, which she can change. The page gives the bank's English names, with Tamil under them when she uses Tamil, and lists the papers to take.
 
-It is a draft to copy from, not the bank's own form, and says so. What she types stays in the open page: it is not saved or sent, and logging out clears it. Aadhaar, PAN, account numbers and social category are left blank to write by hand.
+It is a draft to copy from, not the bank's own form, and says so. The longer questions, such as her address and what the loan is for, have a microphone. Speaking adds the words to the box, where she can correct them. What she types stays in the open page: it is not saved or sent, and logging out clears it. A recording goes to Sarvam to be written down, as on Records, and the page says so. Aadhaar, PAN, account numbers and social category are left blank to write by hand, and she is told not to type or speak them.
 
 The questions follow a [Shishu form published by a regional rural bank](https://mpgb.bank.in/inner-pages/mudra_shishu.pdf), dated 2015. We could not open the copy on mudra.org.in, so her bank's form may differ. The ₹50,000 limit is from the [Department of Financial Services](https://financialservices.gov.in/index.php/pradhan-mantri-mudra-yojana-pmmy).
 

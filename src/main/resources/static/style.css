@@ -444,6 +444,17 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #applyFields fieldset { display: grid; gap: .85rem 1.25rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 #applyFields legend { margin-bottom: .6rem; color: var(--accent); font-weight: 600; }
 #applyFields small { display: block; margin-top: .25rem; }
+/* The microphone sits inside the box. While she speaks it grows to say Stop, and the words make room for it. */
+#applyFields .spoken { position: relative; align-self: start; min-width: 0; }
+#applyFields .spoken :is(input, textarea) { display: block; padding-right: 3.25rem; resize: none; }
+#applyFields .spoken:has(.mic[hidden]) :is(input, textarea) { padding-right: .85rem; }
+#applyFields .spoken:has(.mic:not([data-state="idle"])) :is(input, textarea) { padding-right: 10rem; }
+#applyFields .mic { position: absolute; right: .25rem; bottom: .25rem; min-height: 0; height: 2.25rem; margin: 0; padding: 0 .85rem; border-color: transparent; }
+#applyFields .mic[data-state="idle"] { width: 2.25rem; padding: 0; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--main) 20%, transparent); }
+/* Easier to tap than it looks. */
+#applyFields .mic::after { content: ""; position: absolute; inset: -.3rem; }
+#applyFields .mic[data-state="idle"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#applyFields .mic[hidden] { display: none; }
 @media (min-width: 45rem) { #applyFields fieldset { grid-template-columns: 1fr 1fr; align-items: start; } }
 #applyPaper .draft { margin: 0; padding: .6rem .85rem; border-radius: .6rem; background: var(--notice); }
 #applyPaper .draft small:empty { display: none; }

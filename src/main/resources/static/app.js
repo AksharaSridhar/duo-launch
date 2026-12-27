@@ -52,7 +52,7 @@ const words = {
     readByAi: 'AI helped to read this. Please check every line before you save.',
     applyTitle: 'Mudra loan application', applyOffer: 'Get your answers ready for a Shishu loan, up to ₹50,000. Your name, mobile and yearly sales are filled in for you.',
     applyStart: 'Prepare my application', applyIntro: 'These are the questions banks ask on the Shishu form. Leave out anything you don’t know yet; you can write it on the paper.',
-    applyPrivate: 'Nothing here is saved or sent anywhere. It goes when you log out or close the app. Write your Aadhaar, PAN and account numbers by hand, on the bank’s form only.',
+    applyPrivate: 'Nothing here is saved, and what you type is not sent anywhere. If you speak, the recording goes to an outside service to be written down. Everything goes when you log out or close the app. Don’t type or speak your Aadhaar, PAN or account numbers; write them by hand, on the bank’s form only.',
     applySee: 'See my application', applyChange: 'Change something', applyDraft: '', applyNext: 'What to do next',
     applySteps: ['Print this page or save it as a PDF.', 'Ask your bank for its Shishu form and copy these answers onto it. Each bank’s form is a little different.',
       'Read the declaration on the bank’s form before you sign. It says that everything is true, that you have listed all your loans, that nothing is overdue, and that the bank may check your business and share what you told it.',
@@ -246,7 +246,7 @@ const words = {
     readByAi: 'இதைப் புரிந்துகொள்ள AI உதவியது. சேமிக்கும் முன் ஒவ்வொரு வரியையும் சரிபாருங்கள்.',
     applyTitle: 'முத்ரா கடன் விண்ணப்பம்', applyOffer: '₹50,000 வரையிலான சிசு கடனுக்கு உங்கள் பதில்களைத் தயார் செய்யுங்கள். உங்கள் பெயர், மொபைல், ஆண்டு விற்பனை ஏற்கனவே நிரப்பப்பட்டிருக்கும்.',
     applyStart: 'விண்ணப்பத்தைத் தயார் செய்', applyIntro: 'சிசு படிவத்தில் வங்கிகள் கேட்கும் கேள்விகள் இவை. இப்போது தெரியாததை விட்டுவிடுங்கள்; பிறகு தாளில் எழுதலாம்.',
-    applyPrivate: 'இங்கே எழுதுவது எதுவும் சேமிக்கப்படாது, எங்கும் அனுப்பப்படாது. வெளியேறும்போது அல்லது செயலியை மூடும்போது போய்விடும். ஆதார், PAN, வங்கிக் கணக்கு எண்களை வங்கியின் படிவத்தில் மட்டும் கையால் எழுதுங்கள்.',
+    applyPrivate: 'இங்கே எதுவும் சேமிக்கப்படாது. நீங்கள் எழுதுவது எங்கும் அனுப்பப்படாது. பேசினால், அதை எழுத்தாக்க அந்தப் பதிவு வெளியில் உள்ள ஒரு சேவைக்குச் செல்லும். வெளியேறும்போது அல்லது செயலியை மூடும்போது எல்லாம் போய்விடும். ஆதார், PAN, வங்கிக் கணக்கு எண்களை இங்கே எழுதவோ சொல்லவோ வேண்டாம்; வங்கியின் படிவத்தில் மட்டும் கையால் எழுதுங்கள்.',
     applySee: 'என் விண்ணப்பத்தைப் பார்', applyChange: 'மாற்று', applyDraft: 'இது பார்த்து எழுதுவதற்கான வரைவு. வங்கியின் படிவம் அல்ல.', applyNext: 'அடுத்து என்ன செய்வது',
     applySteps: ['இந்தப் பக்கத்தை அச்சிடுங்கள் அல்லது PDF ஆகச் சேமியுங்கள்.', 'உங்கள் வங்கியில் சிசு படிவத்தைக் கேட்டு, இந்தப் பதில்களை அதில் எழுதுங்கள். ஒவ்வொரு வங்கியின் படிவமும் சற்று மாறுபடும்.',
       'வங்கியின் படிவத்தில் கையெழுத்திடும் முன் உறுதிமொழியைப் படியுங்கள். எல்லாம் உண்மை, உங்கள் எல்லாக் கடன்களையும் சொல்லியிருக்கிறீர்கள், எந்தத் தவணையும் பாக்கி இல்லை, வங்கி உங்கள் தொழிலைப் பார்வையிடலாம், நீங்கள் சொன்னதைப் பகிரலாம் என்று அதில் இருக்கும்.',
@@ -546,6 +546,7 @@ function openMenu(name) {
 function show(view) {
   if (document.body.dataset.view !== view) {
     stopListening();
+    if (speakingTo?.form === 'applyForm') stopRecording(false);
     // On a phone the chat covers the page she chose.
     if (!matchMedia('(min-width: 56rem)').matches) closeAsk();
   }
@@ -777,6 +778,7 @@ async function signedIn(details) {
 /** Clears everything from the page, so the next person on this phone sees none of it. Only her mobile number stays, for the next login. */
 function signedOut() {
   stopRecording(false);
+  speakingTo = null;
   stopListening();
   if (heard) URL.revokeObjectURL(heard.url);
   heard = null;
@@ -1733,35 +1735,35 @@ $('loanShare').onclick = async () => {
 /** Her answers for the loan application. Kept only on this page: never saved, never sent. */
 let application = {};
 
-/** The Shishu form's questions. The English names are the bank form's own, so they stay in English on paper. */
+/** The Shishu form's questions. `spoken` ones are long to type, so they have a microphone. The English names are the bank form's own, so they stay in English on paper. */
 const applyParts = [
   ['applyLoan', [
     { key: 'amount', bank: 'Loan amount required (Rs.)', type: 'number', min: 1, max: 50000, money: true, required: true },
     { key: 'kind', bank: 'Type of loan', options: { term: 'Term loan', cash: 'Cash credit / overdraft' } },
-    { key: 'purpose', bank: 'Purpose of the loan', long: true, hint: true }]],
+    { key: 'purpose', bank: 'Purpose of the loan', long: true, hint: true, spoken: true }]],
   ['applyYou', [
     { key: 'name', label: 'owner', bank: 'Name of applicant', required: true },
-    { key: 'father', bank: 'Father’s / husband’s name' },
+    { key: 'father', bank: 'Father’s / husband’s name', spoken: true },
     { key: 'born', bank: 'Date of birth', type: 'date' },
     { key: 'sex', bank: 'Sex', options: { female: 'Female', male: 'Male', other: 'Other' } },
     { key: 'study', bank: 'Educational qualification', options: { none: 'None', ten: 'Up to 10th', twelve: '12th', graduate: 'Graduate', professional: 'Professional' } },
-    { key: 'home', bank: 'Residential address', long: true },
+    { key: 'home', bank: 'Residential address', long: true, spoken: true },
     { key: 'homeIs', bank: 'Residence', options: { owned: 'Owned', rented: 'Rented' } },
     { key: 'mobile', label: 'mobileLabel', bank: 'Mobile no.', type: 'tel' },
     { key: 'email', bank: 'E-mail', type: 'email' }]],
   ['applyWork', [
     { key: 'business', label: 'business', bank: 'Name of the enterprise' },
     { key: 'owned', bank: 'Constitution', options: { proprietor: 'Proprietor', joint: 'Joint', partners: 'Partnership' } },
-    { key: 'place', bank: 'Business address', long: true },
+    { key: 'place', bank: 'Business address', long: true, spoken: true },
     { key: 'placeIs', bank: 'Business premises', options: { owned: 'Owned', rented: 'Rented' } },
-    { key: 'activity', bank: 'Business activity', hint: true },
+    { key: 'activity', bank: 'Business activity', hint: true, spoken: true },
     { key: 'since', bank: 'In this business since', hint: true },
     { key: 'years', bank: 'Experience (years)', type: 'number', min: 0, max: 80 },
     { key: 'sales', bank: 'Annual sales, existing (Rs.)', type: 'number', min: 0, money: true },
     { key: 'next', bank: 'Annual sales, proposed (Rs.)', type: 'number', min: 0, money: true }]],
   ['applyBank', [
-    { key: 'bank', bank: 'Existing account: bank and branch' },
-    { key: 'loans', bank: 'Existing loans', hint: true }]],
+    { key: 'bank', bank: 'Existing account: bank and branch', spoken: true },
+    { key: 'loans', bank: 'Existing loans', hint: true, spoken: true }]],
 ];
 
 const bankTitles = { applyLoan: 'Loan', applyYou: 'Applicant', applyWork: 'Business', applyBank: 'Bank accounts' };
@@ -1806,16 +1808,23 @@ function showApplication(done) {
 function drawApply() {
   $('applyFields').replaceChildren(...applyParts.map(([title, questions]) => element('fieldset', {},
     element('legend', { textContent: t(title) }),
-    ...questions.map(({ key, label, type, long, hint, options, bank, money, ...limits }) => {
+    ...questions.map(({ key, label, type, long, hint, options, bank, money, spoken, ...limits }) => {
       const keep = event => { application[key] = event.target.value; };
       const control = options
         ? select(application[key], t('choose'), Object.keys(options).map(option => [option, t('o_' + option)]), keep)
-        : element(long ? 'textarea' : 'input', { ...(type && { type }), ...(long && { rows: 2 }), maxLength: 200, ...limits,
+        : element(long ? 'textarea' : 'input', { ...(type && { type }), ...(long && { rows: 2 }), maxLength: 200, ...limits, id: 'apply-' + key,
           value: application[key] ?? '', placeholder: hint ? t('p_' + key) : '', autocomplete: 'off', oninput: keep });
       const box = field(t(label ?? 'f_' + key), control);
       if (key === 'sales') box.append(element('small', { textContent: t(application.yearSales == null ? 'yearNone' : 'yearNote') }));
-      return box;
+      if (!spoken) return box;
+      const speak = element('button', { type: 'button', id: 'speak-' + key, className: 'mic', hidden: true, innerHTML: micPicture,
+        onclick: () => speakInto(mics.find(mic => mic.button === 'speak-' + key)) });
+      // So a screen reader says which question each Speak button is for.
+      box.firstChild.id = 'label-' + key;
+      speak.setAttribute('aria-describedby', 'label-' + key);
+      return element('div', { className: 'spoken' }, box, speak);
     }))));
+  drawMic();
 
   // On paper the bank's English comes first, with Tamil under it when she uses Tamil.
   const row = (bank, own, value) => element('tr', {},
@@ -2255,7 +2264,9 @@ $('listen').onclick = () => {
   listenTo(weekReading());
 };
 
-/** The two microphones: one fills the box for a new record, the other asks a question straight away. */
+const micPicture = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span>';
+
+/** The microphones: one fills the box for a new record, one asks a question straight away, the rest are on the loan application. */
 const mics = [
   { button: 'mic', form: 'message', use(text) {
     // She can read and correct the words before tapping Next.
@@ -2263,7 +2274,17 @@ const mics = [
     box.value = [box.value.trim(), text].filter(Boolean).join(' ').slice(0, 1000);
     box.focus();
   } },
-  { button: 'askMic', form: 'askForm', use: text => ask(text.slice(0, 300), true) }
+  { button: 'askMic', form: 'askForm', use: text => ask(text.slice(0, 300), true) },
+  ...applyParts.flatMap(([, questions]) => questions).filter(question => question.spoken).map(({ key }) => ({
+    button: 'speak-' + key, form: 'applyForm', use(text) {
+      // The full stop at the end belongs to a sentence, not to a name or an address.
+      application[key] = [application[key]?.trim(), text.trim().replace(/[.।]$/, '')].filter(Boolean).join(' ').slice(0, 200);
+      const box = $('apply-' + key);
+      if (!box) return;
+      box.value = application[key];
+      box.focus();
+    }
+  }))
 ];
 /** The one she is speaking into. */
 let speakingTo = null;
@@ -2274,8 +2295,11 @@ function drawMic() {
   $('orType').hidden = !voiceReady;
   for (const mic of mics) {
     const button = $(mic.button);
+    // The loan application's are there only once she has opened it.
+    if (!button) continue;
     const state = mic === speakingTo ? voiceState : 'idle';
     button.hidden = !voiceReady;
+    button.dataset.state = state;
     button.classList.toggle('recording', state === 'recording');
     button.setAttribute('aria-pressed', state === 'recording');
     button.disabled = voiceState !== 'idle' && state !== 'recording';
@@ -2293,7 +2317,8 @@ function stopRecording(keep) {
   recorder.stop();
 }
 
-for (const mic of mics) $(mic.button).onclick = () => speakInto(mic);
+// The loan application's get this when they are drawn.
+for (const mic of mics) if ($(mic.button)) $(mic.button).onclick = () => speakInto(mic);
 
 async function speakInto(mic) {
   // Her voice shouldn't be recorded over the app's own. A question's answer is read aloud without another tap.
@@ -2360,7 +2385,8 @@ async function sendVoice(audio, mic) {
   form.append('audio', audio, 'voice');
   await submit($(mic.form), async () => {
     const { text } = await api('voice', form);
-    await mic.use(text);
+    // If she logged out meanwhile, the words are dropped.
+    if (speakingTo === mic) await mic.use(text);
   }, { 413: 'voiceUnclear', 415: 'voiceUnclear', 422: 'voiceUnclear', 503: 'voiceOff' });
   voiceState = 'idle';
   drawMic();
