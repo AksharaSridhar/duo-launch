@@ -342,6 +342,32 @@ class RuleBasedEntryParserTests {
 		assertThat(paidSale.owed()).isNull();
 	}
 
+	@Test
+	void asksAboutThingsGivenBack() {
+		for (String said : List.of("Lakshmi returned 2 murukku", "Lakshmi brought back 2 murukku",
+				"Lakshmi gave 2 murukku back", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா",
+				"Lakshmi 2 murukku thiruppi kuduthaa")) {
+			DraftEntry draft = only(parse(said));
+			assertThat(draft.type()).as(said).isNull();
+			assertThat(draft.problems()).as(said).contains(Problem.UNKNOWN_TYPE);
+			assertThat(draft.itemName()).as(said).isEqualTo("Murukku");
+			assertNumber(draft.quantity(), "2");
+			assertThat(draft.amount()).as(said).isNull();
+		}
+	}
+
+	@Test
+	void keepsReturnsApartFromSalesAndPayments() {
+		List<DraftEntry> drafts = parse("Sold 5 adhirasam, Lakshmi returned 2 murukku");
+		assertThat(drafts).extracting(DraftEntry::type).containsExactly(EntryType.SALE, null);
+		assertThat(parse("Lakshmi returned 2 murukku and 3 adhirasam")).extracting(DraftEntry::type)
+			.containsExactly(null, null);
+
+		DraftEntry paidBack = only(parse("Lakshmi returned 300"));
+		assertThat(paidBack.type()).isEqualTo(EntryType.PAYMENT);
+		assertNumber(paidBack.amount(), "300");
+	}
+
 	private static DraftEntry only(List<DraftEntry> drafts) {
 		assertThat(drafts).hasSize(1);
 		return drafts.getFirst();
