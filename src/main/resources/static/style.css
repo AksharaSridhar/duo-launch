@@ -395,7 +395,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .scheme .fit { font-size: .88rem; font-weight: 600; color: var(--muted); }
 .scheme .fit.LIKELY { color: var(--gain-text); }
 .scheme .fit.ASK { color: var(--accent); }
-.scheme a { color: var(--accent); overflow-wrap: anywhere; }
+.scheme a { display: block; clear: both; width: fit-content; margin: .75rem auto 0; color: var(--accent); overflow-wrap: anywhere; }
 
 /* The loan summary: a plain document she can show, print or save as a PDF. */
 #loan .bar { align-items: center; }
@@ -456,8 +456,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #applyPaper .papers { list-style: disc; }
 #applySteps { list-style: decimal; }
 #applySteps li + li, #applyPaper .papers li + li { margin-top: .35rem; }
-#loan .bring button, .scheme button { margin-top: .75rem; }
-.scheme button { display: block; }
+#loan .bring button, .scheme button { display: block; margin: 1rem auto .75rem; }
 
 /* A bill for a customer, under her own business name. */
 .bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .9rem;

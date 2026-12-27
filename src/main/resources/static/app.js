@@ -1596,7 +1596,7 @@ function drawSchemeResults() {
       element('p', { textContent: t(scheme + 'gives') }),
       ...(fit !== 'NO' && scheme !== 'PMFME' ? [element('h4', { textContent: t('takePapers') }),
         element('p', { textContent: t(scheme + 'papers') })] : []),
-      ...(fit !== 'NO' && scheme === 'MUDRA' ? [element('button', { type: 'button', textContent: t('applyStart'), onclick: openApply })] : []),
+      ...(fit !== 'NO' && scheme === 'MUDRA' ? [element('button', { type: 'button', className: 'primary', textContent: t('applyStart'), onclick: openApply })] : []),
       element('a', { href: schemeLinks[scheme], target: '_blank', rel: 'noopener', textContent: `${t('officialPage')} ↗` }))),
     element('small', { textContent: t('schemesChecked') })]));
 }
