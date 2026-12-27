@@ -125,6 +125,10 @@ public class RuleBasedEntryParser implements EntryParser {
 	private static final Pattern PAID = Pattern.compile("\\b(?:paid|gave|returned|settled|cleared)\\b|கொடுத்தா\\S*"
 			+ "|குடுத்தா\\S*|தந்தா\\S*|கொடுத்தாங்க|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*|thandhaa\\S*");
 
+	/** Something given back: "Lakshmi returned 2 murukku", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா". */
+	private static final Pattern GIVEN_BACK = Pattern.compile("\\breturn(?:ed|s)?\\b|\\b(?:brought|gave|sent)\\b.*\\bback\\b"
+			+ "|\\bthiruppi\\b.*\\bk[ou]d|\\bthirumba k[ou]d|திருப்பி.*(?:கொடு|குடு|தந்)|திரும்ப(?:க்)? (?:கொடு|குடு|தந்)");
+
 	private static final Pattern PAID_OR_SPENT = Pattern
 		.compile("\\b(?:paid|pay|spent|spend|kattin\\S*|selav\\S*)\\b|கட்டின|செலவு|செலவழி");
 
@@ -240,10 +244,17 @@ public class RuleBasedEntryParser implements EntryParser {
 		List<EntryType> types = fillMissingTypes(kept.stream().map(this::findType).toList(),
 				TAMIL.matcher(clean).find());
 		LocalDate today = LocalDate.now(INDIA);
+		boolean anyReturned = kept.stream().anyMatch(clause -> isReturn(clause, products));
 		List<DraftEntry> drafts = new ArrayList<>();
 		for (int i = 0; i < kept.size(); i++) {
 			String clause = kept.get(i);
 			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
+			// There is no kind of record for a return, so she is asked. In "returned 2 murukku and 3 adhirasam" the
+			// second part has no verb, and may have come back too.
+			if (isReturn(clause, products) || anyReturned && findType(clause) == null) {
+				drafts.add(read(clause, null, products, null, date));
+				continue;
+			}
 			String customer = customerIn(clause);
 			if (customer == null && types.get(i) == EntryType.SALE) {
 				customer = soldTo(clause, products);
@@ -267,6 +278,18 @@ public class RuleBasedEntryParser implements EntryParser {
 			}
 		}
 		return drafts;
+	}
+
+	/** Whether any part of what she said is about a product coming back. */
+	static boolean mentionsReturn(String text, List<Product> products) {
+		return Arrays.stream(normalise(text).split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
+			.anyMatch(clause -> isReturn(clause, products));
+	}
+
+	/** One of her products came back. "Lakshmi returned 300" names no product, so it is money. */
+	private static boolean isReturn(String clause, List<Product> products) {
+		return GIVEN_BACK.matcher(clause).find() && !AMOUNT.matcher(clause).find()
+				&& findProduct(clause, products) != null;
 	}
 
 	/** "Sold 3 bags for 300 to Devi 100 pending" is the sale, then what is owed for it. */

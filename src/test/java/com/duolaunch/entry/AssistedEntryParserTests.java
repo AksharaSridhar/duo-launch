@@ -44,6 +44,15 @@ class AssistedEntryParserTests {
 		assertThat(asked).isZero();
 	}
 
+	/** The model has no kind for a return, and could call it a sale. */
+	@Test
+	void theModelIsNotAskedAboutReturns() {
+		answers(line("SALE", "Murukku", 2, 0, "Lakshmi", 0, false));
+		assertThat(read("Lakshmi returned 2 murukku")).singleElement()
+			.satisfies(draft -> assertThat(draft.type()).isNull());
+		assertThat(asked).isZero();
+	}
+
 	@Test
 	void theModelReadsWhatTheRulesCannot() {
 		answers(line("SALE", "Crochet bag", 3, 0, "Lakshmi", 0, true));

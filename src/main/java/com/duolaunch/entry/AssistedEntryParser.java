@@ -99,7 +99,8 @@ class AssistedEntryParser implements EntryParser {
 	public List<DraftEntry> parse(String text, List<Product> products) {
 		List<DraftEntry> byRules = rules.parse(text, products);
 		String digits = digits(text);
-		if (!unsure(byRules, digits)) {
+		// The model has no kind for a return either, and could call it a sale.
+		if (RuleBasedEntryParser.mentionsReturn(text, products) || !unsure(byRules, digits)) {
 			return byRules;
 		}
 		return ask(text, digits, products).filter(byModel -> problems(byModel) <= problems(byRules))
