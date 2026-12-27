@@ -22,8 +22,6 @@
   --ask: #fdeaf6;
   --ask-edge: #b0237f;
   --shadow: 0 1.25rem 3rem -1.25rem rgb(47 20 80 / .28);
-  --sky: linear-gradient(#e9dbfa, #fae6f1 55%, #ffecd6);
-  --veil: rgb(250 248 253 / .18);
   --page-sky: linear-gradient(165deg, #e6d8fb, #f8e6f4 55%, #ffeddc);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Tamil MN", "Noto Serif Tamil", "Noto Serif", serif;
 }
@@ -49,8 +47,6 @@
   --ask: #45203b;
   --ask-edge: #f07ac4;
   --shadow: 0 1.25rem 3rem -1rem rgb(0 0 0 / .6);
-  --sky: linear-gradient(#140b24, #2c1747 60%, #4d2555);
-  --veil: rgb(18 10 30 / .42);
   --page-sky: linear-gradient(165deg, #120a20, #35195c 58%, #6b2a63);
 }
 
@@ -243,15 +239,11 @@ nav button[aria-current] { color: var(--accent); font-weight: 600; }
 nav svg { flex: none; width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 nav button[aria-current] svg { fill: var(--notice); }
 
-/* ---- Pages after login ---- */
 /* Every page has the same ombre behind it, which stays still while the page scrolls. */
-body:not([data-view="welcome"])::before {
-  position: fixed;
-  z-index: -1;
-  inset: 0 0 calc(3.5rem + env(safe-area-inset-bottom));
-  background: var(--page-sky);
-  content: "";
-}
+body::before { position: fixed; z-index: -1; inset: 0; background: var(--page-sky); content: ""; }
+
+/* ---- Pages after login ---- */
+body:not([data-view="welcome"])::before { bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
 /* The logo, theme and language stay in reach while she scrolls. */
 body:not([data-view="welcome"]) .side { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid var(--line); background: var(--card); }
 body:not([data-view="welcome"]) .tools { position: fixed; }
@@ -569,7 +561,7 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #changeProblem { padding: .6rem .85rem; border: 1px solid var(--loss-text); border-radius: .6rem; background: var(--alert); font-size: .95rem; }
 button.danger { padding-inline: 1.35rem; border-color: #b3262a; background: #b3262a; color: #fff; font-weight: 600; }
 
-#forgotPin { justify-self: start; min-height: 2rem; margin-top: -.4rem; }
+#forgotPin { justify-self: end; min-height: 2rem; margin-top: -.5rem; }
 #access #codeField small { display: block; margin: .3rem 0 0; padding: 0; border: 0; }
 #codeDigits { padding: .85rem; border: 1px dashed var(--gold); border-radius: .8rem; background: var(--field); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-align: center; }
 .list button { flex: none; min-height: 2.4rem; padding-inline: .85rem; font-size: .88rem; }
@@ -584,26 +576,52 @@ body[data-view="welcome"] header { max-width: 70rem; margin: 0 auto; }
 body[data-view="welcome"] .tools { right: max(1.15rem, 50vw - 33.85rem); }
 body[data-view="welcome"] .brand img { width: 2.75rem; height: 2.75rem; }
 body[data-view="welcome"] h1 { font-size: 1.4rem; }
+@media (max-width: 22rem) { body[data-view="welcome"] h1 { font-size: 1.1rem; } }
+
+/* Log in and Create account: under the opening words on a phone, and in the top bar on a wider screen, where there is room. */
+#start { display: none; }
+.join { display: flex; justify-content: center; gap: .6rem; }
+.join button { min-height: 2.75rem; padding-inline: 1.25rem; white-space: nowrap; }
+@media (max-width: 22rem) { .join button { padding-inline: .9rem; font-size: .9rem; } }
+@media (min-width: 45rem) {
+  body[data-view="welcome"] #start { display: flex; gap: .5rem; margin-left: .5rem; }
+  #start button { width: auto; padding-inline: 1.1rem; font-size: .95rem; white-space: nowrap; }
+  .join { display: none; }
+}
+
+/* Things ease in once, one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  main:not([hidden]) { animation: appear .3s ease-out; }
+  .hero > *, .steps, .example, #access { animation: rise .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .hero > :nth-child(2) { animation-delay: .07s; }
+  .steps, .example { animation-delay: .14s; }
+  #access { animation-delay: .1s; }
+  #access > :not([hidden]) { animation: appear .3s ease-out; }
+}
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(.9rem); } }
 
 .hero {
-  padding: 6rem 1.5rem 84vw;
-  background:
-    linear-gradient(var(--veil), var(--veil)),
-    url(welcome.svg) 0 100% / 220vw auto no-repeat,
-    url(hills.svg) 0 100% / 220vw 110vw no-repeat,
-    var(--sky);
+  position: relative;
+  padding: 6rem 1.5rem 60vw;
+  background: url(waves.svg) 25% 100% / 230% 70vw no-repeat;
   text-align: center;
 }
+/* Sits on the waves and says there is more below. */
+#seeMore { position: absolute; right: 0; bottom: 14vw; left: 0; display: flex; align-items: center; gap: .5rem; width: max-content; max-width: calc(100% - 2rem); min-height: 2.75rem; margin: 0 auto; padding-inline: 1.25rem; color: var(--accent); font-weight: 600; box-shadow: var(--shadow); }
+#seeMore svg { flex: none; width: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 45rem) { #seeMore { bottom: 4.5rem; } }
+@media (prefers-reduced-motion: no-preference) { #seeMore svg { animation: nudge 1.6s ease-in-out 1s 4; } }
+@keyframes nudge { 50% { transform: translateY(.3rem); } }
 .hero h2 { max-width: 15em; margin: 0 auto; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); line-height: 1.2; letter-spacing: -.01em; }
 .hero p { max-width: 30rem; margin: .9rem auto 1.4rem; }
-.hero .actions { justify-content: center; }
 :lang(ta) .hero h2 { font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.3rem); line-height: 1.4; letter-spacing: 0; }
 
-.how { max-width: 64rem; margin: 0 auto; padding: 3.5rem 1.5rem; }
+.how { max-width: 64rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
 .how > h2 { font-size: 1.55rem; }
 .how-grid { display: grid; gap: 2.25rem; margin-top: 1.75rem; }
 .steps { display: grid; gap: 1.35rem; counter-reset: step; }
-.steps li { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .9rem; counter-increment: step; }
+.steps li { display: grid; align-content: start; grid-template-columns: 2.25rem 1fr; grid-template-rows: auto 1fr; column-gap: .9rem; counter-increment: step; }
 .steps li::before { grid-row: span 2; width: 2.25rem; height: 2.25rem; border: 1px solid var(--gold); border-radius: 50%; color: var(--accent); content: counter(step); font: 600 1.05rem/2.15rem var(--serif); text-align: center; }
 .steps p { color: var(--muted); }
 
@@ -612,19 +630,55 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
 .example blockquote { margin: 0; padding: 1.25rem 1.15rem 1rem; font: 1.15rem/1.5 var(--serif); }
 .example .kolam { margin: 0 1.15rem; }
 
-#enter { position: relative; padding: 4rem 1.15rem 5rem; border-top: 1px solid var(--line); background: var(--notice); }
-#enter::before { position: absolute; inset: 0; opacity: .22; background: var(--accent); content: ""; -webkit-mask: url(kolam.svg) center / 5rem; mask: url(kolam.svg) center / 5rem; }
-#access { position: relative; max-width: 23rem; margin: 0 auto; padding: 1.6rem 1.5rem 1.2rem; box-shadow: var(--shadow); }
-#access img { width: 3rem; height: 3rem; }
+/* Further down: what the app does, who it is for, and why she can trust it. */
+#more { max-width: 70rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+#more > h2, .closing h2 { margin: 0 0 1.25rem; font-size: clamp(1.55rem, 1.3rem + 1vw, 2rem); text-align: center; }
+.gains { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .9rem; }
+.gains li { display: flex; align-items: flex-start; gap: .9rem; padding: 1.1rem; }
+.gains svg { flex: none; width: 2.75rem; height: 2.75rem; padding: .6rem; border-radius: .8rem; background: var(--notice); fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gains p { margin-top: .15rem; color: var(--muted); }
+#more .gains + h2 { margin-top: 3.25rem; }
+.kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.kinds li { padding: .5rem 1.1rem; border: 1px solid var(--line); border-radius: 99rem; background: var(--card); color: var(--accent); font-weight: 600; }
+.trust { max-width: 44rem; margin: 3.25rem auto 0; padding: 1.5rem; }
+.trust h2 { font-size: 1.4rem; }
+.trust ul { display: grid; gap: .6rem; margin-top: .9rem; }
+.trust li { display: flex; gap: .7rem; }
+.trust li::before { flex: none; color: var(--gain-text); content: "✓" / ""; font-weight: 700; }
+.closing { margin-top: 3.25rem; text-align: center; }
+.closing button { min-height: 3rem; padding-inline: 1.75rem; font-size: 1.05rem; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .gains li, .trust, .closing { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+
+/* Logging in and signing up: a page of their own, with the waves along the bottom of the screen. */
+.entering { --waves: 17rem; min-height: 100vh; min-height: 100svh; background: url(waves.svg) 25% calc(100% + var(--waves) * .23) / 230% calc(var(--waves) * 1.23) no-repeat; }
+#enter { max-width: 26rem; margin: 0 auto; padding: 5.25rem 1.5rem 2.5rem; }
+#leaveAccess { margin-bottom: .35rem; }
+#access { position: relative; width: 100%; max-width: 23rem; margin: 0 auto; padding: 1.6rem 1.5rem 1.2rem; box-shadow: var(--shadow); }
 #access h2 { font-size: 1.45rem; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#access input { min-height: 3rem; border-radius: .8rem; transition: border-color .2s, box-shadow .2s; }
+#access input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 .22rem color-mix(in srgb, var(--accent) 22%, transparent); }
+#access input[name="pin"] { letter-spacing: .3em; }
+#accessButton { min-height: 3rem; font-size: 1rem; transition: background-color .2s, transform .15s, box-shadow .2s; }
+#accessButton:hover { box-shadow: 0 .5rem 1.2rem -.5rem var(--main); }
+#accessButton:active { transform: scale(.98); }
+#rememberPin { justify-self: center; }
+/* Log in and Create account, side by side, with the chosen one raised. */
+#accessTabs { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border-radius: 99rem; background: var(--notice); }
+#accessTabs button { min-width: 0; padding-inline: .5rem; border: 0; background: none; color: var(--muted); font-weight: 600; line-height: 1.25; transition: background-color .25s, color .25s, box-shadow .25s; }
+#accessTabs button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 4px rgb(47 20 80 / .22); }
+[data-theme="dark"] #accessTabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--main) 60%, var(--card)); color: #fff; }
 #signUpOnly { display: grid; gap: .9rem; }
 #knownMobile { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0 .75rem; }
 #knownMobile span { display: block; color: var(--muted); font-size: .88rem; }
-#access .actions { justify-content: space-between; }
 #access small { padding-top: .9rem; border-top: 1px solid var(--line); }
 
 @media (min-width: 45rem) {
-  .hero { padding: 6rem 2rem 34vw; background-position: 0 0, 0 calc(100% + 3vw), 0 calc(100% + 3vw), 0 0; background-size: auto, 100vw auto, 100vw 50vw, auto; }
+  .hero { padding: 6rem 2rem 20rem; background-size: 140% 22rem; }
   .hero p { max-width: 32rem; }
   .how-grid { grid-template-columns: 1fr 1fr; gap: 4rem; }
 }
@@ -693,46 +747,36 @@ body[data-view="welcome"] h1 { font-size: 1.4rem; }
   [data-menu="collapsed"] body:not([data-view="welcome"]) header, [data-menu="collapsed"] :is(nav button, #meButton) { justify-content: center; }
 }
 
-/* Front page on a wide screen: everything in one view, with the login on the right and one wallpaper behind it all. */
+/* Front page on a wide screen: the words beside the example, the three steps in a row, and the waves along the bottom. */
 @media (min-width: 56rem) {
   #welcome {
-    /* The artwork shrinks in a short window, so it stays below the three steps. */
-    --art: clamp(16rem, (100vh - 30rem) * 2.7, 62vw);
-    --drop: calc(100% + var(--art) * .03);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(25rem, 38%);
-    grid-template-rows: auto 1fr;
-    min-height: 100vh;
-    background:
-      linear-gradient(var(--veil), var(--veil)),
-      url(welcome.svg) 0 var(--drop) / var(--art) auto no-repeat,
-      url(craft.svg) calc(100% - 3vw) calc(100% - var(--art) * .025) / calc(var(--art) * .36) auto no-repeat,
-      url(hills.svg) 0 var(--drop) / 100% calc(var(--art) * .5) no-repeat,
-      var(--sky);
+    --waves: clamp(7rem, 100vh - 28rem, 50vh);
+    --edge-x: max(3rem, 50vw - 33.85rem);
   }
-  body[data-view="welcome"] header { max-width: none; padding-left: 3rem; }
-  body[data-view="welcome"] .tools { right: 1.5rem; }
-
-  .hero { padding: 5.5rem 1rem 0 3rem; background: none; text-align: left; }
+  .entering { background-position: 0 calc(100% + var(--waves) * .23); background-size: 100% calc(var(--waves) * 1.23); }
+  .first:not([hidden]) {
+    position: relative;
+    display: grid;
+    /* Shorter than the screen, so the next part shows at the bottom and she knows to scroll. */
+    min-height: calc(100vh - 7.5rem);
+    background: url(waves.svg) 0 100% / 100% clamp(10rem, 100vh - 36rem, 46vh) no-repeat;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+    align-content: start;
+    gap: 2.75rem 4rem;
+    padding: clamp(5.5rem, 13vh, 9rem) var(--edge-x) 8rem;
+  }
+  body[data-view="welcome"] header { padding-left: clamp(1.15rem, 38rem - 50vw, 3rem); }
+  body[data-view="welcome"] .tools { right: max(3rem, 50vw - 33.85rem); }
+  .hero { position: static; padding: 0; background: none; text-align: left; }
   .hero h2, .hero p { margin-inline: 0; }
-  .hero p { margin-bottom: 0; }
-  /* The login is already beside it, and the first step gives the example. */
-  .hero .actions, .how > h2, .example { display: none; }
-  .how { width: 100%; margin: 0; padding: 1.5rem 1rem 2rem 3rem; }
-  .how-grid { display: block; margin: 0; }
-  .steps { gap: .9rem; }
+  .how, .how-grid { display: contents; }
+  .how > h2 { display: none; }
+  .example { grid-area: 1 / 2; align-self: center; }
+  .steps { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   .steps p { line-height: 1.4; }
-
-  #enter { --top: max(5.5rem, 50vh - 14rem); grid-area: 1 / 2 / span 2; padding: var(--top) 2rem 1rem; border: 0; background: none; }
-  #enter::before { content: none; }
-  /* Messages appear above the form they are about. */
-  body[data-view="welcome"] #notice { left: calc(100vw - max(25rem, 38vw) / 2); max-width: 22rem; }
+  .gains { grid-template-columns: repeat(3, 1fr); }
+  #seeMore { bottom: 1.75rem; }
+  #more { padding: 1.25rem var(--edge-x) 5rem; max-width: none; }
+  #enter { padding-top: clamp(5rem, 50vh - 19rem, 9rem); }
 }
-/* In a short or narrow window the artwork is smaller, so it never sits behind the words. */
-@media (min-width: 56rem) and (max-height: 47rem), (min-width: 56rem) and (max-width: 75rem) {
-  #welcome { --art: clamp(10rem, (100vh - 31rem) * 2.3, 62vw); }
-  .how { padding-bottom: calc(var(--art) * .46); }
-}
-@media (min-width: 56rem) and (max-width: 75rem) { #welcome { --art: clamp(10rem, (100vh - 35.5rem) * 2.3, 62vw); } }
-
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

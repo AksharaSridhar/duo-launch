@@ -117,8 +117,8 @@ const words = {
     fillIn: 'Please fill in the highlighted boxes.', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
     metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
-    profile: 'Profile', logIn: 'Log in', signUp: 'Create account', newHere: 'I am new here',
-    haveAccount: 'I have an account', yourName: 'Your name', businessName: 'Business name',
+    profile: 'Profile', logIn: 'Log in', signUp: 'Create account', tabSignUp: 'Create account',
+    yourName: 'Your name', businessName: 'Business name',
     mobile: 'Mobile number', otherMobile: 'Use another number', pinLogIn: '6-digit PIN', pinSignUp: 'Choose a 6-digit PIN',
     private: 'Other owners cannot see your records. Never tell anyone your PIN.', yourDetails: 'Your details',
     changePin: 'Change PIN', currentPin: 'Current PIN', newPin: 'New 6-digit PIN', logout: 'Log out',
@@ -152,10 +152,23 @@ const words = {
     voiceUnclear: 'That was not clear enough to write down. Please try again.',
     voiceSilent: 'Nothing was heard. Tap Speak and talk close to the phone.',
     toDark: 'Switch to dark mode', toLight: 'Switch to light mode',
+    seeMore: 'See what it does',
+    gainsTitle: 'What it does for you',
+    gain1Title: 'Know your real profit', gain1: 'See what you earn on each product, and get advice when a price is too low.',
+    gain2Title: 'Never run out', gain2: 'Get a reminder when a product is running low.',
+    gain3Title: 'Collect what you are owed', gain3: 'See who has to pay you, and get a polite reminder ready for WhatsApp.',
+    gain4Title: 'Bills and offers', gain4: 'Make bills and receipts, and festival messages for your customers.',
+    gain5Title: 'Ask, and hear the answer', gain5: '“How much did I earn this week?” Ask by speaking or typing.',
+    gain6Title: 'Schemes and bank loans', gain6: 'Find government schemes that may suit you, and make a business summary for the bank.',
+    kindsTitle: 'For whatever you make and sell',
+    kind1: 'Snacks and sweets', kind2: 'Pickles and masalas', kind3: 'Tailoring', kind4: 'Crochet and crafts', kind5: 'Flowers', kind6: 'Jewellery', kind7: 'Small shops',
+    trustTitle: 'You are always in charge',
+    trust1: 'Nothing is saved until you say it is right.', trust2: 'Other owners cannot see your records.', trust3: 'Change between Tamil and English whenever you like.',
+    closing: 'Start with today’s first sale',
     headline: 'Tell it what you sold. See what you earned.',
-    lead: 'Write about your day in Tamil or English, and Duo Launch keeps the accounts for your small business. Snacks, crochet, tailoring: whatever you make and sell.',
+    lead: 'Speak or write about your day in Tamil or English, and Duo Launch keeps the accounts for your small business. Snacks, crochet, tailoring: whatever you make and sell.',
     howTitle: 'One sentence becomes your accounts',
-    step1Title: 'Write about your day', step1: 'Just like “Sold 2 crochet bags for ₹900”.',
+    step1Title: 'Speak or write about your day', step1: 'Just like “Sold 2 crochet bags for ₹900”.',
     step2Title: 'Check what it understood', step2: 'Nothing is saved until you say it is right.',
     step3Title: 'See how you are doing', step3: 'Sales, spending, stock, and the profit on each thing you sell.',
     exampleSold: 'Crochet bag', exampleSoldDetail: 'Sold · 2', exampleBought: 'Yarn', exampleBoughtDetail: 'Bought · 3 balls'
@@ -280,8 +293,8 @@ const words = {
     fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
     metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
-    profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', newHere: 'நான் புதியவர்',
-    haveAccount: 'கணக்கு உள்ளது', yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
+    profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', tabSignUp: 'புதிய கணக்கு',
+    yourName: 'உங்கள் பெயர்', businessName: 'தொழிலின் பெயர்',
     mobile: 'மொபைல் எண்', otherMobile: 'வேறு எண்', pinLogIn: '6 இலக்க PIN', pinSignUp: '6 இலக்க PIN ஒன்றைத் தேர்ந்தெடுக்கவும்',
     private: 'மற்ற உரிமையாளர்கள் உங்கள் பதிவுகளைப் பார்க்க முடியாது. PIN-ஐ யாரிடமும் சொல்லாதீர்கள்.', yourDetails: 'உங்கள் விவரங்கள்',
     changePin: 'PIN-ஐ மாற்று', currentPin: 'இப்போதைய PIN', newPin: 'புதிய 6 இலக்க PIN', logout: 'வெளியேறு',
@@ -315,10 +328,23 @@ const words = {
     voiceUnclear: 'தெளிவாகக் கேட்கவில்லை. மீண்டும் முயலவும்.',
     voiceSilent: 'எதுவும் கேட்கவில்லை. பேசுங்கள் அழுத்தி, போனின் அருகில் பேசவும்.',
     toDark: 'இருள் நிறத்துக்கு மாற்று', toLight: 'வெளிர் நிறத்துக்கு மாற்று',
+    seeMore: 'என்ன செய்யும் என்று பாருங்கள்',
+    gainsTitle: 'உங்களுக்கு என்ன கிடைக்கும்',
+    gain1Title: 'உண்மையான லாபம் தெரியும்', gain1: 'ஒவ்வொரு பொருளிலும் எவ்வளவு லாபம் என்று பாருங்கள். விலை மிகக் குறைவாக இருந்தால் ஆலோசனை கிடைக்கும்.',
+    gain2Title: 'பொருள் தீரும் முன் தெரியும்', gain2: 'ஒரு பொருள் குறைந்து வரும்போது நினைவூட்டல் வரும்.',
+    gain3Title: 'வர வேண்டிய பணத்தை வசூலியுங்கள்', gain3: 'யார் பணம் தர வேண்டும் என்று பாருங்கள். WhatsApp-இல் அனுப்ப நினைவூட்டல் தயாராக இருக்கும்.',
+    gain4Title: 'பில்களும் சலுகைச் செய்திகளும்', gain4: 'பில், ரசீது, வாடிக்கையாளர்களுக்கான பண்டிகைச் செய்திகளைத் தயாரியுங்கள்.',
+    gain5Title: 'கேளுங்கள், பதிலைக் கேட்டறியுங்கள்', gain5: '“இந்த வாரம் எவ்வளவு லாபம்?” என்று பேசியோ எழுதியோ கேளுங்கள்.',
+    gain6Title: 'அரசுத் திட்டங்களும் வங்கிக் கடனும்', gain6: 'உங்களுக்குப் பொருந்தக்கூடிய அரசுத் திட்டங்களைக் கண்டறியுங்கள். வங்கிக்கான தொழில் சுருக்கத்தைத் தயாரியுங்கள்.',
+    kindsTitle: 'நீங்கள் எதைச் செய்து விற்றாலும்',
+    kind1: 'தின்பண்டங்கள், இனிப்புகள்', kind2: 'ஊறுகாய், மசாலா', kind3: 'தையல்', kind4: 'குரோஷே, கைவினை', kind5: 'பூக்கள்', kind6: 'நகைகள்', kind7: 'சிறு கடைகள்',
+    trustTitle: 'முடிவு எப்போதும் உங்களுடையது',
+    trust1: 'நீங்கள் சரி என்று சொல்லும் வரை எதுவும் சேமிக்கப்படாது.', trust2: 'மற்ற உரிமையாளர்கள் உங்கள் பதிவுகளைப் பார்க்க முடியாது.', trust3: 'தமிழுக்கும் ஆங்கிலத்துக்கும் எப்போது வேண்டுமானாலும் மாறலாம்.',
+    closing: 'இன்றைய முதல் விற்பனையுடன் தொடங்குங்கள்',
     headline: 'விற்றதைச் சொல்லுங்கள். லாபத்தைப் பாருங்கள்.',
-    lead: 'உங்கள் நாளைப் பற்றி தமிழிலோ ஆங்கிலத்திலோ எழுதுங்கள். உங்கள் சிறுதொழிலின் கணக்கை Duo Launch பார்த்துக்கொள்ளும். தின்பண்டம், குரோஷே, தையல் என எதுவாக இருந்தாலும் சரி.',
+    lead: 'உங்கள் நாளைப் பற்றி தமிழிலோ ஆங்கிலத்திலோ பேசுங்கள், அல்லது எழுதுங்கள். உங்கள் சிறுதொழிலின் கணக்கை Duo Launch பார்த்துக்கொள்ளும். தின்பண்டம், குரோஷே, தையல் என எதுவாக இருந்தாலும் சரி.',
     howTitle: 'ஒரு வரி, உங்கள் கணக்காக மாறும்',
-    step1Title: 'உங்கள் நாளைப் பற்றி எழுதுங்கள்', step1: '“2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன்” என்பது போல.',
+    step1Title: 'உங்கள் நாளைப் பற்றி பேசுங்கள் அல்லது எழுதுங்கள்', step1: '“2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன்” என்பது போல.',
     step2Title: 'புரிந்துகொண்டதைச் சரிபாருங்கள்', step2: 'நீங்கள் சரி என்று சொல்லும் வரை எதுவும் சேமிக்கப்படாது.',
     step3Title: 'தொழில் எப்படி நடக்கிறது என்று பாருங்கள்', step3: 'விற்பனை, செலவு, கையிருப்பு, ஒவ்வொரு பொருளின் லாபம்.',
     exampleSold: 'குரோஷே பை', exampleSoldDetail: 'விற்றது · 2', exampleBought: 'நூல்', exampleBoughtDetail: 'வாங்கியது · 3 பந்து'
@@ -451,6 +477,15 @@ async function submit(form, action, messages = {}) {
 
 function productName(product) {
   return language === 'ta' && product.tamilName || product.name;
+}
+
+/** Whether this phone or computer asks for less movement. */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Fades from the old look of the whole page to the new one, where the browser can. */
+function fade(change) {
+  if (calm() || !document.startViewTransition) change();
+  else document.startViewTransition(change);
 }
 
 function drawTheme() {
@@ -615,7 +650,12 @@ function drawAccess() {
   $('accessTitle').textContent = t(resetting ? 'newPinTitle' : signingUp ? 'signUp' : 'logIn');
   $('accessButton').textContent = t(resetting ? 'save' : signingUp ? 'signUp' : 'logIn');
   $('pinLabel').textContent = t(resetting ? 'newPin' : signingUp ? 'pinSignUp' : 'pinLogIn');
-  $('switchAccess').textContent = t(resetting ? 'rememberPin' : signingUp ? 'haveAccount' : 'newHere');
+  $('accessTabs').hidden = resetting;
+  $('rememberPin').hidden = !resetting;
+  // The tabs already say which form this is, so the title is only read aloud.
+  $('accessTitle').classList.toggle('unseen', !resetting);
+  $('tabLogIn').setAttribute('aria-pressed', !signingUp);
+  $('tabSignUp').setAttribute('aria-pressed', signingUp);
 }
 
 /** Her business name heads every page once she is logged in. */
@@ -627,12 +667,22 @@ function drawBusiness() {
   $('badge').textContent = name ? [...new Intl.Segmenter('ta').segment(name)][0].segment.toUpperCase() : '';
 }
 
-/** Brings the login or sign-up form into view, ready to type in. */
+/** The front page tells her what the app does. Logging in and signing up have their own page. */
+function drawFront(entering) {
+  $('enter').hidden = !entering;
+  document.querySelectorAll('.front').forEach(part => part.hidden = entering);
+  $('welcome').classList.toggle('entering', entering);
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/** Opens the login or sign-up page, ready to type in. The phone's own Back returns to the front page. */
 function goToAccess(asNew) {
   signingUp = asNew;
   resetting = false;
+  notice();
   drawAccess();
-  $('enter').scrollIntoView();
+  drawFront(true);
+  if (!history.state?.entering) history.pushState({ entering: true }, '');
   $('access').elements[asNew ? 'name' : localStorage.getItem('mobile') ? 'pin' : 'mobile'].focus({ preventScroll: true });
 }
 
@@ -722,6 +772,7 @@ function signedOut() {
   translate();
   closeAsk();
   document.querySelector('nav').hidden = $('me').hidden = $('askOpen').hidden = true;
+  drawFront(false);
   show('welcome');
 }
 
@@ -1888,23 +1939,23 @@ $('collapse').onclick = () => {
   document.documentElement.dataset.menu = menu;
   drawMenu();
 };
-$('theme').onclick = () => {
+$('theme').onclick = () => fade(() => {
   const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('theme', theme);
   setTheme(theme);
-};
+});
 
 // Follows the device until she chooses for herself.
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
   if (!localStorage.getItem('theme')) setTheme(event.matches ? 'dark' : 'light');
 });
 
-$('language').onclick = () => {
+$('language').onclick = () => fade(() => {
   language = language === 'ta' ? 'en' : 'ta';
   localStorage.setItem('language', language);
   notice();
   translate();
-};
+});
 
 $('message').onsubmit = event => {
   event.preventDefault();
@@ -2466,23 +2517,45 @@ $('check').onsubmit = event => {
 };
 
 $('notice').onclick = hideNotice;
-$('goSignUp').onclick = () => goToAccess(true);
-$('goLogIn').onclick = () => goToAccess(false);
+$('goSignUp').onclick = $('heroSignUp').onclick = $('closingSignUp').onclick = () => goToAccess(true);
+$('goLogIn').onclick = $('heroLogIn').onclick = () => goToAccess(false);
+// The next part of the page. On a wide screen the steps are already in view, so that is the cards.
+$('seeMore').onclick = () => {
+  const steps = document.querySelector('.how');
+  (steps.getClientRects().length ? steps : $('more')).scrollIntoView();
+};
+$('leaveAccess').onclick = () => history.state?.entering ? history.back() : drawFront(false);
+addEventListener('popstate', event => {
+  if (document.body.dataset.view !== 'welcome') return;
+  notice();
+  $('access').reset();
+  signingUp = resetting = false;
+  drawAccess();
+  drawFront(Boolean(event.state?.entering));
+});
 
-$('switchAccess').onclick = () => {
-  // From choosing a new PIN, this goes back to logging in.
-  signingUp = !signingUp && !resetting;
-  resetting = false;
-  $('access').elements.pin.value = $('access').elements.code.value = '';
+/** Moves between logging in, signing up and choosing a new PIN. The card grows or shrinks to fit instead of jumping. */
+function switchAccess(asNew, forgot = false) {
+  if (asNew === signingUp && forgot === resetting) return;
+  const card = $('access');
+  const before = card.offsetHeight;
+  signingUp = asNew;
+  resetting = forgot;
+  card.elements.pin.value = card.elements.code.value = '';
   notice();
   drawAccess();
-};
+  if (calm()) return;
+  // A quick second tap starts from wherever the first had got to.
+  card.getAnimations().forEach(running => running.cancel());
+  card.animate([{ height: before + 'px', overflow: 'clip' }, { height: card.offsetHeight + 'px', overflow: 'clip' }],
+    { duration: 280, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+}
+
+$('tabLogIn').onclick = $('rememberPin').onclick = () => switchAccess(false);
+$('tabSignUp').onclick = () => switchAccess(true);
 
 $('forgotPin').onclick = () => {
-  resetting = true;
-  $('access').elements.pin.value = '';
-  notice();
-  drawAccess();
+  switchAccess(false, true);
   $('access').elements[localStorage.getItem('mobile') ? 'code' : 'mobile'].focus();
 };
 

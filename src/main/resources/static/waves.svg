@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="none">
+  <!-- Front page: soft waves. They stretch to fill the screen, and the lower edge is a wave too, so on a phone the page flows on below. -->
+  <defs>
+    <linearGradient id="a"><stop stop-color="#b58be8"/><stop offset="1" stop-color="#f3a6c8"/></linearGradient>
+    <linearGradient id="b"><stop stop-color="#8f5fd0"/><stop offset="1" stop-color="#ef8fb0"/></linearGradient>
+    <linearGradient id="c"><stop stop-color="#5f2a91"/><stop offset="1" stop-color="#c2508f"/></linearGradient>
+  </defs>
+  <path d="M0 210C260 90 460 120 760 230S1300 330 1600 120V520C1300 600 1000 600 700 550S200 500 0 550Z" fill="url(#a)" fill-opacity=".35"/>
+  <path d="M0 320C300 170 560 260 840 330S1340 380 1600 230V520C1300 600 1000 600 700 550S200 500 0 550Z" fill="url(#b)" fill-opacity=".45"/>
+  <path d="M0 420C320 300 620 390 900 430S1380 450 1600 350V520C1300 600 1000 600 700 550S200 500 0 550Z" fill="url(#c)" fill-opacity=".85"/>
+</svg>

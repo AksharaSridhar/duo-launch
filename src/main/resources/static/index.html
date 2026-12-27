@@ -76,6 +76,10 @@
   <div class="tools">
     <button id="theme" type="button"></button>
     <button id="language" type="button"></button>
+    <div id="start" class="front">
+      <button type="button" id="goLogIn" data-t="logIn"></button>
+      <button type="button" id="goSignUp" class="primary" data-t="signUp"></button>
+    </div>
   </div>
 
   <div class="content">
@@ -111,13 +115,15 @@
     </section>
 
     <main id="welcome" hidden>
+      <div class="first front">
       <section class="hero">
         <h2 data-t="headline"></h2>
         <p data-t="lead"></p>
-        <div class="actions">
-          <button type="button" id="goSignUp" class="primary" data-t="signUp"></button>
-          <button type="button" id="goLogIn" data-t="logIn"></button>
+        <div class="join">
+          <button type="button" id="heroLogIn" data-t="logIn"></button>
+          <button type="button" id="heroSignUp" class="primary" data-t="signUp"></button>
         </div>
+        <button type="button" id="seeMore"><span data-t="seeMore"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
       </section>
 
       <section class="how">
@@ -139,10 +145,71 @@
         </div>
       </section>
 
-      <section id="enter">
-        <form id="access" class="card">
-          <img src="logo.svg" alt="" width="64" height="64">
+      </div>
+
+      <section id="more" class="front">
+        <h2 data-t="gainsTitle"></h2>
+        <ul class="gains">
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10M7 8.5h10M7 4h3.5a4.2 4.2 0 0 1 0 8.5H7l7 7.5"/></svg>
+            <div><h3 data-t="gain1Title"></h3><p data-t="gain1"></p></div>
+          </li>
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>
+            <div><h3 data-t="gain2Title"></h3><p data-t="gain2"></p></div>
+          </li>
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5 8-5M15 18.5l2 2 4-4.5"/></svg>
+            <div><h3 data-t="gain3Title"></h3><p data-t="gain3"></p></div>
+          </li>
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9.5 8h5M9.5 12h5"/></svg>
+            <div><h3 data-t="gain4Title"></h3><p data-t="gain4"></p></div>
+          </li>
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-7l-4 4v-4H5zM9 9.5v2M12 8.5v4M15 9.5v2"/></svg>
+            <div><h3 data-t="gain5Title"></h3><p data-t="gain5"></p></div>
+          </li>
+          <li class="card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg>
+            <div><h3 data-t="gain6Title"></h3><p data-t="gain6"></p></div>
+          </li>
+        </ul>
+
+        <h2 data-t="kindsTitle"></h2>
+        <ul class="kinds">
+          <li data-t="kind1"></li>
+          <li data-t="kind2"></li>
+          <li data-t="kind3"></li>
+          <li data-t="kind4"></li>
+          <li data-t="kind5"></li>
+          <li data-t="kind6"></li>
+          <li data-t="kind7"></li>
+        </ul>
+
+        <div class="card trust">
+          <h2 data-t="trustTitle"></h2>
+          <ul>
+            <li data-t="trust1"></li>
+            <li data-t="trust2"></li>
+            <li data-t="trust3"></li>
+          </ul>
+        </div>
+
+        <div class="closing">
+          <h2 data-t="closing"></h2>
+          <button type="button" id="closingSignUp" class="primary" data-t="signUp"></button>
+        </div>
+      </section>
+
+      <section id="enter" hidden>
+        <button type="button" id="leaveAccess" class="plain" data-t="back"></button>
+        <form id="access" class="card" aria-labelledby="accessTitle">
           <h2 id="accessTitle"></h2>
+          <div id="accessTabs">
+            <button type="button" id="tabLogIn" data-t="logIn"></button>
+            <button type="button" id="tabSignUp" data-t="tabSignUp"></button>
+          </div>
           <div id="signUpOnly">
             <label><span data-t="yourName"></span><input name="name" maxlength="100" autocomplete="name" required></label>
             <label><span data-t="businessName"></span><input name="businessName" maxlength="100" autocomplete="organization" required></label>
@@ -155,10 +222,8 @@
           <label id="codeField" hidden><span data-t="codeLabel"></span><input name="code" inputmode="numeric" maxlength="20" autocomplete="off"><small data-t="codeHelp"></small></label>
           <label><span id="pinLabel"></span><input name="pin" type="password" inputmode="numeric" maxlength="6"></label>
           <button type="button" id="forgotPin" class="plain" data-t="forgotPin"></button>
-          <div class="actions">
-            <button type="button" id="switchAccess" class="plain"></button>
-            <button class="primary" id="accessButton"></button>
-          </div>
+          <button class="primary" id="accessButton"></button>
+          <button type="button" id="rememberPin" class="plain" data-t="rememberPin"></button>
           <small data-t="private"></small>
         </form>
       </section>
