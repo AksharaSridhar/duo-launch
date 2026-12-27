@@ -2264,7 +2264,7 @@ $('listen').onclick = () => {
   listenTo(weekReading());
 };
 
-const micPicture = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span>';
+const micPicture = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i class="bars"><b></b><b></b><b></b><b></b><b></b></i><span></span>';
 
 /** The microphones: one fills the box for a new record, one asks a question straight away, the rest are on the loan application. */
 const mics = [
@@ -2339,7 +2339,7 @@ async function speakInto(mic) {
   }
   speakingTo = mic;
   const chunks = [];
-  const loudest = listenForSpeech(stream);
+  const loudest = listenForSpeech(stream, moveBars(mic));
   const thisRecorder = recorder = new MediaRecorder(stream);
   thisRecorder.ondataavailable = event => event.data.size && chunks.push(event.data);
   thisRecorder.onstop = () => {
@@ -2364,8 +2364,21 @@ async function speakInto(mic) {
   drawMic();
 }
 
+/** Sound bars that follow her voice, on microphones that have them: the newest sound on the right, older ones moving left. */
+function moveBars(mic) {
+  const sounds = [0, 0, 0, 0, 0];
+  let peak = .04;
+  return loudness => {
+    sounds.shift();
+    // Measured against her own loudest, so the bars move as much for a quiet voice as for a loud one.
+    peak = Math.max(loudness, peak * .99, .04);
+    sounds.push((loudness / peak) ** 1.6);
+    $(mic.button)?.querySelectorAll('.bars b').forEach((bar, i) => bar.style.setProperty('--sound', sounds[i].toFixed(2)));
+  };
+}
+
 /** Keeps the loudest moment of the recording. `stop()` returns it, from 0 for silence to about 1. */
-function listenForSpeech(stream) {
+function listenForSpeech(stream, hear) {
   const context = new AudioContext();
   const analyser = context.createAnalyser();
   context.createMediaStreamSource(stream).connect(analyser);
@@ -2373,8 +2386,10 @@ function listenForSpeech(stream) {
   let loudest = 0;
   const timer = setInterval(() => {
     analyser.getFloatTimeDomainData(samples);
-    loudest = Math.max(loudest, Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length));
-  }, 50);
+    const loudness = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
+    loudest = Math.max(loudest, loudness);
+    hear(loudness);
+  }, 80);
   return { stop() { clearInterval(timer); context.close(); return loudest; } };
 }
 

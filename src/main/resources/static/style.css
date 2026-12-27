@@ -448,9 +448,28 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #applyFields .spoken { position: relative; align-self: start; min-width: 0; }
 #applyFields .spoken :is(input, textarea) { display: block; padding-right: 3.25rem; resize: none; }
 #applyFields .spoken:has(.mic[hidden]) :is(input, textarea) { padding-right: .85rem; }
-#applyFields .spoken:has(.mic:not([data-state="idle"])) :is(input, textarea) { padding-right: 10rem; }
+#applyFields .spoken:has(.mic:not([data-state="idle"])) :is(input, textarea) { padding-right: 11.5rem; }
+/* The example would show through beside Stop. */
+#applyFields .spoken:has(.mic:not([data-state="idle"])) ::placeholder { color: transparent; }
 #applyFields .mic { position: absolute; right: .25rem; bottom: .25rem; min-height: 0; height: 2.25rem; margin: 0; padding: 0 .85rem; border-color: transparent; }
 #applyFields .mic[data-state="idle"] { width: 2.25rem; padding: 0; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--main) 20%, transparent); }
+/* While she speaks, bars that follow her voice take the microphone's place, and the box glows. They ripple while the words come. */
+.bars { display: none; align-items: center; gap: .16rem; height: 1.3rem; }
+.bars b { width: .2rem; height: calc(.25rem + 1.05rem * var(--sound, 0)); border-radius: 99rem; background: currentColor; }
+#applyFields .mic:is([data-state="recording"], [data-state="writing"]) { svg { display: none; } .bars { display: flex; } }
+#applyFields .spoken:has(.mic.recording) :is(input, textarea) { border-color: #c2185b; box-shadow: 0 0 0 .2rem rgb(194 24 91 / .16); }
+@media (prefers-reduced-motion: no-preference) {
+  .bars b { transition: height .1s linear; }
+  #applyFields .spoken :is(input, textarea) { transition: border-color .2s, box-shadow .2s; }
+  #applyFields .mic.recording { animation: open .22s ease-out; transform-origin: right; }
+  #applyFields .mic[data-state="writing"] .bars b { animation: ripple .9s ease-in-out infinite; }
+  #applyFields .mic[data-state="writing"] .bars b:nth-child(2) { animation-delay: .1s; }
+  #applyFields .mic[data-state="writing"] .bars b:nth-child(3) { animation-delay: .2s; }
+  #applyFields .mic[data-state="writing"] .bars b:nth-child(4) { animation-delay: .3s; }
+  #applyFields .mic[data-state="writing"] .bars b:nth-child(5) { animation-delay: .4s; }
+}
+@keyframes open { from { opacity: .4; transform: scaleX(.3); } }
+@keyframes ripple { 0%, 100% { height: .25rem; } 50% { height: 1rem; } }
 /* Easier to tap than it looks. */
 #applyFields .mic::after { content: ""; position: absolute; inset: -.3rem; }
 #applyFields .mic[data-state="idle"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
