@@ -49,7 +49,7 @@ class AssistedEntryParserTests {
 	void theModelIsNotAskedAboutReturns() {
 		answers(line("SALE", "Murukku", 2, 0, "Lakshmi", 0, false));
 		assertThat(read("Lakshmi returned 2 murukku")).singleElement()
-			.satisfies(draft -> assertThat(draft.type()).isNull());
+			.satisfies(draft -> assertThat(draft.type()).isEqualTo(EntryType.RETURN));
 		assertThat(asked).isZero();
 	}
 

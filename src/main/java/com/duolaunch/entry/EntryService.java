@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -67,10 +68,20 @@ public class EntryService {
 			return new Unpaid(id, productId, item, quantity, unit, date, amount);
 		}
 
+		/** After some of it came back. If all of it did and money is still owed, it keeps its count. */
+		Unpaid less(BigDecimal returned) {
+			BigDecimal left = quantity.subtract(returned);
+			return left.signum() > 0 ? new Unpaid(id, productId, item, left, unit, date, owed) : this;
+		}
+
 	}
 
-	/** What a customer bought in a day. Due is what is left after every payment so far, and paid is the rest. */
-	public record Bill(Long number, LocalDate date, String customer, List<BillLine> lines, BigDecimal total,
+	/**
+	 * What a customer bought in a day, and what of it came back since. The total is without what came back. Due is
+	 * what is left after every payment so far, and paid is the rest.
+	 */
+	public record Bill(Long number, LocalDate date, String customer, List<BillLine> lines, List<BillLine> returned,
+			BigDecimal total,
 			BigDecimal paid, BigDecimal due) {
 	}
 
@@ -84,10 +95,11 @@ public class EntryService {
 
 	/**
 	 * A week of her business. Profit is what she sold for less what those things cost her to make; spending is
-	 * everything she paid out. Collected is money customers paid back for earlier sales.
+	 * everything she paid out. Collected is money customers paid back for earlier sales. Sales and profit are after
+	 * taking off returned, the worth of what came back.
 	 */
 	public record Week(LocalDate from, LocalDate to, BigDecimal sales, BigDecimal spending, BigDecimal profit,
-			BigDecimal collected, BigDecimal toCollect, BigDecimal salesBefore, List<Day> days, List<Seller> best,
+			BigDecimal collected, BigDecimal toCollect, BigDecimal returned, BigDecimal salesBefore, List<Day> days, List<Seller> best,
 			WeekInWords words) {
 	}
 
@@ -113,8 +125,8 @@ public class EntryService {
 
 	}
 
-	/** What went in and out over some days. Profit is on what she sold, as in {@link Week}. */
-	public record Totals(BigDecimal sales, BigDecimal spending, BigDecimal profit, List<Item> sold,
+	/** What went in and out over some days. Sales, profit and returned are as in {@link Week}. */
+	public record Totals(BigDecimal sales, BigDecimal spending, BigDecimal profit, BigDecimal returned, List<Item> sold,
 			List<Seller> bought) {
 	}
 
@@ -127,16 +139,32 @@ public class EntryService {
 
 	public List<DraftEntry> understand(Long ownerId, String text) {
 		List<DraftEntry> drafts = parser.parse(text, products.findByOwnerIdOrderByName(ownerId));
-		if (drafts.stream().noneMatch(draft -> draft.type() == EntryType.PAYMENT && draft.customer() != null)) {
+		if (drafts.stream().noneMatch(draft -> draft.type() == EntryType.RETURN
+				|| draft.type() == EntryType.PAYMENT && draft.customer() != null)) {
 			return drafts;
 		}
 		// She may say "Devi" for someone her records call "தேவி".
 		Balances balances = balances(ownerId);
 		return drafts.stream().map(draft -> {
-			Balance payer = draft.type() == EntryType.PAYMENT && draft.customer() != null ? balances.of(draft.customer())
-					: null;
-			return payer == null ? draft : draft.from(payer.name);
+			Balance known = draft.customer() == null ? null : balances.of(draft.customer());
+			if (draft.type() == EntryType.RETURN) {
+				return draft.returned(known == null ? draft.customer() : known.name,
+						draft.amount() != null ? draft.amount() : worth(ownerId, draft, known));
+			}
+			return known == null || draft.type() != EntryType.PAYMENT ? draft : draft.from(known.name);
 		}).toList();
+	}
+
+	/** What came back is worth what this customer last paid for one, or else her price. */
+	private BigDecimal worth(Long ownerId, DraftEntry draft, Balance customer) {
+		if (draft.productId() == null || draft.quantity() == null) {
+			return null;
+		}
+		return Optional.ofNullable(customer)
+			.flatMap(known -> known.lastPrice(draft.productId()))
+			.or(() -> products.findByIdAndOwnerId(draft.productId(), ownerId).map(Product::getPrice))
+			.map(price -> price.multiply(draft.quantity()).setScale(2, RoundingMode.HALF_UP))
+			.orElse(null);
 	}
 
 	/** Saves every line or none of them. */
@@ -167,13 +195,14 @@ public class EntryService {
 				case PURCHASE -> purchase(owner, line, date, originalText);
 				case PAYMENT -> payment(owner, line, date, originalText, balances);
 				case SALE, MADE -> stockEntry(owner, line, date, originalText, !history);
+				case RETURN -> returned(owner, line, date, originalText, !history, balances);
 			};
 			if (history) {
 				entry.leaveStockAlone();
 			}
 			saved.add(entries.save(entry));
 			// A payment has already been taken off, when it was checked.
-			if (entry.getCustomer() != null && entry.getType() == EntryType.SALE) {
+			if (entry.getCustomer() != null && entry.getType() != EntryType.PAYMENT) {
 				balances.record(entry);
 			}
 		}
@@ -186,6 +215,8 @@ public class EntryService {
 		LedgerEntry entry = find(ownerId, entryId);
 		require((line.type() == EntryType.PAYMENT) == (entry.getType() == EntryType.PAYMENT),
 				"A payment can't become something else");
+		require((line.type() == EntryType.RETURN) == (entry.getType() == EntryType.RETURN),
+				"A return can't become something else");
 		LocalDate today = LocalDate.now(INDIA);
 		LocalDate date = line.entryDate() == null ? entry.getEntryDate() : line.entryDate();
 		require(date.equals(entry.getEntryDate()) || !date.isAfter(today) && !date.isBefore(today.minusDays(31)),
@@ -195,6 +226,7 @@ public class EntryService {
 			case PURCHASE -> purchase(owner, line, date, null);
 			case PAYMENT -> payment(owner, line, date, null, balances(ownerId, entryId));
 			case SALE, MADE -> stockEntry(owner, line, date, null, entry.isCountedInStock());
+			case RETURN -> returned(owner, line, date, null, entry.isCountedInStock(), balances(ownerId, entryId));
 		};
 		entry.undoStock();
 		entry.correct(corrected);
@@ -215,14 +247,14 @@ public class EntryService {
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 
-	/** Refuses a change that would leave a customer having paid more than they owed at the time. */
+	/** Refuses a change that would leave a customer having paid, or been let off, more than they owed at the time. */
 	private void requirePaymentsStillFit(Long ownerId) {
 		Balances balances = new Balances();
 		for (LedgerEntry entry : entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)) {
 			balances.record(entry);
 			if (balances.of(entry.getCustomer()).amount.signum() < 0) {
 				throw new ResponseStatusException(HttpStatus.CONFLICT,
-						entry.getCustomer() + " has already paid towards this. Correct that payment first");
+						entry.getCustomer() + " has already paid towards this or returned it. Correct that first");
 			}
 		}
 	}
@@ -277,12 +309,17 @@ public class EntryService {
 				.map(Unpaid::owed)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 		}
-		BigDecimal total = sales.stream().map(LedgerEntry::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+		List<BillLine> returned = customer == null ? List.of()
+				: sales.stream().flatMap(sale -> balances.of(customer).returned(sale.getId())).toList();
+		BigDecimal total = sales.stream()
+			.map(LedgerEntry::getAmount)
+			.reduce(BigDecimal.ZERO, BigDecimal::add)
+			.subtract(returned.stream().map(BillLine::amount).reduce(BigDecimal.ZERO, BigDecimal::add));
 		return new Bill(sales.getFirst().getId(), chosen.getEntryDate(), customer,
 				sales.stream()
 					.map(sale -> new BillLine(sale.getItemName(), sale.getQuantity(), sale.getUnit(), sale.getAmount()))
 					.toList(),
-				total, total.subtract(due), due);
+				returned, total, total.subtract(due), due);
 	}
 
 	/** Goes through the customer's sales and payments again, up to this payment, to see what it paid for. */
@@ -302,7 +339,7 @@ public class EntryService {
 				balances.of(payment.getCustomer()).amount);
 	}
 
-	/** What each customer owes: what she didn't pay for sales, less what she paid since. */
+	/** What each customer owes: what they didn't pay for sales, less what they paid or returned since. */
 	private Balances balances(Long ownerId) {
 		return balances(ownerId, null);
 	}
@@ -330,7 +367,7 @@ public class EntryService {
 			return byCustomer.get(names.key(customer));
 		}
 
-		/** Adds a sale or takes off a payment, and returns what a payment cleared. */
+		/** Adds a sale, or takes off a payment or a return, and gives back what a payment cleared. */
 		List<Unpaid> record(LedgerEntry entry) {
 			Balance balance = byCustomer.computeIfAbsent(names.key(entry.getCustomer()),
 					name -> new Balance(entry.getCustomer()));
@@ -349,6 +386,9 @@ public class EntryService {
 
 		private final List<Unpaid> open = new ArrayList<>();
 
+		/** Everything they bought, oldest first. */
+		private final List<Kept> bought = new ArrayList<>();
+
 		Balance(String name) {
 			this.name = name;
 		}
@@ -358,12 +398,81 @@ public class EntryService {
 			open.add(sale);
 		}
 
-		/** Adds a sale or takes off a payment, and returns what a payment cleared. */
+		/** Adds a sale, or takes off a payment or a return, and gives back what a payment cleared. */
 		List<Unpaid> record(LedgerEntry entry) {
-			if (entry.getType() == EntryType.SALE && entry.getOwed() != null) {
-				owe(Unpaid.of(entry));
+			if (entry.getType() == EntryType.SALE) {
+				bought.add(new Kept(entry));
+				if (entry.getOwed() != null) {
+					owe(Unpaid.of(entry));
+				}
+			}
+			if (entry.getType() == EntryType.RETURN) {
+				takeBack(entry);
 			}
 			return entry.getType() == EntryType.PAYMENT ? pay(entry.getAmount()) : List.of();
+		}
+
+		/** What they paid for one of these the last time, unless she gave it away. */
+		Optional<BigDecimal> lastPrice(Long productId) {
+			return bought.reversed()
+				.stream()
+				.map(kept -> kept.sale)
+				.filter(sale -> productId.equals(sale.getProductId()) && sale.getAmount().signum() > 0)
+				.findFirst()
+				.map(sale -> sale.getAmount().divide(sale.getQuantity(), 2, RoundingMode.HALF_UP));
+		}
+
+		/** What came back of one sale, for its bill. */
+		Stream<BillLine> returned(Long saleId) {
+			return bought.stream().filter(kept -> kept.sale.getId().equals(saleId)).flatMap(kept -> kept.returned.stream());
+		}
+
+		/**
+		 * Counts a return against the latest sales of the same thing. What it takes off their debt comes off those
+		 * sales first, then off the oldest, as a payment does.
+		 */
+		private void takeBack(LedgerEntry entry) {
+			BigDecimal count = entry.getQuantity();
+			BigDecimal worth = entry.getAmount();
+			BigDecimal debt = entry.getTakenOff();
+			for (Kept kept : bought.reversed()) {
+				if (count.signum() == 0) {
+					break;
+				}
+				if (entry.getProductId() == null || !entry.getProductId().equals(kept.sale.getProductId())
+						|| kept.quantity.signum() == 0) {
+					continue;
+				}
+				BigDecimal some = count.min(kept.quantity);
+				BigDecimal value = (some.compareTo(count) == 0 ? worth
+						: worth.multiply(some).divide(count, 2, RoundingMode.HALF_UP)).min(kept.amount);
+				kept.quantity = kept.quantity.subtract(some);
+				kept.amount = kept.amount.subtract(value);
+				kept.returned.add(new BillLine(entry.getItemName(), some, entry.getUnit(), value));
+				count = count.subtract(some);
+				worth = worth.subtract(value);
+				debt = debt.subtract(clear(kept.sale.getId(), some, value.min(debt)));
+			}
+			pay(debt);
+		}
+
+		/** Takes up to this much off what is owed for one sale, and says how much that was. */
+		private BigDecimal clear(Long saleId, BigDecimal count, BigDecimal most) {
+			for (int i = 0; i < open.size(); i++) {
+				Unpaid sale = open.get(i);
+				if (sale.id().equals(saleId)) {
+					BigDecimal off = most.min(sale.owed());
+					amount = amount.subtract(off);
+					if (off.compareTo(sale.owed()) == 0) {
+						open.remove(i);
+					}
+					else {
+						open.set(i, sale.with(sale.owed().subtract(off)).less(count));
+					}
+					return off;
+				}
+			}
+			return BigDecimal.ZERO;
 		}
 
 		/** Clears the oldest unpaid sales first, and returns how much of each this paid. */
@@ -387,6 +496,25 @@ public class EntryService {
 
 	}
 
+	/** How much of a sale the customer still has, and what came back. */
+	private static final class Kept {
+
+		private final LedgerEntry sale;
+
+		private BigDecimal quantity;
+
+		private BigDecimal amount;
+
+		private final List<BillLine> returned = new ArrayList<>();
+
+		Kept(LedgerEntry sale) {
+			this.sale = sale;
+			this.quantity = sale.getQuantity();
+			this.amount = sale.getAmount();
+		}
+
+	}
+
 	private static LedgerEntry payment(Account owner, EntryController.Line line, LocalDate date, String originalText,
 			Balances balances) {
 		require(line.customer() != null && !line.customer().isBlank(), "Say who paid");
@@ -405,13 +533,14 @@ public class EntryService {
 		LocalDate from = to.minusDays(6);
 		List<LedgerEntry> fortnight = entries.findByOwnerIdAndEntryDateBetween(ownerId, from.minusDays(7), to);
 		BigDecimal salesBefore = fortnight.stream()
-			.filter(entry -> entry.getType() == EntryType.SALE && entry.getEntryDate().isBefore(from))
-			.map(LedgerEntry::getAmount)
+			.filter(entry -> entry.getEntryDate().isBefore(from))
+			.map(LedgerEntry::sales)
 			.reduce(BigDecimal.ZERO, BigDecimal::add);
 		List<LedgerEntry> week = fortnight.stream().filter(entry -> !entry.getEntryDate().isBefore(from)).toList();
 
 		BigDecimal profit = BigDecimal.ZERO;
 		BigDecimal collected = BigDecimal.ZERO;
+		BigDecimal returned = BigDecimal.ZERO;
 		Map<LocalDate, BigDecimal[]> byDay = new LinkedHashMap<>();
 		for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
 			byDay.put(date, new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO });
@@ -420,13 +549,11 @@ public class EntryService {
 		for (LedgerEntry entry : week) {
 			BigDecimal[] day = byDay.get(entry.getEntryDate());
 			switch (entry.getType()) {
-				case SALE -> {
-					day[0] = day[0].add(entry.getAmount());
-					BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
-							: entry.getUnitCost().multiply(entry.getQuantity());
-					profit = profit.add(entry.getAmount()).subtract(cost);
-					sellers.merge(entry.getItemName(), new Seller(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount()),
-							(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+				case SALE, RETURN -> {
+					day[0] = day[0].add(entry.sales());
+					profit = profit.add(entry.profit());
+					returned = entry.getType() == EntryType.RETURN ? returned.add(entry.getAmount()) : returned;
+					addSeller(sellers, entry);
 				}
 				case PURCHASE -> day[1] = day[1].add(entry.getAmount());
 				case PAYMENT -> collected = collected.add(entry.getAmount());
@@ -441,27 +568,40 @@ public class EntryService {
 		BigDecimal sales = days.stream().map(Day::sales).reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal spending = days.stream().map(Day::spending).reduce(BigDecimal.ZERO, BigDecimal::add);
 		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-		List<Seller> best = sellers.values()
+		List<Seller> best = best(sellers);
+		WeekInWords words = WeekInWords.of(sales, returned, salesBefore, spending, profit, collected, toCollect, best,
+				products.findByOwnerIdOrderByName(ownerId));
+		return new Week(from, to, sales, spending, profit, collected, toCollect, returned, salesBefore, days, best,
+				words);
+	}
+
+	/** Adds a sale to what each thing brought in, or takes a return off it. */
+	private static void addSeller(Map<String, Seller> sellers, LedgerEntry entry) {
+		sellers.merge(entry.getItemName(),
+				new Seller(entry.getProductId(), entry.getItemName(), entry.sold(), entry.sales()),
+				(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+	}
+
+	/** The three that brought in the most, leaving out what all came back. */
+	private static List<Seller> best(Map<String, Seller> sellers) {
+		return sellers.values()
 			.stream()
+			.filter(seller -> seller.quantity().signum() > 0)
 			.sorted(Comparator.comparing(Seller::amount).reversed())
 			.limit(3)
 			.toList();
-		WeekInWords words = WeekInWords.of(sales, salesBefore, spending, profit, collected, toCollect, best,
-				products.findByOwnerIdOrderByName(ownerId));
-		return new Week(from, to, sales, spending, profit, collected, toCollect, salesBefore, days, best, words);
 	}
 
 	/** Between two days, both included. The biggest amounts come first. */
 	public Totals totals(Long ownerId, LocalDate from, LocalDate to) {
+		BigDecimal returned = BigDecimal.ZERO;
 		Map<Object, Item> sold = new LinkedHashMap<>();
 		Map<String, Seller> bought = new LinkedHashMap<>();
 		for (LedgerEntry entry : entries.findByOwnerIdAndEntryDateBetween(ownerId, from, to)) {
-			if (entry.getType() == EntryType.SALE) {
-				BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
-						: entry.getUnitCost().multiply(entry.getQuantity());
+			if (entry.getType() == EntryType.SALE || entry.getType() == EntryType.RETURN) {
+				returned = entry.getType() == EntryType.RETURN ? returned.add(entry.getAmount()) : returned;
 				sold.merge(entry.getProductId() == null ? entry.getItemName() : entry.getProductId(),
-						new Item(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount(),
-								entry.getAmount().subtract(cost)),
+						new Item(entry.getProductId(), entry.getItemName(), entry.sold(), entry.sales(), entry.profit()),
 						(a, b) -> new Item(a.productId(), b.name(), a.quantity().add(b.quantity()),
 								a.amount().add(b.amount()), a.profit().add(b.profit())));
 			}
@@ -475,7 +615,8 @@ public class EntryService {
 		List<Seller> spent = bought.values().stream().sorted(Comparator.comparing(Seller::amount).reversed()).toList();
 		return new Totals(items.stream().map(Item::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
 				spent.stream().map(Seller::amount).reduce(BigDecimal.ZERO, BigDecimal::add),
-				items.stream().map(Item::profit).reduce(BigDecimal.ZERO, BigDecimal::add), items, spent);
+				items.stream().map(Item::profit).reduce(BigDecimal.ZERO, BigDecimal::add), returned,
+				items.stream().filter(item -> item.quantity().signum() > 0).toList(), spent);
 	}
 
 	/** The customer named anywhere in what she said, and what they owe, which may be nothing. */
@@ -507,13 +648,10 @@ public class EntryService {
 		Map<String, Seller> sellers = new LinkedHashMap<>();
 		for (LedgerEntry entry : entries.findByOwnerIdAndEntryDateBetween(ownerId, first.atDay(1), to)) {
 			BigDecimal[] month = byMonth.get(YearMonth.from(entry.getEntryDate()));
-			if (entry.getType() == EntryType.SALE) {
-				BigDecimal cost = entry.getUnitCost() == null ? BigDecimal.ZERO
-						: entry.getUnitCost().multiply(entry.getQuantity());
-				month[0] = month[0].add(entry.getAmount());
-				month[2] = month[2].add(entry.getAmount()).subtract(cost);
-				sellers.merge(entry.getItemName(), new Seller(entry.getProductId(), entry.getItemName(), entry.getQuantity(), entry.getAmount()),
-						(a, b) -> new Seller(a.productId(), a.name(), a.quantity().add(b.quantity()), a.amount().add(b.amount())));
+			if (entry.getType() == EntryType.SALE || entry.getType() == EntryType.RETURN) {
+				month[0] = month[0].add(entry.sales());
+				month[2] = month[2].add(entry.profit());
+				addSeller(sellers, entry);
 			}
 			else if (entry.getType() == EntryType.PURCHASE) {
 				month[1] = month[1].add(entry.getAmount());
@@ -548,11 +686,7 @@ public class EntryService {
 			}
 		}
 		BigDecimal toCollect = owed(ownerId).stream().map(Owed::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
-		List<Seller> best = sellers.values()
-			.stream()
-			.sorted(Comparator.comparing(Seller::amount).reversed())
-			.limit(3)
-			.toList();
+		List<Seller> best = best(sellers);
 		return new Summary(first.atDay(1), to, firstRecord, months, total, average, averaged.size(), stockValue,
 				stockCount, toCollect, best, full.isEmpty() ? null : average.sales().multiply(BigDecimal.valueOf(12)));
 	}
@@ -565,8 +699,29 @@ public class EntryService {
 
 	public Today today(Long ownerId) {
 		LocalDate today = LocalDate.now(INDIA);
-		return new Today(entries.totalAmount(ownerId, EntryType.SALE, today),
+		return new Today(
+				entries.totalAmount(ownerId, EntryType.SALE, today)
+					.subtract(entries.totalAmount(ownerId, EntryType.RETURN, today)),
 				entries.totalAmount(ownerId, EntryType.PURCHASE, today));
+	}
+
+	/** What it is worth comes off what the customer owes first. She gives back the rest in money. */
+	private LedgerEntry returned(Account owner, EntryController.Line line, LocalDate date, String originalText,
+			boolean changeStock, Balances balances) {
+		require(line.productId() != null, "Choose a product");
+		require(line.quantity() != null, "Enter how many");
+		require(line.amount() != null, "Enter what it was worth");
+		Product product = products.findByIdAndOwnerId(line.productId(), owner.getId())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product not found"));
+		boolean restocked = !Boolean.FALSE.equals(line.restocked());
+		if (changeStock && restocked) {
+			product.changeStock(line.quantity());
+		}
+		String customer = line.customer() == null || line.customer().isBlank() ? null : line.customer().strip();
+		Balance balance = customer == null ? null : balances.of(customer);
+		BigDecimal takenOff = balance == null ? BigDecimal.ZERO : line.amount().min(balance.amount.max(BigDecimal.ZERO));
+		return LedgerEntry.returned(owner, product, line.quantity(), line.unit(), line.amount(),
+				balance == null ? customer : balance.name, takenOff, restocked, date, originalText);
 	}
 
 	private static LedgerEntry purchase(Account owner, EntryController.Line line, LocalDate date,

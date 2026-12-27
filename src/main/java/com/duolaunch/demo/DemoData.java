@@ -178,6 +178,8 @@ class DemoData implements ApplicationRunner {
 		days.on(1, "Devi 3 bags vaanginaa ₹1350, innum ₹600 tharala; baby cap ₹300")
 			.sold("bag", 3, 1350, "Devi", 600)
 			.sold("cap", 1, 300);
+		// It comes off what Devi owes, and her bill shows it.
+		days.on(1, "தேவி ஒரு பை திருப்பி கொடுத்தா").returned("bag", 1, 450, "Devi");
 		days.on(0, "4 கீ செயின் 320 ரூபாய்க்கு வித்தேன், பிரியா 200 கொடுத்தா, நூல் 120 ரூபாய்")
 			.sold("chain", 4, 320)
 			.paid("Priya", 200)
@@ -233,7 +235,7 @@ class DemoData implements ApplicationRunner {
 
 		Days made(String product, int quantity) {
 			return add(new Line(EntryType.MADE, ids.get(product), null, BigDecimal.valueOf(quantity), null, null, null,
-					null, date));
+					null, date, null));
 		}
 
 		Days sold(String product, int quantity, int amount) {
@@ -242,16 +244,22 @@ class DemoData implements ApplicationRunner {
 
 		Days sold(String product, int quantity, int amount, String customer, int owed) {
 			return add(new Line(EntryType.SALE, ids.get(product), null, BigDecimal.valueOf(quantity), null,
-					BigDecimal.valueOf(amount), customer, owed > 0 ? BigDecimal.valueOf(owed) : null, date));
+					BigDecimal.valueOf(amount), customer, owed > 0 ? BigDecimal.valueOf(owed) : null, date, null));
 		}
 
 		Days spent(String item, int amount) {
-			return add(new Line(EntryType.PURCHASE, null, item, null, null, BigDecimal.valueOf(amount), null, null, date));
+			return add(new Line(EntryType.PURCHASE, null, item, null, null, BigDecimal.valueOf(amount), null, null, date,
+					null));
 		}
 
 		Days paid(String customer, int amount) {
 			return add(new Line(EntryType.PAYMENT, null, null, null, null, BigDecimal.valueOf(amount), customer, null,
-					date));
+					date, null));
+		}
+
+		Days returned(String product, int quantity, int amount, String customer) {
+			return add(new Line(EntryType.RETURN, ids.get(product), null, BigDecimal.valueOf(quantity), null,
+					BigDecimal.valueOf(amount), customer, null, date, true));
 		}
 
 		private Days add(Line line) {

@@ -236,6 +236,76 @@ class DuoLaunchApplicationTests {
 		mvc.perform(get(devi).session(signUp("9123456780"))).andExpect(status().isNotFound());
 	}
 
+	/** She sells 3 at ₹25 on credit and an older one at ₹30, then 2 of the 3 come back. */
+	@Test
+	void takesAReturnOffSalesStockAndWhatIsOwed() throws Exception {
+		send(lakshmi, put("/api/products/" + murukku), "{\"name\":\"Murukku\",\"price\":30,\"cost\":20,\"stock\":15}")
+			.andExpect(status().isOk());
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"SALE","productId":%1$d,"quantity":1,"amount":30,"customer":"Devi","owed":30,"entryDate":"%2$s"},
+				{"type":"SALE","productId":%1$d,"quantity":3,"amount":75,"customer":"Devi","owed":40}]}"""
+			.formatted(murukku, LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(2))).andExpect(status().isCreated());
+		long sale = entries.findAll().stream().mapToLong(entry -> entry.getId()).max().orElseThrow();
+
+		// Worth what Devi paid, not today's price.
+		send(lakshmi, post("/api/entries/understand"), "{\"text\":\"devi returned 2 murukku\"}")
+			.andExpect(jsonPath("$[0].type").value("RETURN"))
+			.andExpect(jsonPath("$[0].customer").value("Devi"))
+			.andExpect(jsonPath("$[0].amount").value(50))
+			.andExpect(jsonPath("$[0].problems").isEmpty());
+		String back = """
+				{"lines":[{"type":"RETURN","productId":%d,"quantity":2,"amount":50,"customer":"devi","restocked":%s}]}""";
+		send(lakshmi, post("/api/entries"), back.formatted(murukku, true)).andExpect(status().isCreated())
+			.andExpect(jsonPath("$[0].takenOff").value(50));
+		stockIs(13);
+		// The sale it came from is cleared first, then the older one.
+		mvc.perform(get("/api/entries/owed").session(lakshmi))
+			.andExpect(jsonPath("$[0].amount").value(20))
+			.andExpect(jsonPath("$[0].sales.length()").value(1))
+			.andExpect(jsonPath("$[0].sales[0].owed").value(20));
+		mvc.perform(get("/api/entries/" + sale + "/bill").session(lakshmi))
+			.andExpect(jsonPath("$.returned[0].quantity").value(2))
+			.andExpect(jsonPath("$.returned[0].amount").value(50))
+			.andExpect(jsonPath("$.total").value(25))
+			.andExpect(jsonPath("$.paid").value(25))
+			.andExpect(jsonPath("$.due").value(0));
+		mvc.perform(get("/api/entries/today").session(lakshmi)).andExpect(jsonPath("$.sales").value(25));
+		mvc.perform(get("/api/entries/week").session(lakshmi))
+			.andExpect(jsonPath("$.sales").value(55))
+			.andExpect(jsonPath("$.returned").value(50))
+			.andExpect(jsonPath("$.profit").value(15))
+			.andExpect(jsonPath("$.best[0].quantity").value(2));
+		mvc.perform(get("/api/entries/summary?months=3").session(lakshmi))
+			.andExpect(jsonPath("$.total.sales").value(55))
+			.andExpect(jsonPath("$.total.profit").value(15));
+
+		// Damaged instead: nothing goes into stock, and what it cost to make is lost.
+		long id = entries.findAll().stream().mapToLong(entry -> entry.getId()).max().orElseThrow();
+		String line = back.formatted(murukku, false).replaceAll("^\\{\"lines\":\\[|]}$", "");
+		send(lakshmi, put("/api/entries/" + id), line).andExpect(status().isOk())
+			.andExpect(jsonPath("$.takenOff").value(50));
+		stockIs(11);
+		mvc.perform(get("/api/entries/week").session(lakshmi)).andExpect(jsonPath("$.profit").value(-25));
+
+		// More than is owed: the rest is money to give back.
+		send(lakshmi, post("/api/entries"), """
+				{"lines":[{"type":"RETURN","productId":%d,"quantity":1,"amount":30,"customer":"Devi"}]}""".formatted(murukku))
+			.andExpect(jsonPath("$[0].takenOff").value(20))
+			.andExpect(jsonPath("$[0].restocked").value(true));
+		mvc.perform(get("/api/entries/owed").session(lakshmi)).andExpect(jsonPath("$").isEmpty());
+
+		// The sale it was taken off can't go first, and a return stays a return.
+		send(lakshmi, delete("/api/entries/" + sale), "").andExpect(status().isConflict());
+		send(lakshmi, put("/api/entries/" + id), line.replace("RETURN", "SALE")).andExpect(status().isBadRequest());
+		send(lakshmi, delete("/api/entries/" + id), "").andExpect(status().isNoContent());
+		stockIs(12);
+		mvc.perform(get("/api/entries/owed").session(lakshmi)).andExpect(jsonPath("$[0].amount").value(50));
+	}
+
+	private void stockIs(int stock) throws Exception {
+		mvc.perform(get("/api/products").session(lakshmi)).andExpect(jsonPath("$[0].stock").value(stock));
+	}
+
 	@Test
 	void givesAReceiptForEachPayment() throws Exception {
 		send(lakshmi, post("/api/entries"), """

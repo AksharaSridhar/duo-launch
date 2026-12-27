@@ -126,8 +126,22 @@ public class RuleBasedEntryParser implements EntryParser {
 			+ "|குடுத்தா\\S*|தந்தா\\S*|கொடுத்தாங்க|k[ou]d?uth?aa\\S*|k[ou]duthanga\\S*|thandhaa\\S*");
 
 	/** Something given back: "Lakshmi returned 2 murukku", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா". */
-	private static final Pattern GIVEN_BACK = Pattern.compile("\\breturn(?:ed|s)?\\b|\\b(?:brought|gave|sent)\\b.*\\bback\\b"
-			+ "|\\bthiruppi\\b.*\\bk[ou]d|\\bthirumba k[ou]d|திருப்பி.*(?:கொடு|குடு|தந்)|திரும்ப(?:க்)? (?:கொடு|குடு|தந்)");
+	private static final Pattern GIVEN_BACK = Pattern.compile("\\breturn(?:ed|s)?\\b"
+			+ "|\\b(?:brought|gave|sent|took|got)\\b.*\\bback\\b|\\bcame back\\b(?=\\s+from\\b|\\s*$)"
+			+ "|\\bthiruppi\\b.*\\b(?:k[ou]d|than|anup)|\\bthirumba k[ou]d"
+			+ "|திருப்பி.*(?:கொடு|குடு|தந்|அனுப்)|திரும்ப(?:க்)? (?:கொடு|குடு|தந்)|ரிட்டர்ன்|ரிட்டன்");
+
+	private static final Pattern BACK_FROM = Pattern.compile("\\bfrom (\\p{L}[\\p{L}\\p{M}]*)");
+
+	/** Said right after a return: "I gave her ₹60 back", "60 ரூபாய் கொடுத்தேன்". Names nobody and nothing else. */
+	private static final Pattern REFUND = Pattern.compile("^(?:(?:i|we)\\s+)?(?:gave|paid|returned|refunded)\\s+"
+			+ "(?:(?:her|him|them|back)\\s+)*₹?\\s*" + NUMBER + RUPEES + "(?:\\s+back)?$"
+			+ "|^(?:(?:நான்|naan)\\s+)?₹?\\s*" + NUMBER + RUPEES
+			+ "\\s+(?:(?:திருப்பி|திரும்ப|thiruppi)\\s+)?(?:கொடுத்தேன்|குடுத்தேன்|தந்தேன்|k[ou]d?uth?en\\S*)$");
+
+	/** It can't be sold again. */
+	private static final Pattern DAMAGED = Pattern.compile("\\b(?:damaged?|broken|spoil[et]d?|spoilt|torn|defective|stale|rotten)\\b"
+			+ "|உடைஞ்ச|உடைந்த|கிழிஞ்ச|கிழிந்த|கெட்டு|கெட்ட|சேதம்|டேமேஜ்|பழுது");
 
 	private static final Pattern PAID_OR_SPENT = Pattern
 		.compile("\\b(?:paid|pay|spent|spend|kattin\\S*|selav\\S*)\\b|கட்டின|செலவு|செலவழி");
@@ -186,6 +200,7 @@ public class RuleBasedEntryParser implements EntryParser {
 		List<Integer> keptDaysAgo = new ArrayList<>();
 		Map<Integer, String> owedNotes = new java.util.HashMap<>();
 		Map<Integer, BigDecimal> partPaid = new java.util.HashMap<>();
+		Map<Integer, BigDecimal> refunds = new java.util.HashMap<>();
 		boolean correcting = false;
 		int daysAgo = 0;
 		for (String said : clauses) {
@@ -202,6 +217,11 @@ public class RuleBasedEntryParser implements EntryParser {
 			Matcher part = PART_PAID.matcher(clause);
 			if (!kept.isEmpty() && part.find() && typesIn(kept.getLast()).contains(EntryType.SALE)) {
 				partPaid.put(kept.size() - 1, new BigDecimal(amountOf(part)));
+				continue;
+			}
+			Matcher refund = REFUND.matcher(clause);
+			if (!kept.isEmpty() && isReturn(kept.getLast(), products) && refund.find()) {
+				refunds.put(kept.size() - 1, new BigDecimal(amountOf(refund)));
 				continue;
 			}
 			boolean hasVerb = !typesIn(clause).isEmpty();
@@ -241,18 +261,21 @@ public class RuleBasedEntryParser implements EntryParser {
 			keptDaysAgo.add(daysAgo);
 		}
 
-		List<EntryType> types = fillMissingTypes(kept.stream().map(this::findType).toList(),
+		List<EntryType> types = fillMissingTypes(
+				kept.stream().map(clause -> isReturn(clause, products) ? EntryType.RETURN : findType(clause)).toList(),
 				TAMIL.matcher(clean).find());
 		LocalDate today = LocalDate.now(INDIA);
-		boolean anyReturned = kept.stream().anyMatch(clause -> isReturn(clause, products));
+		String returnedBy = null;
 		List<DraftEntry> drafts = new ArrayList<>();
 		for (int i = 0; i < kept.size(); i++) {
 			String clause = kept.get(i);
 			LocalDate date = keptDaysAgo.get(i) == 0 ? null : today.minusDays(keptDaysAgo.get(i));
-			// There is no kind of record for a return, so she is asked. In "returned 2 murukku and 3 adhirasam" the
-			// second part has no verb, and may have come back too.
-			if (isReturn(clause, products) || anyReturned && findType(clause) == null) {
-				drafts.add(read(clause, null, products, null, date));
+			if (types.get(i) == EntryType.RETURN) {
+				// "Lakshmi returned 2 murukku and 3 adhirasam": both came from her.
+				String by = returnedBy(clause, products);
+				returnedBy = by == null ? returnedBy : by;
+				DraftEntry back = read(clause, EntryType.RETURN, products, returnedBy, date);
+				drafts.add(refunds.containsKey(i) ? back.returned(returnedBy, refunds.get(i)) : back);
 				continue;
 			}
 			String customer = customerIn(clause);
@@ -286,10 +309,32 @@ public class RuleBasedEntryParser implements EntryParser {
 			.anyMatch(clause -> isReturn(clause, products));
 	}
 
-	/** One of her products came back. "Lakshmi returned 300" names no product, so it is money. */
+	/**
+	 * One of her products came back. "Lakshmi returned 300" names no product, so it is money, and so is "returned ₹300
+	 * for 2 bags". "Returned 2 bags for ₹300" is the bags.
+	 */
 	private static boolean isReturn(String clause, List<Product> products) {
-		return GIVEN_BACK.matcher(clause).find() && !AMOUNT.matcher(clause).find()
-				&& findProduct(clause, products) != null;
+		if (!GIVEN_BACK.matcher(clause).find() || findProduct(clause, products) == null) {
+			return false;
+		}
+		Matcher amount = AMOUNT.matcher(clause);
+		return !amount.find() || clause.substring(0, amount.start()).matches(".*\\b(?:for|worth|at)\\s*");
+	}
+
+	/** Who brought it back: "Lakshmi returned 2 murukku", "got 2 murukku back from Lakshmi". Null when she didn't say. */
+	private static String returnedBy(String clause, List<Product> products) {
+		Matcher from = BACK_FROM.matcher(clause);
+		if (from.find() && isName(from.group(1)) && !isProductWord(from.group(1), products)) {
+			return capitalise(from.group(1));
+		}
+		Matcher back = GIVEN_BACK.matcher(clause);
+		String before = back.find() ? clause.substring(0, back.start()) : clause;
+		return Arrays.stream(before.strip().split("\\s+"))
+			.filter(word -> !FILLER.contains(word))
+			.findFirst()
+			.filter(word -> isName(word) && !isProductWord(word, products) && !DAMAGED.matcher(word).find())
+			.map(RuleBasedEntryParser::capitalise)
+			.orElse(null);
 	}
 
 	/** "Sold 3 bags for 300 to Devi 100 pending" is the sale, then what is owed for it. */
@@ -379,8 +424,9 @@ public class RuleBasedEntryParser implements EntryParser {
 			quantity = null;
 		}
 		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
-				type == EntryType.SALE ? customer : null, null, date,
-				findProblems(type, product, itemName, quantity, amount, customer));
+				type == EntryType.SALE || type == EntryType.RETURN ? customer : null, null, date,
+				findProblems(type, product, itemName, quantity, amount, customer),
+				type == EntryType.RETURN ? !DAMAGED.matcher(clause).find() : null, false);
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes all she hasn't paid. */
@@ -698,7 +744,8 @@ public class RuleBasedEntryParser implements EntryParser {
 		Set<Product> found = new java.util.LinkedHashSet<>();
 		for (String word : clause.split("\\s+")) {
 			String single = word.replaceAll("-?க்கு$", "").replaceAll("(?<=\\p{L}{3})e?s$", "");
-			if (single.length() < 3 || FILLER.contains(single) || UNITS.containsKey(single)) {
+			// Whole Tamil words can be two letters long: "பை" is a bag.
+			if (single.length() < (TAMIL.matcher(single).find() ? 2 : 3) || FILLER.contains(single) || UNITS.containsKey(single)) {
 				continue;
 			}
 			for (Product product : products) {

@@ -120,10 +120,23 @@ class Answers {
 			}
 			return words;
 		}
+		boolean aboutOne = question.product() != null && question.topic() != Topic.BEST_SELLER;
+		boolean cameBack = totals.returned().signum() > 0 && question.topic() != Topic.BEST_SELLER && !aboutOne;
+		if (cameBack && sales.signum() <= 0) {
+			words.say("%s, you sold things worth %s, and things worth %s came back.".formatted(en,
+					rupees(sales.add(totals.returned())), rupees(totals.returned())),
+					"%s %s-க்கு விற்றீர்கள். %s மதிப்புள்ள பொருட்கள் திரும்பி வந்தன.".formatted(ta,
+							rupees(sales.add(totals.returned())), rupees(totals.returned())));
+			return spent.signum() == 0 || question.topic() != Topic.LEFT_OVER ? words
+					: words.say("You also spent %s.".formatted(rupees(spent)), "%s செலவும் செய்தீர்கள்.".formatted(rupees(spent)));
+		}
 		if (question.topic() == Topic.LEFT_OVER && spent.signum() > 0) {
 			BigDecimal left = sales.subtract(spent);
 			words.say("%s, you sold things worth %s and spent %s.".formatted(en, rupees(sales), rupees(spent)),
 					"%s %s-க்கு விற்று, %s செலவு செய்திருக்கிறீர்கள்.".formatted(ta, rupees(sales), rupees(spent)));
+			if (cameBack) {
+				afterReturns(totals, words);
+			}
 			if (left.signum() < 0) {
 				words.say("You spent %s more than you sold.".formatted(rupees(left.negate())),
 						"செலவு, விற்பனையைவிட %s அதிகம்.".formatted(rupees(left.negate())));
@@ -134,7 +147,7 @@ class Answers {
 			return words.say("This counts what you recorded, including sales not yet paid for.",
 					"இது நீங்கள் பதிவு செய்த கணக்கு. இன்னும் பணம் வராத விற்பனையும் இதில் உண்டு.");
 		}
-		if (question.product() != null && question.topic() != Topic.BEST_SELLER) {
+		if (aboutOne) {
 			return ofProduct(question, en, ta, totals, words);
 		}
 		if (totals.sold().isEmpty()) {
@@ -157,6 +170,9 @@ class Answers {
 		}
 		words.say("%s, you sold things worth %s.".formatted(en, rupees(sales)),
 				"%s %s-க்கு விற்றிருக்கிறீர்கள்.".formatted(ta, rupees(sales)));
+		if (cameBack) {
+			afterReturns(totals, words);
+		}
 		if (question.topic() == Topic.PROFIT) {
 			profit(totals.profit(), words);
 			boolean unknownCost = totals.sold().stream().anyMatch(item -> products.stream()
@@ -174,6 +190,12 @@ class Answers {
 					"அதிகம் வந்தது %s: %s.".formatted(tamil(top.name(), products), rupees(top.amount())));
 		}
 		return words;
+	}
+
+	private static void afterReturns(Totals totals, Words words) {
+		String returned = rupees(totals.returned());
+		words.say("That is after taking off %s for things that came back.".formatted(returned),
+				"திரும்பி வந்த %s மதிப்புள்ள பொருட்களைக் கழித்த கணக்கு இது.".formatted(returned));
 	}
 
 	private static Words ofProduct(Question question, String en, String ta, Totals totals, Words words) {

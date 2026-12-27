@@ -99,7 +99,7 @@ class AssistedEntryParser implements EntryParser {
 	public List<DraftEntry> parse(String text, List<Product> products) {
 		List<DraftEntry> byRules = rules.parse(text, products);
 		String digits = digits(text);
-		// The model has no kind for a return either, and could call it a sale.
+		// The model has no kind for a return, and could call it a sale.
 		if (RuleBasedEntryParser.mentionsReturn(text, products) || !unsure(byRules, digits)) {
 			return byRules;
 		}

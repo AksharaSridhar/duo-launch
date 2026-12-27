@@ -343,13 +343,14 @@ class RuleBasedEntryParserTests {
 	}
 
 	@Test
-	void asksAboutThingsGivenBack() {
+	void readsThingsGivenBack() {
 		for (String said : List.of("Lakshmi returned 2 murukku", "Lakshmi brought back 2 murukku",
-				"Lakshmi gave 2 murukku back", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா",
+				"Lakshmi gave 2 murukku back", "got 2 murukku back from Lakshmi", "லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா",
 				"Lakshmi 2 murukku thiruppi kuduthaa")) {
 			DraftEntry draft = only(parse(said));
-			assertThat(draft.type()).as(said).isNull();
-			assertThat(draft.problems()).as(said).contains(Problem.UNKNOWN_TYPE);
+			assertThat(draft.type()).as(said).isEqualTo(EntryType.RETURN);
+			assertThat(draft.customer()).as(said).isIn("Lakshmi", "லக்ஷ்மி");
+			assertThat(draft.restocked()).as(said).isTrue();
 			assertThat(draft.itemName()).as(said).isEqualTo("Murukku");
 			assertNumber(draft.quantity(), "2");
 			assertThat(draft.amount()).as(said).isNull();
@@ -359,13 +360,37 @@ class RuleBasedEntryParserTests {
 	@Test
 	void keepsReturnsApartFromSalesAndPayments() {
 		List<DraftEntry> drafts = parse("Sold 5 adhirasam, Lakshmi returned 2 murukku");
-		assertThat(drafts).extracting(DraftEntry::type).containsExactly(EntryType.SALE, null);
+		assertThat(drafts).extracting(DraftEntry::type).containsExactly(EntryType.SALE, EntryType.RETURN);
 		assertThat(parse("Lakshmi returned 2 murukku and 3 adhirasam")).extracting(DraftEntry::type)
-			.containsExactly(null, null);
+			.containsExactly(EntryType.RETURN, EntryType.RETURN);
+		assertThat(parse("Lakshmi returned 2 murukku and 3 adhirasam")).extracting(DraftEntry::customer)
+			.containsExactly("Lakshmi", "Lakshmi");
+		assertThat(parse("Sold 5 adhirasam and 3 murukku, Lakshmi returned 2 murukku")).extracting(DraftEntry::type)
+			.containsExactly(EntryType.SALE, EntryType.SALE, EntryType.RETURN);
 
 		DraftEntry paidBack = only(parse("Lakshmi returned 300"));
 		assertThat(paidBack.type()).isEqualTo(EntryType.PAYMENT);
 		assertNumber(paidBack.amount(), "300");
+	}
+
+	@Test
+	void readsWhatAReturnWasWorthAndWhetherItWasDamaged() {
+		for (String said : List.of("Lakshmi returned 2 murukku for ₹50", "Lakshmi returned 2 murukku, I gave her ₹50 back",
+				"லக்ஷ்மி 2 முறுக்கு திருப்பி கொடுத்தா, 50 ரூபாய் கொடுத்தேன்")) {
+			DraftEntry draft = only(parse(said));
+			assertThat(draft.type()).as(said).isEqualTo(EntryType.RETURN);
+			assertNumber(draft.quantity(), "2");
+			assertNumber(draft.amount(), "50");
+			assertThat(draft.problems()).as(said).isEmpty();
+		}
+		assertThat(only(parse("Lakshmi returned 2 broken murukku")).restocked()).isFalse();
+		DraftEntry bag = only(parse("தேவி ஒரு பை திருப்பி கொடுத்தா"));
+		assertThat(bag.type()).isEqualTo(EntryType.RETURN);
+		assertThat(bag.itemName()).isEqualTo("Crochet bag");
+		assertThat(bag.customer()).isEqualTo("தேவி");
+		assertNumber(bag.quantity(), "1");
+		assertThat(only(parse("தேவி 2 பை ரிட்டர்ன் பண்ணிட்டா")).type()).isEqualTo(EntryType.RETURN);
+		assertThat(only(parse("I returned 2 murukku")).customer()).isNull();
 	}
 
 	private static DraftEntry only(List<DraftEntry> drafts) {

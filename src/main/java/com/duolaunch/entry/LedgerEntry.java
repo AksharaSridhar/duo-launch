@@ -53,7 +53,7 @@ public class LedgerEntry {
 
 	private String unit;
 
-	/** Rupees in for a sale, rupees out for a purchase, empty for a batch made. */
+	/** Rupees in for a sale, rupees out for a purchase, what came back was worth for a return, empty for a batch made. */
 	@Column(precision = 12, scale = 2)
 	private BigDecimal amount;
 
@@ -71,6 +71,13 @@ public class LedgerEntry {
 	/** Rupees of this sale the customer still has to pay. */
 	@Column(precision = 12, scale = 2)
 	private BigDecimal owed;
+
+	/** For a return, the part taken off what the customer owed. She gave the rest back in money. */
+	@Column(precision = 12, scale = 2)
+	private BigDecimal takenOff;
+
+	/** For a return, whether it can be sold again. Empty for anything else. */
+	private Boolean restocked;
 
 	/** False for history added without touching today's stock, so correcting it leaves the stock alone too. */
 	@Column(nullable = false)
@@ -98,17 +105,48 @@ public class LedgerEntry {
 		this.quantity = quantity;
 		this.unit = unit;
 		this.amount = amount;
-		this.unitCost = type == EntryType.SALE ? product.getCost() : null;
+		this.unitCost = type == EntryType.SALE || type == EntryType.RETURN ? product.getCost() : null;
 		this.customer = customer;
 		this.owed = owed;
 		this.entryDate = entryDate;
 		this.originalText = originalText;
 	}
 
+	/** A return of something she sold. */
+	static LedgerEntry returned(Account owner, Product product, BigDecimal quantity, String unit, BigDecimal amount,
+			String customer, BigDecimal takenOff, boolean restocked, LocalDate entryDate, String originalText) {
+		LedgerEntry entry = new LedgerEntry(owner, EntryType.RETURN, product, product.getName(), quantity, unit, amount,
+				customer, null, entryDate, originalText);
+		entry.takenOff = takenOff;
+		entry.restocked = restocked;
+		return entry;
+	}
+
+	/** What this adds to her sales: a return takes its worth off again. */
+	BigDecimal sales() {
+		return switch (type) {
+			case SALE -> amount;
+			case RETURN -> amount.negate();
+			default -> BigDecimal.ZERO;
+		};
+	}
+
+	/** How many more this sold: a return counts back. */
+	BigDecimal sold() {
+		return type == EntryType.RETURN ? quantity.negate() : quantity;
+	}
+
+	/** What this adds to her profit. Something damaged came back, but what it cost to make did not. */
+	BigDecimal profit() {
+		BigDecimal cost = unitCost == null || type == EntryType.RETURN && !restocked ? BigDecimal.ZERO
+				: unitCost.multiply(sold());
+		return sales().subtract(cost);
+	}
+
 	/** Takes everything from the corrected line except who owns it and what she first said. */
 	void correct(LedgerEntry corrected) {
 		// Its cost on the day it was sold still stands, unless it was really another product.
-		boolean sameSale = type == EntryType.SALE && corrected.type == EntryType.SALE
+		boolean sameSale = (type == EntryType.SALE || type == EntryType.RETURN) && corrected.type == type
 				&& product.getId().equals(corrected.product.getId());
 		unitCost = sameSale ? unitCost : corrected.unitCost;
 		type = corrected.type;
@@ -119,6 +157,8 @@ public class LedgerEntry {
 		amount = corrected.amount;
 		customer = corrected.customer;
 		owed = corrected.owed;
+		takenOff = corrected.takenOff;
+		restocked = corrected.restocked;
 		entryDate = corrected.entryDate;
 	}
 
@@ -128,7 +168,8 @@ public class LedgerEntry {
 
 	/** Puts the stock back to how it was without this record. */
 	void undoStock() {
-		if (countedInStock && product != null) {
+		// Something damaged never went back into her stock.
+		if (countedInStock && product != null && !Boolean.FALSE.equals(restocked)) {
 			product.changeStock(type == EntryType.SALE ? quantity : quantity.negate());
 		}
 	}
@@ -180,6 +221,14 @@ public class LedgerEntry {
 
 	public BigDecimal getOwed() {
 		return owed;
+	}
+
+	public BigDecimal getTakenOff() {
+		return takenOff;
+	}
+
+	public Boolean getRestocked() {
+		return restocked;
 	}
 
 	public LocalDate getEntryDate() {

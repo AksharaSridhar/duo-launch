@@ -13,6 +13,7 @@ A business assistant, in Tamil and English, that turns everyday conversation int
 - Write offer and festival messages for customers with AI, to change and send on WhatsApp.
 - See today's sales and spending, stock and every record, and correct or delete a record that is wrong.
 - Keep track of money customers owe, write payment reminders for WhatsApp, and make bills and receipts to share or print.
+- Record a return: what it is worth comes off what the customer owes and off her sales, and it goes back in stock unless it is damaged.
 - See the last seven days on a chart, with profit and best sellers, and hear them read aloud in Tamil or English.
 - Make a business summary for a bank or loan, month by month, to print or share.
 - Prepare a draft Mudra (Shishu) loan application, to print and copy onto the bank's form.
@@ -88,7 +89,7 @@ The demo account is on by default, so judges can log in and see four months of r
 DUO_DEMO_ENABLED=false ./mvnw spring-boot:run
 ```
 
-The demo is "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money and payments. The last three weeks are written out day by day; the months before follow a weekly pattern, for the loan summary, and don't change today's stock. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Turn it off before real users join, since the demo PIN is in Git and anyone using it spends Sarvam credit. Starting without it makes no new demo account but leaves one that is already there.
+The demo is "Kavya Crochet", a crochet business with four products, sales, spending, customers who owe money, payments and a return. The last three weeks are written out day by day; the months before follow a weekly pattern, for the loan summary, and don't change today's stock. Its mobile number and PIN are `duo.demo.mobile` and `duo.demo.pin` in `src/main/resources/application.properties`. Every start with the switch on deletes that one account and makes it again, so the records always end today; anything added to it is lost on the next start. No other account is touched. Turn it off before real users join, since the demo PIN is in Git and anyone using it spends Sarvam credit. Starting without it makes no new demo account but leaves one that is already there.
 
 ## This week
 
@@ -137,7 +138,7 @@ In the demo account the coaster set earns too little on purpose, so there is som
 
 Each record has a "Change" button, which opens it in the same boxes used to check a new entry. She can correct any part of it, or delete it after confirming once more. Stock, totals, profit and what customers owe all follow, worked out by Java. A corrected sale keeps the product's cost from the day it was recorded.
 
-A sale can't be deleted, or lowered below what the customer has already paid towards it, until that payment is changed or deleted. A payment can't be changed to a different customer or a different kind of record; delete it and record it again.
+A sale can't be deleted, or lowered below what the customer has already paid towards it, until that payment is changed or deleted. The same goes for a sale whose return was taken off what the customer owed. A payment can't be changed to a different customer or a different kind of record, and a return can't become another kind; delete it and record it again.
 
 The list shows five records, then twenty, then twenty older ones each time she asks.
 
@@ -164,6 +165,12 @@ The questions follow a [Shishu form published by a regional rural bank](https://
 **Schemes** in the menu asks seven questions and says which schemes are worth applying for, which to ask about first, and which don't fit, with the reason. It covers TWEES, Kalaignar Kaivinai Thittam and Mudra, and PMFME for food businesses. Her answers are not saved.
 
 The rules are in `SchemeMatcher` and were checked on 26 December 2026. Most come from the official pages linked in the app. The KKT ₹3 lakh limit and the PMFME details come from news reports, and the app says so. When the rules are checked again, change the date in `schemesChecked` in `app.js`.
+
+## Returns
+
+"Lakshmi returned 2 murukku" or "தேவி ஒரு பை திருப்பி கொடுத்தா" is a return. It is worth what that customer last paid for one, or the product's price if she isn't known, and the amount can be changed before saving. That comes off what the customer owes first, starting with the sale it came from. Anything left is shown as money to give back. The app doesn't move any money.
+
+Sales and profit are lowered on the day of the return, and This week says how much came back. The bill shows what was returned. "Not damaged, put back in stock" is ticked unless she said it was damaged; a damaged item stays out of stock, and what it cost to make counts as a loss. "Lakshmi returned 300" names no product, so it is a payment.
 
 ## Money owed
 

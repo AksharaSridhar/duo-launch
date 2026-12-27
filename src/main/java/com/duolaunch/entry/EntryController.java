@@ -43,7 +43,8 @@ public class EntryController {
 	public record Line(@NotNull EntryType type, Long productId, @Size(max = 200) String itemName,
 			@Positive @Digits(integer = 8, fraction = 3) BigDecimal quantity, @Size(max = 20) String unit,
 			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal amount, @Size(max = 100) String customer,
-			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal owed, LocalDate entryDate) {
+			@PositiveOrZero @Digits(integer = 8, fraction = 2) BigDecimal owed, LocalDate entryDate,
+			Boolean restocked) {
 	}
 
 	public record Confirmation(@Size(max = 1000) String originalText,

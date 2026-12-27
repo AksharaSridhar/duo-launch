@@ -84,7 +84,9 @@ const words = {
     copiedSummary: 'Copied. Paste it into WhatsApp or an email.',
     example: 'Sold 2 crochet bags for ₹900, bought 3 balls of yarn for ₹300',
     next: 'Next', isThisRight: 'Did I get this right?', cancel: 'Cancel', save: 'Save', recent: 'Recent records',
-    SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', chooseType: 'Sold, bought or made?', product: 'Product',
+    SALE: 'Sold', PURCHASE: 'Bought', MADE: 'Made', RETURN: 'Returned', chooseType: 'Sold, bought, made or returned?',
+    whoReturned: 'Who returned it? (optional)', worth: 'Worth (₹)', backInStock: 'Not damaged, put back in stock',
+    offOwed: 'off what they owe', givenBack: 'to give back in money', wasOff: 'taken off what they owed', wasGivenBack: 'given back', notRestocked: 'Not put back in stock', billReturned: 'Returned', product: 'Product',
     chooseProduct: 'Which product?', item: 'What did you buy?', quantity: 'How many?', amount: 'Amount (₹)',
     customer: 'Who bought? (optional)', owed: 'Still to pay (₹)', owes: 'owes', PAYMENT: 'Got paid',
     whoPaid: 'Who paid you?', kind: 'What happened', remind: 'Remind', remindTitle: 'Remind {name}',
@@ -98,7 +100,7 @@ const words = {
     showMore: count => `Show ${count} more`, showOlder: 'Show older records', showLess: 'Show less',
     changeRecord: 'Change this record', deleteRecord: 'Delete', keepRecord: 'Keep it', deleted: 'Deleted',
     deleteNote: 'Delete this record? Your totals, stock and money owed will change as if it was never written.',
-    paidAlready: 'This customer has already paid towards this sale. Change or delete that payment first.',
+    paidAlready: 'This customer has already paid towards this sale, or returned something from it. Change or delete that record first.',
     checkPaid: 'That is more than this customer owed.',
     forgotPin: 'Forgot PIN?', newPinTitle: 'Choose a new PIN', rememberPin: 'I remember my PIN', codeLabel: 'Recovery code (12 numbers)',
     codeHelp: 'The code you wrote down when you made your account or took a new one in Profile.',
@@ -278,7 +280,9 @@ const words = {
     copiedSummary: 'நகலெடுத்தாச்சு. WhatsApp-லோ email-லோ ஒட்டுங்கள்.',
     example: '2 குரோஷே பை 900 ரூபாய்க்கு விற்றேன், 3 பந்து நூல் 300 ரூபாய்க்கு வாங்கினேன்',
     next: 'அடுத்து', isThisRight: 'இது சரியா?', cancel: 'வேண்டாம்', save: 'சேமி', recent: 'சமீபத்திய பதிவுகள்',
-    SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா?', product: 'பொருள்',
+    SALE: 'விற்றது', PURCHASE: 'வாங்கியது', MADE: 'செய்தது', RETURN: 'திரும்பி வந்தது', chooseType: 'விற்றதா, வாங்கியதா, செய்ததா, திரும்பி வந்ததா?',
+    whoReturned: 'யார் திருப்பிக் கொடுத்தார்? (விருப்பம்)', worth: 'மதிப்பு (₹)', backInStock: 'சேதமில்லை, கையிருப்பில் சேர்',
+    offOwed: 'தர வேண்டியதில் கழியும்', givenBack: 'பணமாகத் திருப்பித் தர வேண்டும்', wasOff: 'தர வேண்டியதில் கழிந்தது', wasGivenBack: 'பணமாகத் திருப்பித் தந்தது', notRestocked: 'கையிருப்பில் சேர்க்கவில்லை', billReturned: 'திரும்பி வந்தது', product: 'பொருள்',
     chooseProduct: 'எந்தப் பொருள்?', item: 'என்ன வாங்கினீர்கள்?', quantity: 'எத்தனை?', amount: 'தொகை (₹)',
     customer: 'யார் வாங்கினார்? (விருப்பம்)', owed: 'இன்னும் தர வேண்டியது (₹)', owes: 'தர வேண்டியது',
     PAYMENT: 'பணம் வந்தது', whoPaid: 'யார் கொடுத்தார்?', kind: 'என்ன நடந்தது', remind: 'நினைவூட்டு',
@@ -293,7 +297,7 @@ const words = {
     showMore: count => `மேலும் ${count} காட்டு`, showOlder: 'பழைய பதிவுகளைக் காட்டு', showLess: 'குறைவாகக் காட்டு',
     changeRecord: 'பதிவை மாற்றவும்', deleteRecord: 'நீக்கு', keepRecord: 'இருக்கட்டும்', deleted: 'நீக்கப்பட்டது',
     deleteNote: 'இந்தப் பதிவை நீக்கவா? இது எழுதப்படாதது போலவே மொத்தம், கையிருப்பு, வர வேண்டிய பணம் மாறும்.',
-    paidAlready: 'இந்த விற்பனைக்கு இவர் ஏற்கனவே பணம் கொடுத்திருக்கிறார். முதலில் அந்தப் பணப் பதிவை மாற்றவும் அல்லது நீக்கவும்.',
+    paidAlready: 'இந்த விற்பனைக்கு இவர் ஏற்கனவே பணம் கொடுத்திருக்கிறார், அல்லது பொருளைத் திருப்பிக் கொடுத்திருக்கிறார். முதலில் அந்தப் பதிவை மாற்றவும் அல்லது நீக்கவும்.',
     checkPaid: 'இவர் தர வேண்டியதை விட இது அதிகம்.',
     forgotPin: 'PIN மறந்துவிட்டதா?', newPinTitle: 'புதிய PIN', rememberPin: 'PIN நினைவிருக்கிறது', codeLabel: 'மீட்புக் குறியீடு (12 எண்கள்)',
     codeHelp: 'கணக்கைத் தொடங்கும்போதோ சுயவிவரத்தில் புதிதாகப் பெற்றபோதோ நீங்கள் எழுதி வைத்த குறியீடு.',
@@ -1082,6 +1086,14 @@ function soldItem({ item, quantity, unit }) {
   return `${product ? productName(product) : item} × ${count}`;
 }
 
+const moneyOut = entry => entry.type === 'PURCHASE' || entry.type === 'RETURN';
+
+/** Where the worth of a return goes: off what the customer owes, and the rest back to them in money. */
+function returnedMoney(amount, off, offWords, backWords) {
+  const back = amount - off;
+  return [off > 0 && `${rupees(off)} ${t(offWords)}`, back > 0 && `${rupees(back)} ${t(backWords)}`].filter(Boolean).join(' · ');
+}
+
 function drawEntries() {
   $('entries').replaceChildren(...(allEntries ? entries : entries.slice(0, entriesShown)).map(entry => {
     const amount = [entry.quantity, entry.unit && (t(entry.unit) || entry.unit)].filter(part => part != null).join(' ');
@@ -1093,9 +1105,11 @@ function drawEntries() {
         element('small', { textContent: [t(entry.type), amount, day(entry.entryDate)].filter(Boolean).join(' · ') }),
         entry.type !== 'PAYMENT' && (entry.customer || entry.owed) ? element('small', { textContent: [entry.customer,
           entry.owed ? `${t('owes')} ${rupees(entry.owed)}` : ''].filter(Boolean).join(' · ') }) : '',
+        entry.type === 'RETURN' ? element('small', { textContent: returnedMoney(entry.amount, entry.takenOff, 'wasOff', 'wasGivenBack') }) : '',
+        entry.restocked === false ? element('small', { textContent: t('notRestocked') }) : '',
         entry.paidFor?.length ? element('small', { textContent: `${t('paidForCol')}: ${entry.paidFor.map(soldItem).join(', ')}` }) : ''),
       element('div', { className: 'amount' },
-        element('span', { className: `money ${entry.type === 'PURCHASE' ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (entry.type === 'PURCHASE' ? '−' : '+') + rupees(entry.amount) }),
+        element('span', { className: `money ${moneyOut(entry) ? 'out' : 'in'}`, textContent: entry.amount == null ? '' : (moneyOut(entry) ? '−' : '+') + rupees(entry.amount) }),
         element('div', { className: 'links' },
           entry.type === 'SALE' ? element('button', { type: 'button', className: 'plain', textContent: t('viewBill'), onclick: () => openBill(entry.id) })
             : entry.type === 'PAYMENT' ? element('button', { type: 'button', className: 'plain', textContent: t('viewReceipt'), onclick: () => openBill(entry.id, 'receipt') }) : '',
@@ -1203,6 +1217,7 @@ function numberInput(draft, key, min) {
       draft[key] = event.target.value === '' ? null : Number(event.target.value);
       if (key === 'amount') draft.amountTyped = true;
       if (key === 'quantity') suggestAmount(draft);
+      draft.showReturned?.();
       event.target.classList.remove('ask');
     }
   });
@@ -1211,8 +1226,10 @@ function numberInput(draft, key, min) {
 /** Fills in price × quantity after a correction, unless she gave an amount herself. */
 function suggestAmount(draft) {
   const product = products.find(candidate => candidate.id === draft.productId);
-  if (draft.type !== 'SALE' || draft.amountTyped || !product || !draft.quantity) return;
-  draft.amount = Math.round(product.price * draft.quantity * 100) / 100;
+  if (draft.type !== 'SALE' && draft.type !== 'RETURN' || draft.amountTyped || !product || !draft.quantity) return;
+  // Something that came back is worth what the customer paid for it, which may not be today's price.
+  const price = draft.type === 'RETURN' && draft.paidEach?.productId === product.id ? draft.paidEach.price : product.price;
+  draft.amount = Math.round(price * draft.quantity * 100) / 100;
   if (draft.amountInput) {
     draft.amountInput.value = draft.amount;
     draft.amountInput.classList.remove('ask');
@@ -1236,15 +1253,17 @@ function drawDrafts() {
 
 /** The boxes for one line, new or already saved. `redraw` runs when a choice changes which boxes it needs. */
 function draftLine(draft, redraw) {
-  // A saved payment stays a payment from the same customer. If that was wrong, she deletes it.
+  // A saved payment stays a payment from the same customer, and a return stays a return. If that was wrong, she deletes it.
   const paid = draft.saved && draft.type === 'PAYMENT';
-  const kinds = paid ? ['PAYMENT'] : draft.saved ? ['SALE', 'PURCHASE', 'MADE'] : ['SALE', 'PURCHASE', 'MADE', 'PAYMENT'];
+  const cameBack = draft.saved && draft.type === 'RETURN';
+  const kinds = paid || cameBack ? [draft.type] : draft.saved ? ['SALE', 'PURCHASE', 'MADE'] : ['SALE', 'PURCHASE', 'MADE', 'RETURN', 'PAYMENT'];
   const type = select(draft.type, t('chooseType'), kinds.map(key => [key, t(key)]), event => {
     draft.type = event.target.value || null;
     suggestAmount(draft);
     redraw();
   });
-  type.disabled = paid;
+  type.disabled = paid || cameBack;
+  draft.showReturned = null;
   const heading = element('div', { className: 'row' }, field(t('kind'), type));
   const line = element('div', { className: 'line' }, heading);
   type.setAttribute('aria-label', t('chooseType'));
@@ -1306,9 +1325,10 @@ function draftLine(draft, redraw) {
   if (draft.type !== 'MADE') {
     draft.amountInput = numberInput(draft, 'amount', 0);
     draft.amountInput.classList.toggle('ask', draft.amount == null);
-    row.append(field(t('amount'), draft.amountInput));
+    row.append(field(t(draft.type === 'RETURN' ? 'worth' : 'amount'), draft.amountInput));
   }
   line.append(row);
+  if (draft.type === 'RETURN') line.append(...returnBoxes(draft));
   if (draft.type === 'SALE') {
     const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
       oninput: event => { draft.customer = event.target.value; } });
@@ -1319,6 +1339,27 @@ function draftLine(draft, redraw) {
   line.append(dateRow(draft));
   if (!draft.saved) line.append(removeButton(draft));
   return line;
+}
+
+/** Who brought it back, where the money goes, and whether it can be sold again. */
+function returnBoxes(draft) {
+  if (!draft.paidEach && draft.productId && draft.quantity > 0 && draft.amount > 0) {
+    draft.paidEach = { productId: draft.productId, price: draft.amount / draft.quantity };
+  }
+  const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
+    oninput: event => { draft.customer = event.target.value; draft.showReturned(); } });
+  const money = element('small', { className: 'where-to' });
+  // A saved return gave some of this debt back already, so it counts as still owed while she corrects it.
+  const before = draft.customer;
+  draft.showReturned = () => {
+    const owes = owedBy(draft.customer) + (draft.saved && draft.customer === before ? draft.takenOff ?? 0 : 0);
+    money.textContent = draft.amount > 0 ? returnedMoney(draft.amount, Math.min(draft.amount, owes), 'offOwed', 'givenBack') : '';
+  };
+  draft.showReturned();
+  const restocked = element('input', { type: 'checkbox', checked: draft.restocked !== false,
+    onchange: event => { draft.restocked = event.target.checked; } });
+  return [element('div', { className: 'row' }, field(t('whoReturned'), customer)), money,
+    element('label', { className: 'tick' }, restocked, element('span', { textContent: t('backInStock') }))];
 }
 
 function dateRow(draft) {
@@ -1900,7 +1941,8 @@ function billWords() {
     rows: bill.lines.map(line => [named(line.item),
       [line.quantity, line.unit && (t(line.unit) || line.unit)].filter(part => part != null && part !== '').join(' '),
       rupees(line.amount / line.quantity), rupees(line.amount)]),
-    sums: [[t('total'), rupees(bill.total)],
+    sums: [...bill.returned.map(line => [`${t('billReturned')}: ${soldItem(line)}`, `−${rupees(line.amount)}`]),
+      [t('total'), rupees(bill.total)],
       ...(bill.due ? [[t('billPaid'), rupees(bill.paid)], [t('billDue'), rupees(bill.due), 'due']] : [[t('billAllPaid'), '✓']])],
   };
 }
@@ -2689,13 +2731,14 @@ $('offerForm').onsubmit = event => {
 };
 
 /** Just what the server needs from a line, without boxes that don't belong to its kind. */
-const toLine = ({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate }) => ({
+const toLine = ({ type, productId, itemName, quantity, unit, amount, customer, owed, entryDate, restocked }) => ({
   type, unit,
   itemName: type === 'PAYMENT' ? null : itemName,
   quantity: type === 'PAYMENT' ? null : quantity,
   productId: type === 'PURCHASE' || type === 'PAYMENT' ? null : productId,
   amount: type === 'MADE' ? null : amount,
-  customer: type === 'SALE' || type === 'PAYMENT' ? customer?.trim() || null : null,
+  customer: ['SALE', 'PAYMENT', 'RETURN'].includes(type) ? customer?.trim() || null : null,
+  restocked: type === 'RETURN' ? restocked !== false : null,
   owed: type === 'SALE' && owed > 0 ? owed : null,
   entryDate: entryDate || null
 });

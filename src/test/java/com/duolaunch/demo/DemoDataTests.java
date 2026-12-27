@@ -75,11 +75,12 @@ class DemoDataTests {
 			.getRequest()
 			.getSession(false);
 		mvc.perform(get("/api/entries/week").session(session))
-			.andExpect(jsonPath("$.sales").value(4730))
+			.andExpect(jsonPath("$.sales").value(4280))
 			.andExpect(jsonPath("$.spending").value(2120))
 			.andExpect(jsonPath("$.salesBefore").value(2890))
 			.andExpect(jsonPath("$.collected").value(450))
-			.andExpect(jsonPath("$.toCollect").value(1250))
+			.andExpect(jsonPath("$.toCollect").value(800))
+			.andExpect(jsonPath("$.returned").value(450))
 			// The yarn order and the day of bills cost more than those days' sales.
 			.andExpect(jsonPath("$.days[1].spending").value(1350))
 			.andExpect(jsonPath("$.days[4].spending").value(650))
@@ -91,7 +92,7 @@ class DemoDataTests {
 		mvc.perform(get("/api/entries/summary?months=3").session(session))
 			.andExpect(jsonPath("$.monthsAveraged").value(2))
 			.andExpect(jsonPath("$.months[0].sales").value(org.hamcrest.Matchers.greaterThan(5000.0)))
-			.andExpect(jsonPath("$.toCollect").value(1250));
+			.andExpect(jsonPath("$.toCollect").value(800));
 		mvc.perform(get("/api/products").session(session))
 			.andExpect(jsonPath("$[?(@.name == 'Coaster set')].stock").value(org.hamcrest.Matchers.contains(2.0)))
 			// Two things run low, so the reminder shows.

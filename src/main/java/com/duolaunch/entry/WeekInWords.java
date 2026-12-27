@@ -21,7 +21,7 @@ public record WeekInWords(String en, String ta, String taAloud) {
 	private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
 	/** @param products to say the best seller's name in Tamil when she has given one */
-	static WeekInWords of(BigDecimal sales, BigDecimal salesBefore, BigDecimal spending, BigDecimal profit,
+	static WeekInWords of(BigDecimal sales, BigDecimal returned, BigDecimal salesBefore, BigDecimal spending, BigDecimal profit,
 			BigDecimal collected, BigDecimal toCollect, List<Seller> best, List<Product> products) {
 		List<String> en = new ArrayList<>();
 		List<String> ta = new ArrayList<>();
@@ -29,7 +29,17 @@ public record WeekInWords(String en, String ta, String taAloud) {
 		if (sold) {
 			en.add("In the last 7 days, you sold things worth %s.".formatted(rupees(sales)));
 			ta.add("கடந்த 7 நாட்களில் %s-க்கு விற்றிருக்கிறீர்கள்.".formatted(rupees(sales)));
+			if (returned.signum() > 0) {
+				en.add("That is after taking off %s for things that came back.".formatted(rupees(returned)));
+				ta.add("திரும்பி வந்த %s மதிப்புள்ள பொருட்களைக் கழித்த கணக்கு இது.".formatted(rupees(returned)));
+			}
 			compare(sales, salesBefore, en, ta);
+		}
+		else if (returned.signum() > 0) {
+			en.add("In the last 7 days, you sold things worth %s, and things worth %s came back."
+				.formatted(rupees(sales.add(returned)), rupees(returned)));
+			ta.add("கடந்த 7 நாட்களில் %s-க்கு விற்றீர்கள். %s மதிப்புள்ள பொருட்கள் திரும்பி வந்தன."
+				.formatted(rupees(sales.add(returned)), rupees(returned)));
 		}
 		else {
 			en.add("In the last 7 days, no sales were recorded.");
