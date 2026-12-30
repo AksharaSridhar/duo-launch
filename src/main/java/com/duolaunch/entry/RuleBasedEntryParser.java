@@ -199,10 +199,13 @@ public class RuleBasedEntryParser implements EntryParser {
 		LocalDate today = LocalDate.now(INDIA);
 		List<String> clauses = new ArrayList<>();
 		List<SpokenDay> days = new ArrayList<>();
+		List<Integer> sentences = new ArrayList<>();
 		for (String sentence : clean.split("[;!?\\n]+|\\.(?!\\d)")) {
 			List<String> parts = clausesIn(sentence);
 			clauses.addAll(parts);
 			days.addAll(daysIn(sentence, parts, today));
+			int number = sentences.isEmpty() ? 0 : sentences.getLast() + 1;
+			parts.forEach(part -> sentences.add(number));
 		}
 
 		// Fold notes into the line they belong to: corrections, a price for one, and money still owed.
@@ -211,6 +214,9 @@ public class RuleBasedEntryParser implements EntryParser {
 		Map<Integer, String> owedNotes = new java.util.HashMap<>();
 		Map<Integer, BigDecimal> partPaid = new java.util.HashMap<>();
 		Map<Integer, BigDecimal> refunds = new java.util.HashMap<>();
+		Map<Integer, Discount> discounts = new java.util.HashMap<>();
+		Map<Integer, Reach> reaches = new java.util.HashMap<>();
+		List<Integer> keptSentences = new ArrayList<>();
 		boolean correcting = false;
 		LocalDate day = null;
 		for (int c = 0; c < clauses.size(); c++) {
@@ -224,6 +230,39 @@ public class RuleBasedEntryParser implements EntryParser {
 			String rest = withoutFiller(clause);
 			if (rest.isEmpty()) {
 				continue;
+			}
+			// Taken out here, so that nothing below takes the 10 in "10% discount" for a count or a price.
+			Discount discount = Discount.in(clause);
+			Reach reach = Reach.BEFORE;
+			if (discount != null) {
+				String after = Discount.after(clause);
+				Product on = findProduct(after, products);
+				if (on != null && FIRST_NUMBER.matcher(after).find()) {
+					reach = Reach.AFTER;
+				}
+				else if (on != null) {
+					// "3 murukku and 2 bags with 10% discount on the bags": not on the murukku.
+					reach = Reach.ONE;
+					String before = Discount.without(clause.substring(0, clause.length() - after.length()));
+					int at = on.equals(findProduct(before, products)) ? -1 : lastWith(on, kept, products);
+					if (at >= 0) {
+						discounts.put(at, discount);
+						reaches.put(at, reach);
+						discount = null;
+					}
+					clause = at >= 0 || findProduct(before, products) != null ? before : Discount.without(clause);
+				}
+				clause = Discount.without(clause);
+				rest = withoutFiller(clause);
+				if (typesIn(clause).isEmpty() && !FIRST_NUMBER.matcher(clause).find()
+						&& findProduct(clause, products) == null) {
+					// Said on its own: for what was sold before it, or else after it.
+					if (discount != null) {
+						discounts.put(Math.max(0, kept.size() - 1), discount);
+						reaches.put(Math.max(0, kept.size() - 1), kept.isEmpty() ? Reach.AFTER : Reach.BEFORE);
+					}
+					continue;
+				}
 			}
 			Matcher part = PART_PAID.matcher(clause);
 			if (!kept.isEmpty() && part.find() && typesIn(kept.getLast()).contains(EntryType.SALE)) {
@@ -256,6 +295,10 @@ public class RuleBasedEntryParser implements EntryParser {
 			if (correcting && !kept.isEmpty() && FIRST_NUMBER.matcher(rest).find()) {
 				kept.set(kept.size() - 1, correct(kept.getLast(), rest));
 				correcting = false;
+				if (discount != null) {
+					discounts.put(kept.size() - 1, discount);
+					reaches.put(kept.size() - 1, reach);
+				}
 				if (named != null) {
 					keptDays.set(keptDays.size() - 1, day);
 				}
@@ -277,11 +320,31 @@ public class RuleBasedEntryParser implements EntryParser {
 			}
 			kept.add(clause);
 			keptDays.add(day);
+			keptSentences.add(sentences.get(c));
+			if (discount != null) {
+				discounts.put(kept.size() - 1, discount);
+				reaches.put(kept.size() - 1, reach);
+			}
 		}
 
 		List<EntryType> types = fillMissingTypes(
 				kept.stream().map(clause -> isReturn(clause, products) ? EntryType.RETURN : findType(clause)).toList(),
 				TAMIL.matcher(clean).find());
+		nameTheSameProduct(kept, types, products);
+		Map.copyOf(discounts).forEach((i, discount) -> {
+			List<Integer> sold = i < kept.size() && discount.canBeShared()
+					? soldWith(i, reaches.get(i), kept, types, keptSentences, TAMIL.matcher(kept.get(i)).find()) : List.of();
+			long customers = Stream.concat(Stream.of(i), sold.stream())
+				.map(kept::get)
+				.map(clause -> customerIn(clause) != null ? customerIn(clause) : soldTo(clause, products))
+				.filter(java.util.Objects::nonNull)
+				.distinct()
+				.count();
+			// "3 to Devi and 2 to Priya with 10% discount" is Priya's.
+			if (customers < 2 && sold.stream().noneMatch(discounts::containsKey)) {
+				sold.forEach(other -> discounts.put(other, discount));
+			}
+		});
 		String returnedBy = null;
 		List<DraftEntry> drafts = new ArrayList<>();
 		for (int i = 0; i < kept.size(); i++) {
@@ -312,14 +375,17 @@ public class RuleBasedEntryParser implements EntryParser {
 			}
 			// "2 சுடிதார் தச்சு ₹1200-க்கு வித்துட்டேன்": she made them and sold them.
 			if (typesIn(clause).containsAll(List.of(EntryType.MADE, EntryType.SALE))) {
-				DraftEntry sold = read(clause, EntryType.SALE, products, customer, date);
+				DraftEntry sold = discounted(read(clause, EntryType.SALE, products, customer, date), discounts.get(i),
+						products);
 				drafts.add(read(clause, EntryType.MADE, products, null, date));
 				drafts.add(withOwed(sold, owedNotes.get(i), partPaid.get(i)));
 			}
 			else {
 				// "Devi bought 2 murukku but hasn't paid" is the sale and the note in one.
 				String note = owedNotes.getOrDefault(i, OWED.matcher(clause).find() ? clause : null);
-				drafts.add(withOwed(read(clause, types.get(i), products, customer, date), note, partPaid.get(i)));
+				DraftEntry draft = discounted(read(clause, types.get(i), products, customer, date), discounts.get(i),
+						products);
+				drafts.add(withOwed(draft, note, partPaid.get(i)));
 			}
 		}
 		return drafts.stream()
@@ -352,8 +418,14 @@ public class RuleBasedEntryParser implements EntryParser {
 		return days;
 	}
 
-	/** Whether any part of what she said is something the model has no kind for: a return, or nothing done yet. */
+	/**
+	 * Whether any part of what she said is something the model has no kind for: a return, nothing done yet, or a
+	 * discount, which it would leave out of the amount.
+	 */
 	static boolean isBeyondTheModel(String text, List<Product> products) {
+		if (Discount.in(NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹"))) != null) {
+			return true;
+		}
 		return Arrays.stream(normalise(text).split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
 			.flatMap(AFTER_RETURNING::splitAsStream)
 			.anyMatch(clause -> isReturn(clause, products) || NOT_DONE.matcher(clause).find());
@@ -497,6 +569,97 @@ public class RuleBasedEntryParser implements EntryParser {
 			}
 		}
 		return false;
+	}
+
+	/** "Sold 3 murukku to Devi and 2 to Priya": the 2 are murukku as well. Only for a count and a customer, nothing else. */
+	private void nameTheSameProduct(List<String> kept, List<EntryType> types, List<Product> products) {
+		for (int i = 0; i < kept.size(); i++) {
+			String clause = kept.get(i);
+			String customer = types.get(i) != EntryType.SALE || NOT_DONE.matcher(clause).find() ? null
+					: customerIn(clause) != null ? customerIn(clause) : soldTo(clause, products);
+			if (customer == null || findProduct(clause, products) != null) {
+				continue;
+			}
+			DraftEntry alone = read(clause, EntryType.SALE, products, customer, null);
+			if (alone.quantity() == null || !Set.of("", "more", "another").contains(alone.itemName())) {
+				continue;
+			}
+			// Tamil can say it last: "தேவிக்கு 3, பிரியாவுக்கு 2 முறுக்கு வித்தேன்".
+			int other = i > 0 ? i - 1 : 1;
+			if (other < kept.size() && !NOT_DONE.matcher(kept.get(other)).find()
+					&& (types.get(other) == EntryType.SALE || types.get(other) == EntryType.MADE)) {
+				Product same = findProduct(kept.get(other), products);
+				if (same != null) {
+					kept.set(i, clause + " " + normalise(same.getName()));
+				}
+			}
+		}
+	}
+
+	/** Which other things a discount may be for: those said before it, those said after it, or only the one it is said of. */
+	private enum Reach {
+
+		BEFORE, AFTER, ONE
+
+	}
+
+	private static int lastWith(Product product, List<String> kept, List<Product> products) {
+		for (int i = kept.size() - 1; i >= 0; i--) {
+			if (product.equals(findProduct(kept.get(i), products))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * The other things in the same sale, for a discount on all of it: "sold 3 murukku and 2 bags with 10% discount".
+	 * They share one verb, so "sold 3 murukku and sold 2 bags with 10% discount" is only the bags.
+	 */
+	private List<Integer> soldWith(int at, Reach reach, List<String> kept, List<EntryType> types, List<Integer> sentences,
+			boolean tamil) {
+		int step = reach == Reach.BEFORE ? -1 : 1;
+		boolean first = at == 0 || !sentences.get(at - 1).equals(sentences.get(at));
+		boolean verb = findType(kept.get(at)) != null;
+		if (reach == Reach.ONE || reach == Reach.AFTER && !first || types.get(at) != EntryType.SALE) {
+			return List.of();
+		}
+		List<Integer> found = new ArrayList<>();
+		for (int i = at + step; i >= 0 && i < kept.size() && sentences.get(i).equals(sentences.get(at))
+				&& types.get(i) == EntryType.SALE && !NOT_DONE.matcher(kept.get(i)).find(); i += step) {
+			if (findType(kept.get(i)) != null) {
+				if (!verb) {
+					found.add(i);
+				}
+				// "Sold 4 caps, 3 murukku, sold 2 bags with 10% off": in English the murukku go with the caps.
+				return verb && step < 0 && !tamil ? List.of() : found;
+			}
+			found.add(i);
+		}
+		return found;
+	}
+
+	/** Takes a discount off the usual price. A different price that she said is what she got, so it stays. */
+	private static DraftEntry discounted(DraftEntry draft, Discount discount, List<Product> products) {
+		if (discount == null || draft.type() != EntryType.SALE || draft.productId() == null || draft.quantity() == null) {
+			return draft;
+		}
+		BigDecimal usual = products.stream()
+			.filter(product -> draft.productId().equals(product.getId()))
+			.findFirst()
+			.orElseThrow()
+			.getPrice()
+			.multiply(draft.quantity());
+		if (draft.amount() == null || draft.amount().compareTo(usual) != 0) {
+			return draft;
+		}
+		BigDecimal amount = discount.off(usual, draft.quantity());
+		List<Problem> problems = new ArrayList<>(draft.problems());
+		if (amount == null) {
+			problems.add(Problem.MISSING_AMOUNT);
+		}
+		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
+				draft.customer(), draft.owed(), draft.entryDate(), problems);
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes all she hasn't paid. */

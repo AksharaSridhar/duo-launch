@@ -455,6 +455,117 @@ class RuleBasedEntryParserTests {
 		assertThat(only(parse("I returned 2 murukku")).customer()).isNull();
 	}
 
+	/** With ids, as a discount is worked out from the saved product. */
+	private List<DraftEntry> sell(String text) {
+		return parser.parse(text, EverydaySentences.PRODUCTS);
+	}
+
+	@Test
+	void takesADiscountOffTheUsualPrice() {
+		for (String said : List.of("Sold 5 murukku with 10% discount", "Sold 5 murukku at 10% off",
+				"Sold 5 murukku, 10% discount", "Gave 10% discount and sold 5 murukku", "Sold 5 murukku and gave a 10% discount", "Sold 5 murukku with a discount of 10%",
+				"Sold 5 murukku with ₹15 discount", "Sold 5 murukku with Rs.15 off", "Sold 5 murukku with ₹3 off each",
+				"Sold 5 murukku for ₹150 with 10% discount", "Sold 5 murukku at 30 rupees each with 10% discount",
+				"10% தள்ளுபடியில் 5 முறுக்கு வித்தேன்", "5 முறுக்கு 10% தள்ளுபடி போட்டு வித்தேன்",
+				"5 முறுக்கு வித்தேன், 10% தள்ளுபடி கொடுத்தேன்", "Sold 4 murukku, no no, 5 with 10% discount",
+				"Sold 5 murukku with ten percent discount")) {
+			List<DraftEntry> drafts = sell(said);
+			assertThat(drafts).as(said).hasSize(1);
+			assertThat(drafts.getFirst().type()).as(said).isEqualTo(EntryType.SALE);
+			assertThat(drafts.getFirst().itemName()).as(said).isEqualTo("Murukku");
+			assertThat(drafts.getFirst().quantity()).as(said).isEqualByComparingTo("5");
+			assertThat(drafts.getFirst().amount()).as(said).isEqualByComparingTo("135");
+			assertThat(drafts.getFirst().problems()).as(said).isEmpty();
+		}
+	}
+
+	@Test
+	void keepsWhatIsOwedAndPaidRightAfterADiscount() {
+		DraftEntry credit = only(sell("Devi bought 5 murukku with ₹15 discount on credit"));
+		assertThat(credit.customer()).isEqualTo("Devi");
+		assertNumber(credit.amount(), "135");
+		assertNumber(credit.owed(), "135");
+		DraftEntry part = only(sell("Sold 5 murukku to Devi with 10% discount, she paid 100"));
+		assertNumber(part.amount(), "135");
+		assertNumber(part.owed(), "35");
+	}
+
+	@Test
+	void keepsAPriceSheSaidWithADiscount() {
+		assertNumber(only(sell("Sold 5 murukku for ₹140 with 10% discount")).amount(), "140");
+		assertNumber(only(sell("Bought 5 kg flour for ₹270 with 10% discount")).amount(), "270");
+		// More off than the whole price can't be right, so she is asked.
+		assertThat(only(sell("Sold 1 murukku with ₹50 off")).problems()).contains(Problem.MISSING_AMOUNT);
+	}
+
+	@Test
+	void sharesADiscountBetweenThingsSoldTogether() {
+		for (String said : List.of("Sold 3 murukku and 2 crochet bags with 10% discount",
+				"Sold 3 murukku and 2 crochet bags, 10% discount", "Sold 3 murukku, 2 crochet bags. Gave 10% discount",
+				"With 10% discount sold 3 murukku and 2 crochet bags", "Gave 10% discount and sold 3 murukku and 2 crochet bags",
+				"Devi bought 3 murukku and 2 crochet bags with 10% discount",
+				"Sold 3 murukku with 10% discount and 2 crochet bags with 10% discount",
+				"3 முறுக்கு, 2 குரோஷே பை 10% தள்ளுபடியில் வித்தேன்", "10% தள்ளுபடியில் 3 முறுக்கு, 2 குரோஷே பை வித்தேன்")) {
+			assertAmounts(said, "81", "810");
+		}
+		assertAmounts("Sold 3 murukku and 2 crochet bags with ₹5 off each", "75", "890");
+	}
+
+	@Test
+	void keepsADiscountToWhatItWasSaidOf() {
+		assertAmounts("Sold 3 murukku with 10% discount and 2 crochet bags", "81", "900");
+		assertAmounts("Sold 3 murukku and sold 2 crochet bags with 10% discount", "90", "810");
+		assertAmounts("Sold 3 murukku and 2 crochet bags with 10% discount on the bags", "90", "810");
+		assertAmounts("Sold 3 murukku and 2 crochet bags, 10% discount on the murukku", "81", "900");
+		assertAmounts("Sold 3 murukku and 2 crochet bags with 10% discount on the murukku", "81", "900");
+		assertAmounts("Sold 3 murukku with 20% off and 2 crochet bags with 10% off", "72", "810");
+		assertAmounts("Sold 3 murukku to Devi and 2 to Priya with 10% discount", "90", "54");
+		// ₹20 off the whole sale comes off once.
+		assertAmounts("Sold 3 murukku and 2 crochet bags with ₹20 discount", "90", "880");
+	}
+
+	private void assertAmounts(String said, String... amounts) {
+		List<DraftEntry> drafts = sell(said);
+		assertThat(drafts).as(said).hasSize(amounts.length);
+		for (int i = 0; i < amounts.length; i++) {
+			assertThat(drafts.get(i).type()).as(said).isEqualTo(EntryType.SALE);
+			assertThat(drafts.get(i).amount()).as(said).isEqualByComparingTo(amounts[i]);
+		}
+	}
+
+	@Test
+	void sharesTheProductBetweenCustomers() {
+		for (String said : List.of("Sold 3 murukku to Devi and 2 to Priya", "Sold 3 murukku to Devi, 2 more to Priya",
+				"Sold 3 murukku to Devi and sold 2 to Priya", "Devi bought 3 murukku and Priya bought 2",
+				"Sold 3 to Devi and 2 murukku to Priya")) {
+			List<DraftEntry> drafts = parse(said);
+			assertThat(drafts).as(said).hasSize(2);
+			check(drafts.get(0), EntryType.SALE, "Murukku", "3", null, "90");
+			check(drafts.get(1), EntryType.SALE, "Murukku", "2", null, "60");
+			assertThat(drafts).extracting(DraftEntry::customer).containsExactly("Devi", "Priya");
+		}
+		for (String said : List.of("தேவிக்கு 3 முறுக்கு, பிரியாவுக்கு 2 வித்தேன்", "தேவிக்கு 3, பிரியாவுக்கு 2 முறுக்கு வித்தேன்")) {
+			List<DraftEntry> drafts = parse(said);
+			assertThat(drafts).as(said).hasSize(2);
+			check(drafts.get(0), EntryType.SALE, "Murukku", "3", null, "90");
+			check(drafts.get(1), EntryType.SALE, "Murukku", "2", null, "60");
+			assertThat(drafts).extracting(DraftEntry::customer).containsExactly("தேவி", "பிரியா");
+		}
+		assertThat(parse("Sold 3 murukku to Devi, 2 to Priya and 4 to Meena")).extracting(DraftEntry::itemName)
+			.containsExactly("Murukku", "Murukku", "Murukku");
+	}
+
+	@Test
+	void doesNotGuessTheProductWhenSheNamedAnother() {
+		List<DraftEntry> drafts = parse("Sold 3 murukku to Devi and 2 laddu to Priya");
+		assertThat(drafts.get(1).itemName()).isEqualTo("laddu");
+		assertThat(drafts.get(1).problems()).contains(Problem.UNKNOWN_PRODUCT);
+		assertThat(parse("Sold 3 murukku to Devi and 2 adhirasam to Priya")).extracting(DraftEntry::itemName)
+			.containsExactly("Murukku", "Adhirasam");
+		// What came back says nothing about what was sold.
+		assertThat(parse("Lakshmi returned 3 murukku, sold 2 to Priya").get(1).problems()).contains(Problem.UNKNOWN_PRODUCT);
+	}
+
 	private static DraftEntry only(List<DraftEntry> drafts) {
 		assertThat(drafts).hasSize(1);
 		return drafts.getFirst();

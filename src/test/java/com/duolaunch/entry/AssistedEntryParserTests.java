@@ -53,6 +53,15 @@ class AssistedEntryParserTests {
 		assertThat(asked).isZero();
 	}
 
+	/** It is told never to work out a total, so it would give the full price. */
+	@Test
+	void theModelIsNotAskedAboutDiscounts() {
+		answers(line("SALE", "Murukku", 5, 0, "", 0, false));
+		assertThat(read("Sold five murukku with ten percent discount")).singleElement()
+			.satisfies(draft -> assertThat(draft.amount()).isEqualByComparingTo("135"));
+		assertThat(asked).isZero();
+	}
+
 	@Test
 	void theModelReadsWhatTheRulesCannot() {
 		answers(line("SALE", "Crochet bag", 3, 0, "Lakshmi", 0, true));
