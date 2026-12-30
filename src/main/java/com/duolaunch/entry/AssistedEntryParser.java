@@ -99,7 +99,7 @@ class AssistedEntryParser implements EntryParser {
 	public List<DraftEntry> parse(String text, List<Product> products) {
 		List<DraftEntry> byRules = rules.parse(text, products);
 		String digits = digits(text);
-		// It could call a return or a cancelled order a sale.
+		// It could call a return or a cancelled order a sale, or miss a discount.
 		if (RuleBasedEntryParser.isBeyondTheModel(text, products) || !unsure(byRules, digits)) {
 			return byRules;
 		}
