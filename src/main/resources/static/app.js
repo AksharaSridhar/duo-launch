@@ -135,7 +135,7 @@ const words = {
     notifications: 'Notifications', noNotifications: 'Nothing new', markRead: 'Mark as read', clear: 'Clear',
     runningLow: 'Running low', left: '{n} left', noneLeft: 'None left',
     lowAt: 'Remind me when this many are left', lowAtNote: 'Leave it empty for no reminder.',
-    fillIn: 'Please fill in the highlighted boxes.', whoOwes: 'Say who still has to pay, so it shows in Money to collect.', whichDay: 'Which day was it?', duplicate: 'You already have a product with this name.',
+    fillIn: 'Please fill in the highlighted boxes.', whoOwes: 'Say who still has to pay, so it shows in Money to collect.', whichDay: 'Which day was it?', usualPrice: 'Usual price', off: 'off', offEach: 'off each', duplicate: 'You already have a product with this name.',
     failed: 'That did not work. Please try again.', kg: 'kg', g: 'g', litre: 'litre', packet: 'packets', piece: 'pieces',
     metre: 'metres', ball: 'balls', pair: 'pairs', box: 'boxes', bottle: 'bottles', set: 'sets', date: 'Day',
     profile: 'Profile', logIn: 'Log in', signUp: 'Create account', tabSignUp: 'Create account',
@@ -332,7 +332,7 @@ const words = {
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிதாக எதுவும் இல்லை', markRead: 'படித்ததாகக் குறி', clear: 'நீக்கு',
     runningLow: 'கையிருப்பு குறைகிறது', left: '{n} மீதி உள்ளது', noneLeft: 'தீர்ந்துவிட்டது',
     lowAt: 'இத்தனை மீதி இருக்கும்போது நினைவூட்டு', lowAtNote: 'நினைவூட்டல் வேண்டாம் என்றால் காலியாக விடவும்.',
-    fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', whoOwes: 'யார் பணம் தர வேண்டும் என்று எழுதுங்கள். அப்போதுதான் அது வர வேண்டிய பணத்தில் தெரியும்.', whichDay: 'எந்த நாள்?', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
+    fillIn: 'வண்ணமிட்ட இடங்களை நிரப்பவும்.', whoOwes: 'யார் பணம் தர வேண்டும் என்று எழுதுங்கள். அப்போதுதான் அது வர வேண்டிய பணத்தில் தெரியும்.', whichDay: 'எந்த நாள்?', usualPrice: 'வழக்கமான விலை', off: 'தள்ளுபடி', offEach: 'ஒவ்வொன்றுக்கும் தள்ளுபடி', duplicate: 'இந்தப் பெயரில் ஏற்கனவே ஒரு பொருள் உள்ளது.',
     failed: 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.', kg: 'கிலோ', g: 'கிராம்', litre: 'லிட்டர்', packet: 'பாக்கெட்', piece: 'துண்டு',
     metre: 'மீட்டர்', ball: 'பந்து', pair: 'ஜோடி', box: 'பெட்டி', bottle: 'பாட்டில்', set: 'செட்', date: 'நாள்',
     profile: 'சுயவிவரம்', logIn: 'உள்நுழை', signUp: 'கணக்கைத் தொடங்கு', tabSignUp: 'புதிய கணக்கு',
@@ -1227,9 +1227,30 @@ function numberInput(draft, key, min) {
       if (key === 'amount') draft.amountTyped = true;
       if (key === 'quantity') suggestAmount(draft);
       draft.showReturned?.();
+      draft.showDiscount?.();
       event.target.classList.remove('ask');
     }
   });
+}
+
+/** The discount she said, taken off the usual price. Null when more comes off than the whole price. */
+function lessDiscount(usual, draft) {
+  const { value, percent, each } = draft.discount;
+  const left = Math.round((usual - (percent ? usual * value / 100 : each ? value * draft.quantity : value)) * 100) / 100;
+  return left < 0 ? null : left;
+}
+
+/** Says why the amount is lower: "Usual price ₹2,250, 10% off". Goes away once she types an amount herself. */
+function discountNote(draft) {
+  const note = element('small', { className: 'where-to' });
+  draft.showDiscount = () => {
+    const product = products.find(candidate => candidate.id === draft.productId);
+    if (draft.amountTyped || !product || !draft.quantity) return note.textContent = '';
+    const { value, percent, each } = draft.discount;
+    note.textContent = `${t('usualPrice')} ${rupees(product.price * draft.quantity)}, ${percent ? `${value}%` : rupees(value)} ${t(each ? 'offEach' : 'off')}`;
+  };
+  draft.showDiscount();
+  return note;
 }
 
 /** Fills in price × quantity after a correction, unless she gave an amount herself. */
@@ -1239,9 +1260,10 @@ function suggestAmount(draft) {
   // Something that came back is worth what the customer paid for it, which may not be today's price.
   const price = draft.type === 'RETURN' && draft.paidEach?.productId === product.id ? draft.paidEach.price : product.price;
   draft.amount = Math.round(price * draft.quantity * 100) / 100;
+  if (draft.discount && draft.type === 'SALE') draft.amount = lessDiscount(draft.amount, draft);
   if (draft.amountInput) {
-    draft.amountInput.value = draft.amount;
-    draft.amountInput.classList.remove('ask');
+    draft.amountInput.value = draft.amount ?? '';
+    draft.amountInput.classList.toggle('ask', draft.amount == null);
   }
 }
 
@@ -1272,7 +1294,7 @@ function draftLine(draft, redraw) {
     redraw();
   });
   type.disabled = paid || cameBack;
-  draft.showReturned = null;
+  draft.showReturned = draft.showDiscount = null;
   const heading = element('div', { className: 'row' }, field(t('kind'), type));
   const line = element('div', { className: 'line' }, heading);
   type.setAttribute('aria-label', t('chooseType'));
@@ -1337,6 +1359,7 @@ function draftLine(draft, redraw) {
     row.append(field(t(draft.type === 'RETURN' ? 'worth' : 'amount'), draft.amountInput));
   }
   line.append(row);
+  if (draft.type === 'SALE' && draft.discount) line.append(discountNote(draft));
   if (draft.type === 'RETURN') line.append(...returnBoxes(draft));
   if (draft.type === 'SALE') {
     const customer = element('input', { value: draft.customer ?? '', maxLength: 100, autocomplete: 'off',
@@ -2199,10 +2222,10 @@ $('message').onsubmit = event => {
     originalText = $('text').value.trim();
     if (!originalText) return;
     drafts = await api('entries/understand', { text: originalText });
-    // An amount that differs from price × quantity came from her, so corrections must not replace it.
+    // An amount that differs from price × quantity, with no discount, came from her, so corrections must not replace it.
     for (const draft of drafts) {
       const product = products.find(candidate => candidate.id === draft.productId);
-      draft.amountTyped = draft.amount != null && !(product && draft.amount === product.price * draft.quantity);
+      draft.amountTyped = draft.amount != null && !draft.discount && !(product && draft.amount === product.price * draft.quantity);
     }
     for (const draft of drafts) draft.askDay = draft.problems.includes('UNKNOWN_DAY');
     drawDrafts();

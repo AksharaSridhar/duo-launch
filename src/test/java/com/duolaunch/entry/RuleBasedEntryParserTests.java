@@ -524,6 +524,45 @@ class RuleBasedEntryParserTests {
 		assertAmounts("Sold 3 murukku and 2 crochet bags with ₹20 discount", "90", "880");
 	}
 
+	@Test
+	void readsOtherWaysOfSayingADiscount() {
+		for (String said : List.of("Sold 5 murukku for 15 less", "Sold 5 murukku 15 rupees less", "Sold 5 murukku 10% less",
+				"5 முறுக்கு 15 ரூபாய் கம்மியா வித்தேன்", "5 முறுக்கு வித்தேன், 15 ரூபாய் குறைச்சு கொடுத்தேன்",
+				"5 முறுக்கு 10% குறைச்சு வித்தேன்", "5 murukku 15 rooba kammiya vithen")) {
+			assertAmounts(said, "135");
+		}
+		assertAmounts("Sold 4 murukku at half price", "60");
+		assertAmounts("4 முறுக்கு பாதி விலைக்கு வித்தேன்", "60");
+		// Not money off.
+		assertThat(sell("Sold 5 murukku, 20 less than yesterday")).allSatisfy(draft -> assertThat(draft.discount()).isNull());
+	}
+
+	@Test
+	void takesADiscountForBothOffBoth() {
+		for (String said : List.of("Sold 3 murukku to Devi and 2 to Priya, 10% discount for both",
+				"Sold 3 murukku to Devi and 2 to Priya with 10% discount for both",
+				"Sold 3 murukku to Devi and sold 2 to Priya. Gave both 10% discount",
+				"Sold 3 murukku to Devi and 2 to Priya, 10% discount for both Devi and Priya",
+				"தேவிக்கு 3 முறுக்கு, பிரியாவுக்கு 2 வித்தேன், ரெண்டு பேருக்கும் 10% தள்ளுபடி")) {
+			assertAmounts(said, "81", "54");
+		}
+		assertAmounts("Sold 3 murukku to Devi and 2 to Priya, ₹10 discount for both", "80", "50");
+		assertAmounts("Sold 3 murukku and 2 crochet bags, ₹20 off on all", "90", "880");
+		LocalDate yesterday = LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(1);
+		assertThat(sell("Sold 3 murukku to Devi and 2 to Priya yesterday, 10% discount for both"))
+			.extracting(DraftEntry::entryDate)
+			.containsExactly(yesterday, yesterday);
+	}
+
+	@Test
+	void saysWhichDiscountItTookOff() {
+		assertThat(only(sell("Sold 5 murukku with 10% discount")).discount().percent()).isTrue();
+		assertThat(only(sell("Sold 5 murukku to Devi with 10% discount, she paid 100")).discount()).isNotNull();
+		// Her own price isn't worked out from it, and an unknown product gets it once she picks one.
+		assertThat(only(sell("Sold 5 murukku for ₹140 with 10% discount")).discount()).isNull();
+		assertThat(only(sell("Sold 2 laddu with 10% discount")).discount()).isNotNull();
+	}
+
 	private void assertAmounts(String said, String... amounts) {
 		List<DraftEntry> drafts = sell(said);
 		assertThat(drafts).as(said).hasSize(amounts.length);

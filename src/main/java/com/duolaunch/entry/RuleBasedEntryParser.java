@@ -193,8 +193,7 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	@Override
 	public List<DraftEntry> parse(String text, List<Product> products) {
-		String clean = NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
-			.replaceAll("(?<=\\d),(?=\\d)", ""));
+		String clean = inDigits(text);
 		clean = BARE_PRICE.matcher(clean).replaceAll("₹$1");
 		LocalDate today = LocalDate.now(INDIA);
 		List<String> clauses = new ArrayList<>();
@@ -332,6 +331,22 @@ public class RuleBasedEntryParser implements EntryParser {
 				TAMIL.matcher(clean).find());
 		nameTheSameProduct(kept, types, products);
 		Map.copyOf(discounts).forEach((i, discount) -> {
+			if (discount.everyone()) {
+				List<Integer> sales = java.util.stream.IntStream.range(0, kept.size())
+					.filter(other -> types.get(other) == EntryType.SALE && !NOT_DONE.matcher(kept.get(other)).find())
+					.boxed()
+					.toList();
+				// ₹50 off for both customers is ₹50 each, but ₹50 off one customer's whole sale comes off once.
+				if (discount.canBeShared() || sales.stream()
+					.map(kept::get)
+					.map(clause -> customerIn(clause) != null ? customerIn(clause) : soldTo(clause, products))
+					.filter(java.util.Objects::nonNull)
+					.distinct()
+					.count() > 1) {
+					sales.forEach(sale -> discounts.putIfAbsent(sale, discount));
+				}
+				return;
+			}
 			List<Integer> sold = i < kept.size() && discount.canBeShared()
 					? soldWith(i, reaches.get(i), kept, types, keptSentences, TAMIL.matcher(kept.get(i)).find()) : List.of();
 			long customers = Stream.concat(Stream.of(i), sold.stream())
@@ -393,6 +408,12 @@ public class RuleBasedEntryParser implements EntryParser {
 			.toList();
 	}
 
+	private static String inDigits(String text) {
+		return Discount.inPlainWords(
+				NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹")
+					.replaceAll("(?<=\\d),(?=\\d)", "")));
+	}
+
 	private static List<String> clausesIn(String sentence) {
 		return Arrays.stream(sentence.split(",+|\\s(?:and|மற்றும்)\\s"))
 			.map(String::strip)
@@ -405,15 +426,16 @@ public class RuleBasedEntryParser implements EntryParser {
 	/** The day named in each part. "Sold 2 bags and 3 caps yesterday" was all yesterday, when no other day is named. */
 	private static List<SpokenDay> daysIn(String sentence, List<String> parts, LocalDate today) {
 		List<SpokenDay> days = new ArrayList<>(parts.stream().map(part -> SpokenDay.in(part, today)).toList());
-		if (parts.isEmpty() || days.getLast() == null
-				|| days.stream().filter(java.util.Objects::nonNull).count() > 1) {
+		List<Integer> dated = java.util.stream.IntStream.range(0, parts.size()).filter(i -> days.get(i) != null).boxed().toList();
+		if (dated.size() != 1) {
 			return days;
 		}
-		String last = parts.getLast();
-		String undated = SpokenDay.without(last);
-		boolean joined = sentence.strip().matches(".*\\s(?:and|மற்றும்)\\s+" + Pattern.quote(last));
-		if (joined && !undated.isEmpty() && last.startsWith(undated) && !PART_PAID.matcher(undated).find()) {
-			days.replaceAll(day -> days.getLast());
+		int at = dated.getFirst();
+		String part = parts.get(at);
+		String undated = SpokenDay.without(part);
+		boolean joined = Pattern.compile("\\s(?:and|மற்றும்)\\s+" + Pattern.quote(part)).matcher(sentence).find();
+		if (joined && !undated.isEmpty() && part.startsWith(undated) && !PART_PAID.matcher(undated).find()) {
+			java.util.Collections.fill(days.subList(0, at), days.get(at));
 		}
 		return days;
 	}
@@ -423,7 +445,7 @@ public class RuleBasedEntryParser implements EntryParser {
 	 * discount, which it would leave out of the amount.
 	 */
 	static boolean isBeyondTheModel(String text, List<Product> products) {
-		if (Discount.in(NumberWords.toDigits(normalise(text).replaceAll("(?<!\\p{L})(?:rs\\.?|inr)\\s*(?=\\d)", "₹"))) != null) {
+		if (Discount.in(inDigits(text)) != null) {
 			return true;
 		}
 		return Arrays.stream(normalise(text).split("[,;!?\\n]+|\\.(?!\\d)|\\s(?:and|மற்றும்)\\s"))
@@ -551,7 +573,7 @@ public class RuleBasedEntryParser implements EntryParser {
 		return new DraftEntry(type, product == null ? null : product.getId(), itemName, quantity, unit, amount,
 				type == EntryType.SALE || type == EntryType.RETURN ? customer : null, null, date,
 				findProblems(type, product, itemName, quantity, amount, customer),
-				type == EntryType.RETURN ? !DAMAGED.matcher(clause).find() : null, false);
+				type == EntryType.RETURN ? !DAMAGED.matcher(clause).find() : null, false, null);
 	}
 
 	/** "A bag", "an old key chain": one of them. "A few bags" and "a box" are not. */
@@ -641,8 +663,12 @@ public class RuleBasedEntryParser implements EntryParser {
 
 	/** Takes a discount off the usual price. A different price that she said is what she got, so it stays. */
 	private static DraftEntry discounted(DraftEntry draft, Discount discount, List<Product> products) {
-		if (discount == null || draft.type() != EntryType.SALE || draft.productId() == null || draft.quantity() == null) {
+		if (discount == null || draft.type() != EntryType.SALE ) {
 			return draft;
+		}
+		if (draft.productId() == null || draft.quantity() == null) {
+			// Taken off once she picks the product or the count.
+			return draft.amount() == null ? withDiscount(draft, null, draft.problems(), discount) : draft;
 		}
 		BigDecimal usual = products.stream()
 			.filter(product -> draft.productId().equals(product.getId()))
@@ -658,8 +684,12 @@ public class RuleBasedEntryParser implements EntryParser {
 		if (amount == null) {
 			problems.add(Problem.MISSING_AMOUNT);
 		}
+		return withDiscount(draft, amount, problems, discount);
+	}
+
+	private static DraftEntry withDiscount(DraftEntry draft, BigDecimal amount, List<Problem> problems, Discount discount) {
 		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
-				draft.customer(), draft.owed(), draft.entryDate(), problems);
+				draft.customer(), draft.owed(), draft.entryDate(), problems, draft.restocked(), draft.ai(), discount);
 	}
 
 	/** Adds what the customer still owes. Without an amount, she owes all she hasn't paid. */
@@ -685,7 +715,7 @@ public class RuleBasedEntryParser implements EntryParser {
 			problems.remove(Problem.MISSING_AMOUNT);
 		}
 		return new DraftEntry(draft.type(), draft.productId(), draft.itemName(), draft.quantity(), draft.unit(), amount,
-				draft.customer(), owed, draft.entryDate(), problems);
+				draft.customer(), owed, draft.entryDate(), problems, draft.restocked(), draft.ai(), draft.discount());
 	}
 
 	private static BigDecimal owedIn(String note) {
