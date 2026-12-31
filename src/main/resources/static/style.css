@@ -454,12 +454,12 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 #applyFields .mic { position: absolute; right: .25rem; bottom: .25rem; min-height: 0; height: 2.25rem; margin: 0; padding: 0 .85rem; border-color: transparent; }
 #applyFields .mic[data-state="idle"] { width: 2.25rem; padding: 0; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--main) 20%, transparent); }
 /* While she speaks, bars that follow her voice take the microphone's place, and the box glows. They ripple while the words come. */
-.bars { display: none; align-items: center; gap: .16rem; height: 1.3rem; }
-.bars b { width: .2rem; height: calc(.25rem + 1.05rem * var(--sound, 0)); border-radius: 99rem; background: currentColor; }
+.mic .bars { display: none; align-items: center; gap: .16rem; height: 1.3rem; }
+.mic .bars b { width: .2rem; height: calc(.25rem + 1.05rem * var(--sound, 0)); border-radius: 99rem; background: currentColor; }
 #applyFields .mic:is([data-state="recording"], [data-state="writing"]) { svg { display: none; } .bars { display: flex; } }
 #applyFields .spoken:has(.mic.recording) :is(input, textarea) { border-color: #c2185b; box-shadow: 0 0 0 .2rem rgb(194 24 91 / .16); }
 @media (prefers-reduced-motion: no-preference) {
-  .bars b { transition: height .1s linear; }
+  .mic .bars b { transition: height .1s linear; }
   #applyFields .spoken :is(input, textarea) { transition: border-color .2s, box-shadow .2s; }
   #applyFields .mic.recording { animation: open .22s ease-out; transform-origin: right; }
   #applyFields .mic[data-state="writing"] .bars b { animation: ripple .9s ease-in-out infinite; }
