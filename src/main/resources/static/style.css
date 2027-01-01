@@ -398,8 +398,10 @@ body:not([data-view="welcome"]) .content { max-width: 34rem; margin: 0 auto; pad
 .scheme a { display: block; clear: both; width: fit-content; margin: .75rem auto 0; color: var(--accent); overflow-wrap: anywhere; }
 
 /* The loan summary: a plain document she can show, print or save as a PDF. */
-#loan .bar { align-items: center; }
-.months { display: flex; align-items: center; gap: .5rem; }
+#loan .bar { gap: .5rem; margin-bottom: .65rem; }
+#loan .bar h2 { margin: 0; }
+@media (max-width: 350px) { #loan .bar h2 { font-size: 1rem; } }
+.months { display: flex; flex: none; align-items: center; gap: .5rem; }
 .months span { color: var(--muted); font-size: .88rem; }
 .months select { width: auto; }
 .report { padding: 1.15rem; }
