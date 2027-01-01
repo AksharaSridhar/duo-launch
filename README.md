@@ -38,12 +38,30 @@ Every screen works in Tamil and English, in light and dark mode, and on a phone 
 
 | Area | What she can do |
 |---|---|
-| **Record** | Sales, purchases, things made, payments, credit, returns and discounts, by voice or typing. Two customers can be in one sentence. Any record can be corrected or deleted. |
+| **Record** | Sales, purchases, things made, payments, credit, returns and discounts, by voice or typing. Two customers can be in one sentence. Any record can be found with filters, then corrected or deleted. |
 | **Products** | Photo, selling price, cost and stock for each one. A notification when stock runs low, and advice when a price earns too little. |
 | **Understand** | Today's sales and spending, a seven-day chart with profit and best sellers, a summary read aloud, and a chatbot that answers by voice or text. |
 | **Customers** | Who still owes money, payment reminders, bills, receipts, and offer or festival messages drafted by AI, to send on WhatsApp. |
 | **Grow** | Government schemes that may fit, with the reasons and the papers to take. A business summary for a bank, and a draft Mudra (Shishu) loan application. |
 | **Account** | Mobile number and 6-digit PIN, with a recovery code for a forgotten PIN. |
+
+### Find a record
+
+<p align="center">
+<img src="docs/images/filter.png" width="32%" alt="Find any record. The filters are set to Sold, Last month and Devi, and show her two crochet bag sales, ₹1,350 and ₹900">
+<img src="docs/images/filter-tamil.png" width="32%" alt="The same in Tamil. The same filters and the same two sales, in Tamil and in dark mode">
+</p>
+
+On the Records page, **Filter** opens these choices above the list. They can be combined, such as what Devi bought last month.
+
+| Filter | Choices |
+|---|---|
+| **What happened** | Sold, bought, made, returned or got paid |
+| **When** | Today, the last 7 days, this month, last month, or dates she chooses |
+| **Product** | Any of her products |
+| **Customer** | Anyone named in her records. "Devi" and "தேவி" are found together. |
+
+The filters search all her records, not just the ones on the page. The button shows how many are on, and **Clear filters** brings back the full list. Saving a new record clears them too, so she always sees it.
 
 ## How it works
 
@@ -276,7 +294,7 @@ A sale can't be deleted, or lowered below what the customer has already paid tow
 
 The list shows five records, then twenty, then twenty older ones each time she asks.
 
-"Filter" above the list narrows it by what happened (sold, bought, made, returned or got paid), when, which product and which customer, and these can be combined. The time can be today, the last 7 days, this month, last month or dates she chooses. It searches all her records, not just the ones on the page, and finds a customer whether the name was written in Tamil or English. Saving a new record clears the filters, so she always sees it.
+To find an older one, use [the filters](#find-a-record).
 
 </details>
 
