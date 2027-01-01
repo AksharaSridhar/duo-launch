@@ -276,6 +276,8 @@ A sale can't be deleted, or lowered below what the customer has already paid tow
 
 The list shows five records, then twenty, then twenty older ones each time she asks.
 
+"Filter" above the list narrows it by what happened (sold, bought, made, returned or got paid), when, which product and which customer, and these can be combined. The time can be today, the last 7 days, this month, last month or dates she chooses. It searches all her records, not just the ones on the page, and finds a customer whether the name was written in Tamil or English. Saving a new record clears the filters, so she always sees it.
+
 </details>
 
 <details>

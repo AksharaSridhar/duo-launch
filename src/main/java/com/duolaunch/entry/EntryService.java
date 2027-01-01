@@ -11,6 +11,7 @@ import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class EntryService {
 
 	private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
+
+	/** Wide enough for any record, for when she names no dates. */
+	private static final LocalDate EARLIEST = LocalDate.of(1, 1, 1);
+
+	private static final LocalDate LATEST = LocalDate.of(9999, 12, 31);
 
 	/** "To", "from" or "'s" at the end of a name: "தேவிக்கு", "Devi's". */
 	private static final Pattern NAME_ENDING = Pattern
@@ -259,9 +265,21 @@ public class EntryService {
 		}
 	}
 
-	/** Her latest records, each payment with the sales it went towards. */
-	public List<LedgerEntry> recent(Long ownerId, int limit) {
-		List<LedgerEntry> recent = entries.findByOwnerIdOrderByIdDesc(ownerId, Limit.of(limit));
+	/** Her latest records that match, each payment with the sales it went towards. */
+	public List<LedgerEntry> recent(Long ownerId, EntryController.Filter filter, int limit) {
+		boolean anyone = filter.customer() == null || filter.customer().isBlank();
+		// Only Java knows which names are the same customer, so the limit has to wait until after that.
+		List<LedgerEntry> recent = entries.search(ownerId, filter.type(), filter.productId(),
+				filter.from() == null ? EARLIEST : filter.from(), filter.to() == null ? LATEST : filter.to(),
+				anyone ? Limit.of(limit) : Limit.unlimited());
+		if (!anyone) {
+			CustomerNames names = new CustomerNames();
+			Map<Long, String> keys = new HashMap<>();
+			entries.findByOwnerIdAndCustomerIsNotNullOrderById(ownerId)
+				.forEach(entry -> keys.put(entry.getId(), names.key(entry.getCustomer())));
+			String wanted = names.key(filter.customer());
+			recent = recent.stream().filter(entry -> wanted.equals(keys.get(entry.getId()))).limit(limit).toList();
+		}
 		if (recent.stream().anyMatch(entry -> entry.getType() == EntryType.PAYMENT)) {
 			Map<Long, List<Unpaid>> cleared = new LinkedHashMap<>();
 			Balances balances = new Balances();
@@ -273,6 +291,15 @@ public class EntryService {
 				.forEach(entry -> entry.setPaidFor(cleared.get(entry.getId())));
 		}
 		return recent;
+	}
+
+	/** Each customer once, by the latest spelling she used, in order of name. */
+	public List<String> customers(Long ownerId) {
+		return balances(ownerId).byCustomer.values()
+			.stream()
+			.map(balance -> balance.name)
+			.sorted(String.CASE_INSENSITIVE_ORDER)
+			.toList();
 	}
 
 	public List<Owed> owed(Long ownerId) {

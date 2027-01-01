@@ -97,6 +97,9 @@ const words = {
     remove: 'Remove this line', addProduct: 'Add product', editProduct: 'Change this product',
     name: 'Product name', tamilName: 'Name in Tamil (optional)', price: 'Selling price (₹)',
     cost: 'Cost to make (₹)', stock: 'In stock', edit: 'Change', saved: 'Saved',
+    filter: 'Filter', filterAll: 'All', filterWhen: 'When', filterCustomer: 'Customer', filterFrom: 'From', filterTo: 'To', filterClear: 'Clear filters',
+    filterTimes: { '': 'Any time', today: 'Today', week: 'Last 7 days', month: 'This month', lastMonth: 'Last month', dates: 'Choose dates' },
+    filterAnyProduct: 'All products', filterAnyone: 'Everyone', noMatches: 'No records match these filters.',
     showMore: count => `Show ${count} more`, showOlder: 'Show older records', showLess: 'Show less',
     changeRecord: 'Change this record', deleteRecord: 'Delete', keepRecord: 'Keep it', deleted: 'Deleted',
     deleteNote: 'Delete this record? Your totals, stock and money owed will change as if it was never written.',
@@ -294,6 +297,9 @@ const words = {
     remove: 'இதை நீக்கு', addProduct: 'பொருளைச் சேர்க்கவும்', editProduct: 'பொருளை மாற்றவும்',
     name: 'பொருளின் பெயர்', tamilName: 'தமிழில் பெயர் (விருப்பம்)', price: 'விற்கும் விலை (₹)',
     cost: 'செய்யும் செலவு (₹)', stock: 'கையிருப்பு', edit: 'மாற்று', saved: 'சேமிக்கப்பட்டது',
+    filter: 'வடிகட்டு', filterAll: 'எல்லாம்', filterWhen: 'எப்போது', filterCustomer: 'வாடிக்கையாளர்', filterFrom: 'இந்தத் தேதி முதல்', filterTo: 'இந்தத் தேதி வரை', filterClear: 'எல்லாப் பதிவுகளையும் காட்டு',
+    filterTimes: { '': 'எல்லா நாட்களும்', today: 'இன்று', week: 'கடந்த 7 நாட்கள்', month: 'இந்த மாதம்', lastMonth: 'போன மாதம்', dates: 'தேதிகள்' },
+    filterAnyProduct: 'எல்லாம்', filterAnyone: 'எல்லோரும்', noMatches: 'இதற்குப் பொருந்தும் பதிவுகள் இல்லை.',
     showMore: count => `மேலும் ${count} காட்டு`, showOlder: 'பழைய பதிவுகளைக் காட்டு', showLess: 'குறைவாகக் காட்டு',
     changeRecord: 'பதிவை மாற்றவும்', deleteRecord: 'நீக்கு', keepRecord: 'இருக்கட்டும்', deleted: 'நீக்கப்பட்டது',
     deleteNote: 'இந்தப் பதிவை நீக்கவா? இது எழுதப்படாதது போலவே மொத்தம், கையிருப்பு, வர வேண்டிய பணம் மாறும்.',
@@ -411,6 +417,9 @@ const entriesPage = 20;
 let allEntries = false;
 let entriesWanted = entriesPage;
 let olderEntries = false;
+/** Which records she wants to see: kind, when, from, to, product and customer. What is missing matches everything. */
+let filter = {};
+let customers = [];
 let owed = [];
 let week = null;
 let drafts = [];
@@ -660,6 +669,7 @@ function translate() {
   drawChat();
   drawOffer();
   drawProducts();
+  drawFilter();
   drawEntries();
   drawOwed();
   drawWeek();
@@ -807,8 +817,9 @@ function signedOut() {
   products = [];
   advice = new Map();
   entries = [];
-  allEntries = false;
-  entriesWanted = entriesPage;
+  customers = [];
+  clearFilter();
+  openFilter(false);
   olderEntries = false;
   changing = null;
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
@@ -834,16 +845,25 @@ function signedOut() {
 const isPin = value => /^[0-9]{6}$/.test(value);
 
 /** One more than she sees, to know whether there are older ones. */
-const loadEntries = () => api(`entries?limit=${entriesWanted + 1}`);
+const entriesPath = () => `entries?${new URLSearchParams({ limit: entriesWanted + 1, ...filterQuery() })}`;
+
+/** Nothing if she has changed what she wants to see meanwhile: those records are on their way. */
+async function loadEntries() {
+  const path = entriesPath();
+  const list = await api(path);
+  return path === entriesPath() ? list : null;
+}
 
 function keepEntries(list) {
+  if (!list) return;
   olderEntries = list.length > entriesWanted;
   entries = list.slice(0, entriesWanted);
 }
 
 async function refresh() {
-  const [productList, entryList, today, owedList, weekData, adviceList] = await Promise.all([api('products'), loadEntries(),
-    api('entries/today'), api('entries/owed'), api('entries/week'), api('pricing')]);
+  const [productList, entryList, today, owedList, weekData, adviceList, customerList] = await Promise.all([api('products'), loadEntries(),
+    api('entries/today'), api('entries/owed'), api('entries/week'), api('pricing'), api('entries/customers')]);
+  customers = customerList;
   advice = new Map(adviceList.map(one => [one.productId, one]));
   products = productList;
   keepEntries(entryList);
@@ -854,6 +874,7 @@ async function refresh() {
   $('sales').textContent = rupees(today.sales);
   $('spending').textContent = rupees(today.spending);
   drawProducts();
+  drawFilter();
   drawEntries();
 }
 
@@ -1125,7 +1146,7 @@ function drawEntries() {
             : entry.type === 'PAYMENT' ? element('button', { type: 'button', className: 'plain', textContent: t('viewReceipt'), onclick: () => openBill(entry.id, 'receipt') }) : '',
           element('button', { type: 'button', className: 'plain', textContent: t('edit'), onclick: () => openChange(entry) }))));
   }));
-  if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t('noEntries') }));
+  if (!entries.length) $('entries').append(element('li', { className: 'empty', textContent: t(filterCount() ? 'noMatches' : 'noEntries') }));
   const more = entries.length - entriesShown;
   $('moreEntries').hidden = allEntries ? !olderEntries : more <= 0;
   $('moreEntries').textContent = allEntries ? t('showOlder') : t('showMore')(more);
@@ -1139,11 +1160,12 @@ $('moreEntries').onclick = async () => {
   }
   $('moreEntries').disabled = true;
   entriesWanted += entriesPage;
+  const path = entriesPath();
   try {
     keepEntries(await loadEntries());
     drawEntries();
   } catch (error) {
-    entriesWanted -= entriesPage;
+    if (path === entriesPath()) entriesWanted -= entriesPage;
     failed(error);
   } finally {
     $('moreEntries').disabled = false;
@@ -1157,6 +1179,104 @@ $('fewerEntries').onclick = () => {
   drawEntries();
   // The list just got shorter above the button, so bring her back to it.
   $('moreEntries').scrollIntoView({ block: 'center' });
+};
+
+/** What the server needs to know about the filter. */
+function filterQuery() {
+  const now = new Date();
+  const firstOfMonth = 1 - now.getDate();
+  const daysLastMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  const [from, to] = {
+    today: [isoDay(0), isoDay(0)],
+    week: [isoDay(-6), isoDay(0)],
+    month: [isoDay(firstOfMonth), isoDay(0)],
+    lastMonth: [isoDay(firstOfMonth - daysLastMonth), isoDay(firstOfMonth - 1)],
+    dates: [filter.from, filter.to]
+  }[filter.when] ?? [];
+  const query = { type: filter.kind, productId: filter.product, customer: filter.customer, from, to };
+  return Object.fromEntries(Object.entries(query).filter(([, value]) => value));
+}
+
+const filterCount = () => ['kind', 'product', 'customer'].filter(key => filter[key]).length
+  + (filter.when && (filter.when !== 'dates' || filter.from || filter.to) ? 1 : 0);
+
+function openFilter(open) {
+  $('filter').hidden = !open;
+  $('filterOpen').setAttribute('aria-expanded', open);
+}
+
+/** Back to her latest few records. */
+function clearFilter() {
+  filter = {};
+  allEntries = false;
+  entriesWanted = entriesPage;
+}
+
+function drawFilter() {
+  const count = filterCount();
+  $('filterOpen').querySelector('span').textContent = t('filter') + (count ? ` · ${count}` : '');
+  $('filterOpen').classList.toggle('on', count > 0);
+  $('filterKinds').setAttribute('aria-label', t('kind'));
+  for (const button of $('filterKinds').children) button.setAttribute('aria-pressed', button.dataset.kind === (filter.kind ?? ''));
+  const fill = (id, value, options) => {
+    $(id).replaceChildren(...options.map(([value, textContent]) => element('option', { value, textContent })));
+    $(id).value = value ?? '';
+  };
+  fill('filterWhen', filter.when, Object.entries(t('filterTimes')));
+  fill('filterProduct', filter.product, [['', t('filterAnyProduct')], ...products.map(product => [product.id, productName(product)])]);
+  // The one she chose stays, even if her last record with that name has just gone.
+  const names = filter.customer && !customers.includes(filter.customer) ? [filter.customer, ...customers] : customers;
+  fill('filterCustomer', filter.customer, [['', t('filterAnyone')], ...names.map(name => [name, name])]);
+  $('filterProductBox').hidden = !products.length || !filterFits.product(filter.kind);
+  $('filterCustomerBox').hidden = !names.length || !filterFits.customer(filter.kind);
+  $('filterDates').hidden = filter.when !== 'dates';
+  $('filterFrom').value = filter.from ?? '';
+  $('filterTo').value = $('filterFrom').max = filter.to ?? '';
+  $('filterTo').min = filter.from ?? '';
+  $('filterClear').hidden = !count;
+}
+
+/** What she buys isn't one of her products, a payment is for money owed, and nobody is named for what she makes. */
+const filterFits = {
+  product: kind => kind !== 'PURCHASE' && kind !== 'PAYMENT',
+  customer: kind => kind !== 'PURCHASE' && kind !== 'MADE'
+};
+
+async function changeFilter(changes) {
+  const before = { filter, allEntries, entriesWanted };
+  const wanted = { ...filter, ...changes };
+  for (const key of ['product', 'customer']) if (!filterFits[key](wanted.kind)) wanted[key] = '';
+  clearFilter();
+  filter = wanted;
+  // She asked for these, so they aren't cut to the first few.
+  allEntries = filterCount() > 0;
+  drawFilter();
+  try {
+    const list = await loadEntries();
+    if (filter !== wanted) return;
+    keepEntries(list);
+    drawEntries();
+  } catch (error) {
+    // The list still shows what it did, so the filter goes back to match it.
+    if (filter === wanted) ({ filter, allEntries, entriesWanted } = before);
+    drawFilter();
+    failed(error);
+  }
+}
+
+$('filterOpen').onclick = () => openFilter($('filter').hidden);
+$('filterKinds').onclick = event => {
+  const button = event.target.closest('button');
+  if (button) changeFilter({ kind: button.dataset.kind });
+};
+$('filterWhen').onchange = event => changeFilter({ when: event.target.value, from: '', to: '' });
+$('filterProduct').onchange = event => changeFilter({ product: event.target.value });
+$('filterCustomer').onchange = event => changeFilter({ customer: event.target.value });
+$('filterFrom').onchange = event => changeFilter({ from: event.target.value });
+$('filterTo').onchange = event => changeFilter({ to: event.target.value });
+$('filterClear').onclick = () => {
+  changeFilter({ kind: '', when: '', from: '', to: '', product: '', customer: '' });
+  $('filterOpen').focus();
 };
 
 /** The saved record she is correcting, as a line she can edit, with its id. */
@@ -2802,6 +2922,8 @@ $('check').onsubmit = event => {
     $('text').value = '';
     drawDrafts();
     const before = products;
+    // A filter could hide what she has just saved.
+    if (filterCount()) clearFilter();
     await refresh();
     notice('saved');
     lowAlerts(justRanLow(before));

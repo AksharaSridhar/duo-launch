@@ -266,8 +266,33 @@
         <ul id="owedList" class="card list"></ul>
       </section>
 
-      <h2 data-t="recent"></h2>
+      <div class="bar" id="recentBar">
+        <h2 data-t="recent"></h2>
+        <button type="button" id="filterOpen" aria-expanded="false" aria-controls="filter">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span></span>
+        </button>
+      </div>
       <div class="card">
+        <div id="filter" role="group" aria-labelledby="filterOpen" hidden>
+          <div class="choice" id="filterKinds" role="group">
+            <button type="button" data-kind="" data-t="filterAll"></button>
+            <button type="button" data-kind="SALE" data-t="SALE"></button>
+            <button type="button" data-kind="PURCHASE" data-t="PURCHASE"></button>
+            <button type="button" data-kind="MADE" data-t="MADE"></button>
+            <button type="button" data-kind="RETURN" data-t="RETURN"></button>
+            <button type="button" data-kind="PAYMENT" data-t="PAYMENT"></button>
+          </div>
+          <div class="boxes">
+            <label><span data-t="filterWhen"></span><select id="filterWhen"></select></label>
+            <label id="filterProductBox"><span data-t="product"></span><select id="filterProduct"></select></label>
+            <label id="filterCustomerBox"><span data-t="filterCustomer"></span><select id="filterCustomer"></select></label>
+          </div>
+          <div class="boxes" id="filterDates">
+            <label><span data-t="filterFrom"></span><input type="date" id="filterFrom"></label>
+            <label><span data-t="filterTo"></span><input type="date" id="filterTo"></label>
+          </div>
+          <button type="button" id="filterClear" class="plain" data-t="filterClear"></button>
+        </div>
         <ul id="entries" class="list"></ul>
         <div id="entriesActions">
           <button type="button" id="moreEntries" aria-controls="entries" hidden></button>

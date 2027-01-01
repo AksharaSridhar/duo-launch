@@ -20,6 +20,7 @@ import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -665,6 +666,62 @@ class DuoLaunchApplicationTests {
 		mvc.perform(get("/api/entries").session(lakshmi)).andExpect(jsonPath("$.length()").value(20));
 		mvc.perform(get("/api/entries?limit=41").session(lakshmi)).andExpect(jsonPath("$.length()").value(25));
 		mvc.perform(get("/api/entries?limit=0").session(lakshmi)).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void filtersRecords() throws Exception {
+		Long vadai = products.save(new Product(accounts.findByMobile("9876543210").orElseThrow(), "Vadai", null,
+				new BigDecimal("10"), new BigDecimal("5"), new BigDecimal("50"))).getId();
+		LocalDate today = LocalDate.now(ZoneId.of("Asia/Kolkata"));
+		long old = saveOne("""
+				{"type":"SALE","productId":%d,"quantity":1,"amount":30,"customer":"Devi","owed":30,"entryDate":"%s"}"""
+			.formatted(murukku, today.minusDays(10)));
+		long tamil = saveOne("""
+				{"type":"SALE","productId":%d,"quantity":2,"amount":20,"customer":"தேவி"}""".formatted(vadai));
+		long meena = saveOne("""
+				{"type":"SALE","productId":%d,"quantity":1,"amount":30,"customer":"Meena"}""".formatted(murukku));
+		long flour = saveOne("{\"type\":\"PURCHASE\",\"itemName\":\"flour\",\"amount\":120}");
+		long made = saveOne("{\"type\":\"MADE\",\"productId\":%d,\"quantity\":4}".formatted(murukku));
+		long paid = saveOne("{\"type\":\"PAYMENT\",\"customer\":\"Devi\",\"amount\":30}");
+
+		assertFiltered("", paid, made, flour, meena, tamil, old);
+		assertFiltered("type=SALE", meena, tamil, old);
+		assertFiltered("type=PURCHASE", flour);
+		assertFiltered("type=PAYMENT", paid);
+		assertFiltered("productId=" + murukku, made, meena, old);
+		assertFiltered("from=" + today, paid, made, flour, meena, tamil);
+		assertFiltered("to=" + today.minusDays(1), old);
+		assertFiltered("from=" + today.minusDays(10) + "&to=" + today.minusDays(10), old);
+		// Either spelling finds both, and the limit counts only what matches.
+		assertFiltered("customer=Devi", paid, tamil, old);
+		assertFiltered("customer=தேவி", paid, tamil, old);
+		assertFiltered("customer=Devi&limit=2", paid, tamil);
+		assertFiltered("type=SALE&limit=1", meena);
+		assertFiltered("type=SALE&customer=Devi&productId=" + murukku, old);
+		assertFiltered("customer=Nobody");
+		mvc.perform(get("/api/entries?type=PAYMENT").session(lakshmi))
+			.andExpect(jsonPath("$[0].paidFor.length()").value(1));
+		mvc.perform(get("/api/entries?type=NONSENSE").session(lakshmi)).andExpect(status().isBadRequest());
+		mvc.perform(get("/api/entries?from=yesterday").session(lakshmi)).andExpect(status().isBadRequest());
+
+		mvc.perform(get("/api/entries/customers").session(lakshmi))
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0]").value("Meena"))
+			.andExpect(jsonPath("$[1]").value("தேவி"));
+		MockHttpSession other = signUp("9876543211");
+		mvc.perform(get("/api/entries/customers").session(other)).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/entries?productId=" + murukku).session(other)).andExpect(jsonPath("$.length()").value(0));
+	}
+
+	private void assertFiltered(String query, Long... expected) throws Exception {
+		String found = mvc.perform(get("/api/entries?" + query).session(lakshmi))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		assertThat(JsonPath.<List<Integer>>read(found, "$[*].id").stream().map(Integer::longValue))
+			.as(query)
+			.containsExactly(expected);
 	}
 
 	@Test

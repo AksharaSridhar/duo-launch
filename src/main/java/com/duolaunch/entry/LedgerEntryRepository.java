@@ -10,7 +10,13 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> {
 
-	List<LedgerEntry> findByOwnerIdOrderByIdDesc(Long ownerId, Limit limit);
+	/** Her records, newest first. An empty type or product means any. */
+	@Query("""
+			select e from LedgerEntry e
+			where e.owner.id = :ownerId and (:type is null or e.type = :type)
+			and (:productId is null or e.product.id = :productId) and e.entryDate between :from and :to
+			order by e.id desc""")
+	List<LedgerEntry> search(Long ownerId, EntryType type, Long productId, LocalDate from, LocalDate to, Limit limit);
 
 	/** Every sale with a named customer and every payment, oldest first, to work out who owes what. */
 	List<LedgerEntry> findByOwnerIdAndCustomerIsNotNullOrderById(Long ownerId);

@@ -64,11 +64,22 @@ public class EntryController {
 		return service.confirm(owner.id(), confirmation.originalText(), confirmation.lines());
 	}
 
+	/** Which records she wants to see. Anything left out matches every record. */
+	public record Filter(EntryType type, Long productId, @Size(max = 100) String customer, LocalDate from,
+			LocalDate to) {
+	}
+
 	/** Her latest records, newest first. Asking for more brings older ones. */
 	@GetMapping
 	List<LedgerEntry> recent(@AuthenticationPrincipal SignedInOwner owner,
-			@RequestParam(defaultValue = "20") @Min(1) @Max(10000) int limit) {
-		return service.recent(owner.id(), limit);
+			@RequestParam(defaultValue = "20") @Min(1) @Max(10000) int limit, @Valid Filter filter) {
+		return service.recent(owner.id(), filter, limit);
+	}
+
+	/** Every customer named in her records, to choose one from. */
+	@GetMapping("/customers")
+	List<String> customers(@AuthenticationPrincipal SignedInOwner owner) {
+		return service.customers(owner.id());
 	}
 
 	/** Corrects a saved record. Stock, totals and balances follow. */
