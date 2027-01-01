@@ -74,15 +74,61 @@ Reading entries with Claude is also built, but it is off until the account has A
 
 ## Run it
 
-You need Java 21.
+The app runs on a computer. A phone on the same Wi-Fi can then open it in its browser.
+
+**First, get the code.** You need [Java 21](https://adoptium.net/temurin/releases/?version=21) and Git. The first start also needs the internet, to download the libraries.
 
 ```bash
-./mvnw spring-boot:run
+git clone https://github.com/AksharaSridhar/duo-launch.git
+cd duo-launch
 ```
 
-Open http://localhost:8080. Records are kept in `data/`, which Git ignores. The app only accepts connections from the same computer.
+### On a computer
+
+1. Start the app. On a Mac or Linux:
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+   On Windows:
+
+   ```bat
+   .\mvnw.cmd spring-boot:run
+   ```
+
+2. Open http://localhost:8080 in a browser on that computer.
+3. Log in with the [demo account](#demo-account), or create your own.
+
+Press Ctrl+C to stop it. Started this way, the app only accepts connections from the same computer.
+
+### On a phone
+
+Phone browsers allow the microphone only on `https` pages, so this way of starting the app uses https. The script is for a Mac or Linux computer.
+
+1. On the computer, make a certificate. This is needed once:
+
+   ```bash
+   scripts/make-phone-certificate.sh
+   ```
+
+2. Start the app in phone mode:
+
+   ```bash
+   SPRING_PROFILES_ACTIVE=phone ./mvnw spring-boot:run
+   ```
+
+3. Connect the phone to the same Wi-Fi, and open the address the app prints, such as `https://192.168.0.14:8443`.
+4. The phone warns that the certificate isn't trusted, because no outside authority signed it. On Android choose Advanced, then Proceed. On an iPhone choose Show Details, then visit this website.
+5. Log in, and allow the microphone when asked.
+
+Make the certificate again if the computer's Wi-Fi address changes, and once a year. It is kept in `~/.config/duo-launch/https`, outside Git. Only use phone mode on your own Wi-Fi.
+
+### Turn on voice and AI
 
 The microphone, the reading aloud and the AI need a Sarvam key, explained [below](#voice). Without one, typing still works with our own rules.
+
+Records are kept in `data/`, which Git ignores.
 
 ### Test it
 
@@ -106,27 +152,13 @@ Tap the big microphone, **Speak**, on the Records page, talk for up to 25 second
 
 The app sends the recording to [Sarvam](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api.md) (Saaras v4, `codemix` mode: Tamil stays in Tamil script, English words in English, numbers as digits) and keeps neither the audio nor the text. The page does not send recordings it heard no speech in, because Sarvam writes words even for silence.
 
-The Sarvam key is read from the `SARVAM_API_KEY` environment variable, or else from `~/.config/duo-launch/sarvam-key`. Neither is in this repository. To save the key from the clipboard:
+The Sarvam key is read from the `SARVAM_API_KEY` environment variable, or else from `~/.config/duo-launch/sarvam-key`. Neither is in this repository. On a Mac, to save the key from the clipboard:
 
 ```bash
 mkdir -p ~/.config/duo-launch && pbpaste > ~/.config/duo-launch/sarvam-key && chmod 600 ~/.config/duo-launch/sarvam-key
 ```
 
-Without a key the microphone is hidden, and the week is read aloud only if the phone has a voice of its own for the language. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer but not at the computer's address over plain http.
-
-<details>
-<summary><b>Use it on a phone, voice included</b></summary>
-
-To use the app, voice included, on a phone on the same Wi-Fi:
-
-```bash
-scripts/make-phone-certificate.sh
-SPRING_PROFILES_ACTIVE=phone ./mvnw spring-boot:run
-```
-
-The script makes a certificate signed by this computer, in `~/.config/duo-launch/https`, outside Git. Run it again if the computer's Wi-Fi address changes, and once a year. The app then runs over https on port 8443 and prints the address to open, such as `https://192.168.0.14:8443`. The phone warns once that the certificate isn't trusted, because no outside authority signed it: on Android choose Advanced, then Proceed; on an iPhone choose Show Details, then visit this website. Then allow the microphone when asked. Only use this on your own Wi-Fi.
-
-</details>
+Without a key the microphone is hidden, and the week is read aloud only if the phone has a voice of its own for the language. Phone browsers only allow the microphone on `https` pages, so voice works at http://localhost:8080 on this computer but not at the computer's address over plain http. To use voice on a phone, see [On a phone](#on-a-phone).
 
 <details>
 <summary><b>Add it to the phone's home screen</b></summary>
